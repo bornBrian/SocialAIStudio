@@ -50,3 +50,11 @@ jobs:
             -show_entries format=duration,size \
             -of default=noprint_wrappers=1 \
             out/cloud-render-test.mp4
+
+      - name: Upload rendered video
+        uses: actions/upload-artifact@v4
+        with:
+          name: social-ai-studio-cloud-render
+          path: apps/renderer/out/cloud-render-test.mp4
+          if-no-files-found: error
+          retention-days: 1
