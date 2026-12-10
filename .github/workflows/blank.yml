@@ -1,0 +1,45 @@
+
+name: Cloud Runner Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-runner:
+    name: Inspect GitHub-hosted runner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Inspect environment
+        run: |
+          echo "=== OPERATING SYSTEM ==="
+          cat /etc/os-release
+
+          echo ""
+          echo "=== CPU ==="
+          nproc
+          lscpu | grep -E 'Model name|Architecture|CPU\(s\)' | head -5
+
+          echo ""
+          echo "=== MEMORY ==="
+          free -h
+
+          echo ""
+          echo "=== DISK ==="
+          df -h /
+
+          echo ""
+          echo "=== RUNTIME VERSIONS ==="
+          node --version
+          npm --version
+          ffmpeg -version | head -1 || true
+
+          echo ""
+          echo "=== RUNNER DETAILS ==="
+          echo "OS: $RUNNER_OS"
+          echo "Architecture: $RUNNER_ARCH"
+          echo "Runner: $RUNNER_NAME"
