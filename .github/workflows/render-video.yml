@@ -1,0 +1,51 @@
+
+name: Render Social AI Studio Video
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: Render vertical test video
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        working-directory: apps/renderer
+        run: npm ci --no-audit --no-fund
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Prepare output directory
+        working-directory: apps/renderer
+        run: mkdir -p out
+
+      - name: Render video
+        working-directory: apps/renderer
+        run: |
+          npx remotion render MyComp out/cloud-render-test.mp4 \
+            --codec=h264 \
+            --concurrency=2
+
+      - name: Verify rendered video
+        working-directory: apps/renderer
+        run: |
+          ffprobe -v error \
+            -show_entries format=duration,size \
+            -of default=noprint_wrappers=1 \
+            out/cloud-render-test.mp4
