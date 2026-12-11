@@ -24,6 +24,7 @@
   },
   "scripts": {
     "render:production": "node src/render-video.mjs",
+    "test": "node --test src/lib/*.test.mjs",
     "studio:experimental": "remotion studio",
     "bundle:experimental": "remotion bundle",
     "render:experimental": "remotion render src/index.ts MyComp",

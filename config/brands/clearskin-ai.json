@@ -1,0 +1,82 @@
+{
+  "$schema": "./brand.schema.json",
+  "id": "clearskin-ai",
+  "name": "ClearSkin AI",
+  "description": "Skin analysis app. First brand on the Social AI Studio platform.",
+  "outputStem": "clearskin",
+  "defaultPlatform": "tiktok",
+  "defaultAspect": "9:16",
+  "voice": {
+    "tone": ["calm", "clinical", "reassuring"],
+    "avoid": ["miracle cures", "before/after guarantees", "medical claims"],
+    "language": "en"
+  },
+  "typography": {
+    "headlineSize": 62,
+    "headlineLineHeight": 1.18,
+    "maxHeadlineLines": 2,
+    "widthSafetyFactor": 0.9,
+    "eyebrowSize": 25,
+    "eyebrowGap": 34,
+    "blockBottomMargin": 32,
+    "verticalAnchor": "lower-third",
+    "safeAreaOverride": null,
+    "color": "white",
+    "eyebrowColor": "0xE9DCC0",
+    "shadowColor": "black@0.65",
+    "shadowOffset": 3,
+    "borderWidth": 1,
+    "borderColor": "black@0.25",
+    "scrimOpacity": 0.13
+  },
+  "copy": {
+    "hashtags": ["#skincare", "#skincaretips", "#skincareroutine"],
+    "disclaimer": "Preview only. Not approved for publishing."
+  },
+  "endCard": {
+    "title": "ClearSkin AI",
+    "tagline": "YOUR SKIN, MEASURED.",
+    "label": "AVAILABLE ON GOOGLE PLAY",
+    "cta": "Search: ClearSkin AI",
+    "background": "0x101010"
+  },
+  "scenes": [
+    {
+      "duration": 3.5,
+      "eyebrow": "A MORE PERSONAL APPROACH TO SKINCARE",
+      "headline": "YOUR SKINCARE ROUTINE IS MISSING SOMETHING?"
+    },
+    {
+      "duration": 3.5,
+      "eyebrow": "UNDERSTAND YOUR SKIN",
+      "headline": "KNOW YOUR SKIN. NOT JUST YOUR ROUTINE."
+    },
+    {
+      "duration": 4,
+      "eyebrow": "CLEARSKIN AI",
+      "headline": "SCAN. UNDERSTAND. TRACK VISIBLE CHANGES."
+    }
+  ],
+  "audio": {
+    "enabled": false,
+    "targetLoudnessLufs": -14,
+    "truePeakDb": -1.5,
+    "ducking": {
+      "threshold": 0.03,
+      "ratio": 6,
+      "attackMs": 20,
+      "releaseMs": 260,
+      "makeup": 1
+    },
+    "music": [],
+    "sfx": [],
+    "voiceover": null
+  },
+  "publishing": {
+    "requiresHumanApproval": true,
+    "requiresRightsReview": true,
+    "requiresReleaseReview": true,
+    "requiresTrademarkReview": true,
+    "approved": false
+  }
+}
