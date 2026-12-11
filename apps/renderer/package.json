@@ -1,7 +1,7 @@
 {
   "name": "renderer",
   "version": "1.0.0",
-  "description": "My Remotion video",
+  "description": "Social AI Studio video renderer (production: FFmpeg; Remotion: experimental)",
   "repository": {},
   "license": "UNLICENSED",
   "engines": {
@@ -23,8 +23,10 @@
     "typescript": "5.9.3"
   },
   "scripts": {
-    "dev": "remotion studio",
-    "build": "remotion bundle",
+    "render:production": "node src/render-video.mjs",
+    "studio:experimental": "remotion studio",
+    "bundle:experimental": "remotion bundle",
+    "render:experimental": "remotion render src/index.ts MyComp",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc"
   },

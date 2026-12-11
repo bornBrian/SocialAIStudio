@@ -26,6 +26,8 @@ logs/
 npm-debug.log*
 
 # Local databases and temporary files
+*.pyc
+__pycache__/
 *.sqlite
 *.sqlite3
 *.db
@@ -33,11 +35,19 @@ tmp/
 temp/
 
 # Media assets - keep large files outside Git
-assets/footage/
+assets/footage/*
+!assets/footage/asset-metadata.json
 assets/music/
 assets/sound-effects/
 assets/images/
 assets/fonts/
+
+# Renderer-synced footage copies (generated, not source media)
+apps/renderer/public/footage/
+
+# Local motion-analysis debug artifacts
+*.trf
+*-motion.txt
 
 # OS and editor files
 .DS_Store
