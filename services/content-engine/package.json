@@ -1,0 +1,21 @@
+{
+  "name": "social-ai-content-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Content discovery and asset acquisition engine for Social AI Studio",
+"scripts": {
+  "assets:discover": "node src/discover-assets.mjs",
+  "media:inspect": "node src/inspect-media.mjs",
+  "media:catalogue": "node src/media-catalogue.mjs",
+  "pexels:search": "node --env-file=.env src/pexels-search-videos.mjs",
+  "media:acquire": "node --env-file=.env src/acquire-media.mjs",
+  "media:quality": "node src/quality-inspector.mjs",
+  "media:select": "node src/select-media.mjs",
+  "media:pipeline": "node src/media-pipeline.mjs",
+  "media:sync": "node src/sync-selected-media.mjs"
+},
+  "engines": {
+    "node": ">=24"
+  }
+}

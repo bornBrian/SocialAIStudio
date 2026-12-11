@@ -1,17 +1,46 @@
-
-name: Render Social AI Studio Video
+name: Render Social AI Studio Video (FFmpeg production)
 
 on:
   workflow_dispatch:
+    inputs:
+      category:
+        description: Content category for acquisition and selection
+        required: true
+        default: skincare
+        type: choice
+        options:
+          - skincare
+          - technology
+          - lifestyle
+          - reactions
+          - product-demos
+          - memes
+      queries:
+        description: Comma-separated Pexels search queries
+        required: true
+        default: "natural skincare routine, face massage, skincare product"
+        type: string
+      download_limit:
+        description: Maximum new Pexels clips to download (3-10)
+        required: true
+        default: "6"
+        type: string
 
 permissions:
   contents: read
 
+concurrency:
+  group: production-render
+  cancel-in-progress: false
+
 jobs:
   render:
-    name: Render vertical test video
+    name: Acquire, select and render on Ubuntu
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
+
+    env:
+      PEXELS_MAX_DOWNLOADS_PER_RUN: ${{ inputs.download_limit }}
 
     steps:
       - name: Check out repository
@@ -23,38 +52,167 @@ jobs:
           node-version: 24
           package-manager-cache: false
 
-      - name: Install dependencies
-        working-directory: apps/renderer
-        run: npm ci --no-audit --no-fund
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
-      - name: Install FFmpeg
+      - name: Install system dependencies
         run: |
+          set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
 
-      - name: Prepare output directory
-        working-directory: apps/renderer
-        run: mkdir -p out
-
-      - name: Render video
-        working-directory: apps/renderer
+      - name: Install Python dependencies
         run: |
-          npx remotion render MyComp out/cloud-render-test.mp4 \
-            --codec=h264 \
-            --concurrency=2
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --no-cache-dir \
+            "opencv-python-headless==4.10.0.84" \
+            "numpy==1.26.4"
+
+      - name: Verify runtime
+        env:
+          DOWNLOAD_LIMIT: ${{ inputs.download_limit }}
+        run: |
+          set -euo pipefail
+
+          node --version
+          npm --version
+          python --version
+          python - <<'PY'
+          import cv2
+          print("OpenCV", cv2.__version__)
+          PY
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+
+          if ! [[ "$DOWNLOAD_LIMIT" =~ ^[0-9]+$ ]]; then
+            echo "::error::download_limit must be an integer between 3 and 10."
+            exit 1
+          fi
+
+          if [ "$DOWNLOAD_LIMIT" -lt 3 ] || [ "$DOWNLOAD_LIMIT" -gt 10 ]; then
+            echo "::error::download_limit must be between 3 and 10."
+            exit 1
+          fi
+
+      - name: Verify production assets
+        run: |
+          set -euo pipefail
+
+          test -s services/content-engine/src/media-pipeline.mjs
+          test -s services/content-engine/src/motion-analysis.py
+          test -s apps/renderer/src/render-video.mjs
+          test -s assets/footage/asset-metadata.json
+
+          if [ ! -s apps/renderer/public/branding/clearskin-icon.png ]; then
+            echo "::error file=apps/renderer/public/branding/clearskin-icon.png::Branding logo is missing from the checkout. It must be committed before cloud rendering."
+            exit 1
+          fi
+
+          test -s /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+          test -s /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+
+      - name: Prepare Pexels environment
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${PEXELS_API_KEY:-}" ]; then
+            echo "::error::The PEXELS_API_KEY repository secret is not set."
+            exit 1
+          fi
+
+          printf 'PEXELS_API_KEY=%s\n' "$PEXELS_API_KEY" > services/content-engine/.env
+          chmod 600 services/content-engine/.env
+
+      - name: Run production pipeline
+        working-directory: services/content-engine
+        env:
+          CATEGORY: ${{ inputs.category }}
+          QUERIES_INPUT: ${{ inputs.queries }}
+          SOCIAL_AI_STUDIO_FONT_BOLD: /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+          SOCIAL_AI_STUDIO_FONT_REGULAR: /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+        run: |
+          set -euo pipefail
+
+          mapfile -t QUERIES < <(
+            printf '%s\n' "$QUERIES_INPUT" \
+              | tr ',' '\n' \
+              | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' \
+              | sed '/^$/d'
+          )
+
+          if [ "${#QUERIES[@]}" -eq 0 ]; then
+            echo "::error::Provide at least one comma-separated search query."
+            exit 1
+          fi
+
+          echo "Category: $CATEGORY"
+          echo "Queries: ${QUERIES[*]}"
+          echo "Download limit: $PEXELS_MAX_DOWNLOADS_PER_RUN"
+
+          npm run media:pipeline -- "$CATEGORY" "${QUERIES[@]}"
 
       - name: Verify rendered video
-        working-directory: apps/renderer
         run: |
-          ffprobe -v error \
-            -show_entries format=duration,size \
-            -of default=noprint_wrappers=1 \
-            out/cloud-render-test.mp4
+          set -euo pipefail
 
-      - name: Upload rendered video
+          latest=$(ls -t apps/renderer/out/clearskin-modern-*.mp4 | head -n 1)
+          test -s "$latest"
+
+          width=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of default=nw=1:nk=1 "$latest")
+          height=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of default=nw=1:nk=1 "$latest")
+          fps=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of default=nw=1:nk=1 "$latest")
+          duration=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$latest")
+          audio_streams=$(ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 "$latest" | wc -l)
+
+          test "$width" = "1080"
+          test "$height" = "1920"
+          test "$fps" = "30/1"
+          test "$audio_streams" -eq 0
+
+          node -e '
+            const duration = Number(process.argv[1]);
+            if (!Number.isFinite(duration) || duration < 14.9 || duration > 15.1) {
+              console.error(`Unexpected render duration: ${duration}`);
+              process.exit(1);
+            }
+          ' "$duration"
+
+          {
+            echo "### Production preview"
+            echo ""
+            echo "- File: \`$latest\`"
+            echo "- Resolution: ${width}x${height}"
+            echo "- Frame rate: ${fps}"
+            echo "- Duration: ${duration}s"
+            echo "- Audio streams: ${audio_streams}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload rendered MP4
         uses: actions/upload-artifact@v6
         with:
-          name: social-ai-studio-cloud-render
-          path: apps/renderer/out/cloud-render-test.mp4
+          name: social-ai-studio-preview-${{ github.run_number }}-${{ github.run_attempt }}
+          path: apps/renderer/out/clearskin-modern-*.mp4
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 3
+
+      - name: Upload provenance and reports
+        uses: actions/upload-artifact@v6
+        with:
+          name: social-ai-studio-provenance-${{ github.run_number }}-${{ github.run_attempt }}
+          path: |
+            services/content-engine/data/selected-media.json
+            services/content-engine/data/media-catalog.json
+            services/content-engine/data/quality-report.json
+            services/content-engine/data/motion-report.json
+            apps/renderer/src/generated-media.json
+            assets/footage/asset-metadata.json
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Remove temporary environment file
+        if: always()
+        run: rm -f services/content-engine/.env
