@@ -42,8 +42,19 @@ assets/sound-effects/
 assets/images/
 assets/fonts/
 
+# Persistent media library (local copies, restored per run, never committed)
+assets/library/
+
+# Operator-supplied audio (licensing is tracked in manifests, bytes stay local)
+apps/renderer/audio/music/
+apps/renderer/audio/sfx/
+apps/renderer/audio/voiceover/
+
 # Renderer-synced footage copies (generated, not source media)
 apps/renderer/public/footage/
+
+# Generated analysis reports that are machine-specific
+services/content-engine/data/face-zones.json
 
 # Local motion-analysis debug artifacts
 *.trf

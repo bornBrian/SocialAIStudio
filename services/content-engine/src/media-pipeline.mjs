@@ -9,7 +9,10 @@ const projectRoot = path.resolve(serviceDirectory, "../..");
 const selectionFile = path.join(serviceDirectory, "data", "selected-media.json");
 const minimumRenderClips = 3;
 
-const [category, ...queries] = process.argv.slice(2);
+const rawArguments = process.argv.slice(2);
+const fromSelection = rawArguments.includes("--from-selection");
+const positional = rawArguments.filter((argument) => argument !== "--from-selection");
+const [category, ...queries] = positional;
 
 const allowedCategories = new Set([
   "skincare",
@@ -20,9 +23,14 @@ const allowedCategories = new Set([
   "memes",
 ]);
 
-if (!allowedCategories.has(category) || queries.length === 0) {
+if (!allowedCategories.has(category) || (!fromSelection && queries.length === 0)) {
   console.error(
-    'Usage: npm run media:pipeline -- skincare "natural skincare routine" "face massage"',
+    [
+      'Usage: npm run media:pipeline -- skincare "natural skincare routine" "face massage"',
+      "       npm run media:pipeline -- skincare --from-selection",
+      "",
+      "--from-selection re-renders the existing selection without touching Pexels.",
+    ].join("\n"),
   );
   process.exit(1);
 }
@@ -54,6 +62,30 @@ function runCommand(name, command, args, cwd = serviceDirectory) {
 
 function runNodeStage(name, args) {
   return runCommand(name, process.execPath, args);
+}
+
+/**
+ * Library stages improve reliability but must never block a preview: a cold
+ * cache or an unreadable index is reported and the pipeline continues.
+ */
+async function runOptionalStage(name, args) {
+  try {
+    await runNodeStage(name, args);
+    return true;
+  } catch (error) {
+    console.warn(`\n${name} skipped: ${error.message}`);
+    return false;
+  }
+}
+
+async function runOptionalCommand(name, command, args) {
+  try {
+    await runCommand(name, command, args);
+    return true;
+  } catch (error) {
+    console.warn(`\n${name} skipped: ${error.message}`);
+    return false;
+  }
 }
 
 function resolvePythonCommand() {
@@ -111,42 +143,63 @@ async function main() {
   console.log("\nSOCIAL AI STUDIO - AUTOMATED MEDIA PIPELINE");
   console.log("-------------------------------------------");
   console.log(`Category: ${category}`);
+  console.log(`Mode: ${fromSelection ? "existing selection (no acquisition)" : "full"}`);
   console.log(`Search queries: ${queries.length}`);
 
-  await runNodeStage("1. MEDIA ACQUISITION", [
+  if (fromSelection) {
+    await assertRenderableSelection();
+    console.log("\nStages 0-6 skipped: --from-selection uses the existing selection.");
+  } else {
+    await runOptionalStage("0. MEDIA LIBRARY RESTORE", [
+      "src/media-library.mjs",
+      "restore",
+      "--category",
+      category,
+    ]);
+  }
+
+  if (!fromSelection) await runNodeStage("1. MEDIA ACQUISITION", [
     "--env-file=.env",
     "src/acquire-media.mjs",
     category,
     ...queries,
   ]);
 
-  await runNodeStage("2. INITIAL MEDIA CATALOGUE", [
+  if (!fromSelection) await runNodeStage("2. INITIAL MEDIA CATALOGUE", [
     "src/media-catalogue.mjs",
   ]);
 
-  await runNodeStage("3. AUTOMATED QUALITY INSPECTION", [
+  if (!fromSelection) await runNodeStage("3. AUTOMATED QUALITY INSPECTION", [
     "src/quality-inspector.mjs",
   ]);
 
-  await runNodeStage("4. QUALITY-UPDATED MEDIA CATALOGUE", [
+  if (!fromSelection) await runNodeStage("4. QUALITY-UPDATED MEDIA CATALOGUE", [
     "src/media-catalogue.mjs",
   ]);
 
   const pythonCommand = resolvePythonCommand();
 
-  await runCommand("5. AUTOMATED MOTION ANALYSIS", pythonCommand, [
+  if (!fromSelection) await runCommand("5. AUTOMATED MOTION ANALYSIS", pythonCommand, [
     "src/motion-analysis.py",
   ]);
 
-  await runNodeStage("6. MOTION-AWARE MEDIA SELECTION", [
+  if (!fromSelection) await runNodeStage("6. MOTION-AWARE MEDIA SELECTION", [
     "src/select-media.mjs",
     category,
   ]);
 
-  await assertRenderableSelection();
+  if (!fromSelection) await assertRenderableSelection();
 
   await runNodeStage("7. RENDERER MEDIA SYNC", [
     "src/sync-selected-media.mjs",
+  ]);
+
+  // Face boxes are a placement hint for the renderer. They are computed from
+  // the selected clips only, after sync, and never block a render: a failure
+  // leaves the renderer on safe-zone placement.
+  await runOptionalCommand("7b. FACE ZONE ANALYSIS", pythonCommand, [
+    "src/face-zones.py",
+    "--selected",
   ]);
 
   await runCommand(
@@ -162,6 +215,11 @@ async function main() {
       ),
     ],
   );
+
+  await runOptionalStage("9. MEDIA LIBRARY INDEX", [
+    "src/media-library.mjs",
+    "index",
+  ]);
 
   console.log("\n===========================================");
   console.log("MEDIA PIPELINE COMPLETED");

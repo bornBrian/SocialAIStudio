@@ -1,0 +1,48 @@
+{
+  "$comment": "Example approval ledger. This file is documentation, not a record. Copy to approvals.json (gitignored) or a database before real use. Publishing stays blocked until every gate in docs/RIGHTS-AND-RELEASE.md is satisfied.",
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "assetKey": "pexels:4351016",
+      "filename": "Pexels-4351016.mp4",
+      "license": {
+        "status": "verified",
+        "family": "pexels",
+        "termsUrl": "https://www.pexels.com/license/",
+        "verifiedAt": "2026-12-12",
+        "verifiedBy": "reviewer@brand.example",
+        "snapshotSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "modelRelease": {
+        "status": "verified",
+        "documentRef": "release-2026-114",
+        "scope": "commercial-social"
+      },
+      "propertyRelease": {
+        "status": "not-required",
+        "notes": "No identifiable private property or third-party brand in frame."
+      },
+      "trademarkReview": {
+        "status": "approved",
+        "reviewRef": "review-2026-77",
+        "notes": "No third-party logos or packaging visible."
+      },
+      "brandPolicy": {
+        "status": "approved",
+        "claimsChecked": ["no medical claims", "no before/after guarantees"]
+      },
+      "platformIntegration": {
+        "platforms": ["tiktok"],
+        "verifiedAt": "2026-12-12",
+        "notes": "Account permissions and content policy reviewed."
+      },
+      "humanApproval": {
+        "approvedBy": "reviewer@brand.example",
+        "approvedAt": "2026-12-12T09:00:00.000Z",
+        "expiresAt": "2027-03-12T09:00:00.000Z",
+        "scope": "tiktok"
+      },
+      "publishingApproved": false
+    }
+  ]
+}

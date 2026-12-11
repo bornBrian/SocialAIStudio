@@ -113,6 +113,25 @@ jobs:
           test -s /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
           test -s /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
 
+      - name: Run unit tests
+        run: |
+          set -euo pipefail
+          (cd apps/renderer && node --test src/lib/*.test.mjs)
+          (cd services/content-engine && node --test src/*.test.mjs)
+
+      # Persist downloaded clips between ephemeral runners so the same Pexels
+      # asset is not downloaded twice. 10 GB per repository is included free;
+      # cache entries are evicted after 7 days without access. Restore and save
+      # are split so the save key is the indexed content hash: unchanged
+      # libraries reuse one cache instead of writing a new archive per run.
+      - name: Restore persistent media library
+        uses: actions/cache/restore@v4
+        with:
+          path: assets/library
+          key: media-library-${{ hashFiles('assets/library/index.json') }}
+          restore-keys: |
+            media-library-
+
       - name: Prepare Pexels environment
         env:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
@@ -190,6 +209,12 @@ jobs:
             echo "- Duration: ${duration}s"
             echo "- Audio streams: ${audio_streams}"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save persistent media library
+        uses: actions/cache/save@v4
+        with:
+          path: assets/library
+          key: media-library-${{ hashFiles('assets/library/index.json') }}
 
       - name: Upload rendered MP4
         uses: actions/upload-artifact@v6

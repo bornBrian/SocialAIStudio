@@ -152,11 +152,19 @@ async function searchPexels(query) {
   });
 
   if (response.status === 401) {
-    fail("Pexels rejected the API key. Check your private .env file.");
+    throw Object.assign(
+      new Error("Pexels rejected the API key. Check your private .env file."),
+      { code: "AUTH" },
+    );
   }
 
   if (response.status === 429) {
-    fail("Pexels API rate limit reached. Stop and try again later.");
+    // Stop immediately: continuing with other queries spends quota we do not
+    // have and cannot produce a usable run.
+    throw Object.assign(
+      new Error("Pexels API rate limit reached. Stop and try again later."),
+      { code: "RATE_LIMIT" },
+    );
   }
 
   if (!response.ok) {
@@ -186,6 +194,55 @@ async function searchPexels(query) {
     .sort((a, b) => rankCandidate(a) - rankCandidate(b));
 }
 
+function permanentError(message) {
+  return Object.assign(new Error(message), { permanent: true });
+}
+
+async function transferVideo(video, bestFile, destination) {
+  const response = await fetch(bestFile.link, {
+    signal: AbortSignal.timeout(120000),
+  });
+
+  if (!response.ok || !response.body) {
+    const retryable = response.status === 408 || response.status === 429 || response.status >= 500;
+    throw retryable
+      ? new Error(`Download failed for Pexels video ${video.id} (HTTP ${response.status}).`)
+      : permanentError(`Download failed for Pexels video ${video.id} (HTTP ${response.status}).`);
+  }
+
+  const declaredSize = Number(response.headers.get("content-length") || 0);
+
+  if (declaredSize > MAX_FILE_BYTES) {
+    throw permanentError(`Video ${video.id} exceeds the 60 MB download limit.`);
+  }
+
+  let downloadedBytes = 0;
+
+  const sizeLimiter = new Transform({
+    transform(chunk, encoding, callback) {
+      downloadedBytes += chunk.length;
+
+      if (downloadedBytes > MAX_FILE_BYTES) {
+        callback(permanentError("Download exceeded the 60 MB limit."));
+        return;
+      }
+
+      callback(null, chunk);
+    },
+  });
+
+  try {
+    await pipeline(
+      Readable.fromWeb(response.body),
+      sizeLimiter,
+      createWriteStream(destination, { flags: "wx" }),
+    );
+  } catch (error) {
+    await unlink(destination).catch(() => {});
+    throw error;
+  }
+}
+
 async function downloadVideo(candidate, category) {
   const { video, bestFile } = candidate;
 
@@ -204,45 +261,27 @@ async function downloadVideo(candidate, category) {
     `Downloading ${filename} (${bestFile.width}x${bestFile.height})`,
   );
 
-  const response = await fetch(bestFile.link, {
-    signal: AbortSignal.timeout(120000),
-  });
+  // One retry for transient CDN failures; a hard failure still skips this
+  // candidate instead of failing the run. No extra API search request is made.
+  let transferError = null;
 
-  if (!response.ok || !response.body) {
-    fail(`Download failed for Pexels video ${video.id}.`);
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      await transferVideo(video, bestFile, destination);
+      transferError = null;
+      break;
+    } catch (error) {
+      transferError = error;
+
+      // Do not retry a deterministic failure (size cap, 4xx).
+      if (attempt === 2 || error.permanent) break;
+
+      console.warn(`Retrying ${filename} after: ${error.message}`);
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
   }
 
-  const declaredSize = Number(response.headers.get("content-length") || 0);
-
-  if (declaredSize > MAX_FILE_BYTES) {
-    fail(`Video ${video.id} exceeds the 60 MB download limit.`);
-  }
-
-  let downloadedBytes = 0;
-
-  const sizeLimiter = new Transform({
-    transform(chunk, encoding, callback) {
-      downloadedBytes += chunk.length;
-
-      if (downloadedBytes > MAX_FILE_BYTES) {
-        callback(new Error("Download exceeded the 60 MB limit."));
-        return;
-      }
-
-      callback(null, chunk);
-    },
-  });
-
-  try {
-    await pipeline(
-      Readable.fromWeb(response.body),
-      sizeLimiter,
-      createWriteStream(destination, { flags: "wx" }),
-    );
-  } catch (error) {
-    await unlink(destination).catch(() => {});
-    throw error;
-  }
+  if (transferError) throw transferError;
 
   const metadataEntry = {
     pexelsVideoId: video.id,
@@ -320,17 +359,37 @@ async function main() {
   console.log(`Existing local clips: ${knownIds.size}`);
 
   const candidates = new Map();
+  const failedQueries = [];
 
+  // One bad query must not abort the whole run: other queries (and clips
+  // restored from the persistent library) can still produce a preview.
   for (const query of queries) {
-    const results = await searchPexels(query);
+    try {
+      const results = await searchPexels(query);
 
-    for (const candidate of results) {
-      const id = candidate.video.id;
+      for (const candidate of results) {
+        const id = candidate.video.id;
 
-      if (!knownIds.has(id) && !candidates.has(id)) {
-        candidates.set(id, candidate);
+        if (!knownIds.has(id) && !candidates.has(id)) {
+          candidates.set(id, candidate);
+        }
       }
+    } catch (error) {
+      if (error.code === "RATE_LIMIT" || error.code === "AUTH") {
+        throw error;
+      }
+
+      failedQueries.push({ query, message: error.message });
+      console.error(`Search skipped: ${query}: ${error.message}`);
     }
+  }
+
+  if (failedQueries.length > 0) {
+    console.log(`Failed queries: ${failedQueries.length}/${queries.length}`);
+  }
+
+  if (candidates.size === 0 && failedQueries.length === queries.length) {
+    fail("Every search query failed. No candidate could be evaluated.");
   }
 
   const ranked = [...candidates.values()]

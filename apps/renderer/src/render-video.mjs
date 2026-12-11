@@ -1,49 +1,90 @@
 /* global console, process */
 
+/**
+ * Production renderer (FFmpeg).
+ *
+ * Phase 4A: captions are laid out inside platform safe zones, wrapped to the
+ * safe width, and pushed away from detected faces. Typography, copy and brand
+ * identity come from a brand profile in `config/brands/`.
+ *
+ * Phase 4B: optional audio (music bed, SFX, voiceover with ducking). Audio is
+ * off unless the brand enables it or `--audio` is passed, so the default output
+ * remains a silent 1080x1920 / 30 fps / 15 s preview that CI already verifies.
+ */
+
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  readFile,
-  writeFile,
-  mkdir,
-  access,
-} from "node:fs/promises";
+import { parseArgs } from "node:util";
+import { readFile, writeFile, mkdir, access } from "node:fs/promises";
 import { spawn } from "node:child_process";
 
-const root = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-);
+import { loadBrand, scriptDuration } from "./lib/brand.mjs";
+import {
+  resolvePlatform,
+  overrideSafeArea,
+  PLATFORM_IDS,
+  ASPECT_PRESETS,
+} from "./lib/platform-specs.mjs";
+import {
+  layoutCaption,
+  facesForScene,
+  normaliseFaceRects,
+} from "./lib/caption-layout.mjs";
+import { buildAudioPlan, buildSrt } from "./lib/audio-plan.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const projectRoot = path.resolve(root, "..", "..");
 
 const publicDir = path.join(root, "public");
 const outputDir = path.join(root, "out");
-
 const manifestPath = path.join(root, "src", "generated-media.json");
+const defaultFaceZonePath = path.join(
+  projectRoot,
+  "services",
+  "content-engine",
+  "data",
+  "face-zones.json",
+);
+
 const logoOverride = process.env.SOCIAL_AI_STUDIO_BRAND_LOGO;
-const logoPath = logoOverride
-  ? path.resolve(root, logoOverride)
-  : path.join(publicDir, "branding", "clearskin-icon.png");
 
 let fontPath = null;
 let regularFontPath = null;
 
-const scenes = [
-  {
-    duration: 3.5,
-    eyebrow: "A MORE PERSONAL APPROACH TO SKINCARE",
-    lines: ["YOUR SKINCARE ROUTINE", "IS MISSING SOMETHING?"],
-  },
-  {
-    duration: 3.5,
-    eyebrow: "UNDERSTAND YOUR SKIN",
-    lines: ["KNOW YOUR SKIN.", "NOT JUST YOUR ROUTINE."],
-  },
-  {
-    duration: 4,
-    eyebrow: "CLEARSKIN AI",
-    lines: ["SCAN. UNDERSTAND.", "TRACK VISIBLE CHANGES."],
-  },
-];
+function usage() {
+  return [
+    "Usage: node src/render-video.mjs [options]",
+    "",
+    "  --brand <id>         Brand profile id from config/brands (default: clearskin-ai)",
+    "  --platform <id>      tiktok | reels | shorts | generic",
+    "  --aspect <ratio>     9:16 | 4:5 | 1:1 | 16:9",
+    "  --audio              Force audio on (requires audio files in the brand profile)",
+    "  --no-audio           Force a silent render",
+    "  --face-zones <path>  Face-zone report (default: services/content-engine/data/face-zones.json)",
+    "  --no-face-zones      Ignore face zones and use safe-zone placement only",
+    "  --dry-run            Print the FFmpeg command without rendering",
+    "  --help               Show this message",
+  ].join("\n");
+}
+
+function parseCli() {
+  const { values } = parseArgs({
+    options: {
+      brand: { type: "string", default: "clearskin-ai" },
+      platform: { type: "string" },
+      aspect: { type: "string" },
+      audio: { type: "boolean", default: false },
+      "no-audio": { type: "boolean", default: false },
+      "face-zones": { type: "string" },
+      "no-face-zones": { type: "boolean", default: false },
+      "dry-run": { type: "boolean", default: false },
+      help: { type: "boolean", default: false },
+    },
+    allowPositionals: false,
+  });
+
+  return values;
+}
 
 function fontCandidates(kind) {
   const windowsDirectory = process.env.WINDIR || "C:/Windows";
@@ -107,8 +148,18 @@ async function requireFile(filePath, label, hint) {
   }
 }
 
+async function fileExists(filePath) {
+  try {
+    await access(filePath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function ffPath(value) {
-  return path.resolve(value)
+  return path
+    .resolve(value)
     .replace(/\\/g, "/")
     .replace(/^([A-Za-z]):/, "$1\\:");
 }
@@ -120,6 +171,10 @@ function drawText(file, options = {}) {
     color = "white",
     font = fontPath,
     x = 76,
+    shadowColor = "black@0.65",
+    shadowOffset = 3,
+    borderWidth = 1,
+    borderColor = "black@0.25",
   } = options;
 
   return [
@@ -129,11 +184,11 @@ function drawText(file, options = {}) {
     `fontcolor=${color}`,
     `x=${x}`,
     `y=${y}`,
-    "shadowcolor=black@0.65",
-    "shadowx=2",
-    "shadowy=3",
-    "borderw=1",
-    "bordercolor=black@0.25",
+    `shadowcolor=${shadowColor}`,
+    `shadowx=2`,
+    `shadowy=${shadowOffset}`,
+    `borderw=${borderWidth}`,
+    `bordercolor=${borderColor}`,
   ].join(":");
 }
 
@@ -154,27 +209,132 @@ function runFFmpeg(args) {
   });
 }
 
-async function saveText(filename, content) {
-  const file = path.join(outputDir, filename);
+async function saveText(directory, filename, content) {
+  const file = path.join(directory, filename);
   await writeFile(file, content, "utf8");
   return file;
 }
 
-async function main() {
-  await mkdir(outputDir, { recursive: true });
+async function loadFaceZones(cli) {
+  if (cli["no-face-zones"]) {
+    return { report: null, source: null, note: "disabled by --no-face-zones" };
+  }
 
-  const manifest = JSON.parse(
-    await readFile(manifestPath, "utf8"),
+  const file = cli["face-zones"]
+    ? path.resolve(projectRoot, cli["face-zones"])
+    : defaultFaceZonePath;
+
+  try {
+    const parsed = JSON.parse(await readFile(file, "utf8"));
+    return { report: parsed, source: file, note: null };
+  } catch (error) {
+    if (error.code === "ENOENT") {
+      return {
+        report: null,
+        source: null,
+        note: `no face-zone report at ${file} (safe-zone placement only)`,
+      };
+    }
+
+    throw new Error(`Could not read face-zone report ${file}: ${error.message}`);
+  }
+}
+
+async function resolveAudioAssets(brand, cli) {
+  const audioRoot = path.join(root, "audio");
+  const config = brand.audio ?? {};
+  const forcedOn = cli.audio || process.env.SOCIAL_AI_STUDIO_AUDIO === "1";
+  const forcedOff = cli["no-audio"];
+
+  if (forcedOff) {
+    return { enabled: false, music: [], sfx: [], voiceover: null, warnings: ["audio disabled by --no-audio"] };
+  }
+
+  const enabledByBrand = config.enabled === true;
+
+  if (!forcedOn && !enabledByBrand) {
+    return { enabled: false, music: [], sfx: [], voiceover: null, warnings: [] };
+  }
+
+  const warnings = [];
+  const resolveEntry = async (entry, label) => {
+    if (!entry || typeof entry.file !== "string") return null;
+
+    const file = path.isAbsolute(entry.file)
+      ? entry.file
+      : path.join(audioRoot, entry.file);
+
+    if (!(await fileExists(file))) {
+      warnings.push(`Missing ${label}: ${path.relative(root, file)}`);
+      return null;
+    }
+
+    return { ...entry, path: file };
+  };
+
+  const music = [];
+
+  for (const [index, entry] of (config.music ?? []).entries()) {
+    const resolved = await resolveEntry(entry, `music track ${index + 1}`);
+    if (resolved) music.push(resolved);
+  }
+
+  const sfx = [];
+
+  for (const [index, entry] of (config.sfx ?? []).entries()) {
+    const resolved = await resolveEntry(entry, `sound effect ${index + 1}`);
+    if (resolved) sfx.push(resolved);
+  }
+
+  const voiceover = config.voiceover
+    ? await resolveEntry(config.voiceover, "voiceover")
+    : null;
+
+  return {
+    enabled: music.length > 0 || sfx.length > 0 || Boolean(voiceover),
+    music,
+    sfx,
+    voiceover,
+    warnings,
+  };
+}
+
+async function main() {
+  const cli = parseCli();
+
+  if (cli.help) {
+    console.log(usage());
+    return;
+  }
+
+  const brand = await loadBrand(projectRoot, cli.brand);
+  const platform = cli.platform ?? brand.defaultPlatform;
+  const aspect = cli.aspect ?? brand.defaultAspect;
+  const spec = overrideSafeArea(
+    resolvePlatform(platform, aspect),
+    brand.typography.safeAreaOverride,
   );
 
-  if (!Array.isArray(manifest.assets) || manifest.assets.length < 3) {
+  if (!PLATFORM_IDS.includes(platform)) {
+    throw new Error(`Unknown platform ${platform}`);
+  }
+
+  if (!ASPECT_PRESETS[aspect]) {
+    throw new Error(`Unknown aspect ${aspect}`);
+  }
+
+  await mkdir(outputDir, { recursive: true });
+
+  const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+
+  if (!Array.isArray(manifest.assets) || manifest.assets.length < brand.scenes.length) {
     throw new Error(
-      "At least three selected media assets are required. " +
+      `This brand needs ${brand.scenes.length} selected media assets. ` +
         "Run the content pipeline and renderer sync first.",
     );
   }
 
-  const assets = manifest.assets.slice(0, 3);
+  const assets = manifest.assets.slice(0, brand.scenes.length);
 
   for (const asset of assets) {
     if (!asset.src || path.isAbsolute(asset.src)) {
@@ -190,13 +350,17 @@ async function main() {
     await requireFile(
       input,
       "Selected footage file",
-      `Run "npm run media:sync" in services/content-engine to refresh renderer media.`,
+      'Run "npm run media:sync" in services/content-engine to refresh renderer media.',
     );
 
     if (asset.approvedForPublishing !== true) {
       console.log(`PREVIEW ONLY: ${asset.filename} is not approved.`);
     }
   }
+
+  const logoPath = logoOverride
+    ? path.resolve(root, logoOverride)
+    : path.join(publicDir, "branding", "clearskin-icon.png");
 
   await requireFile(
     logoPath,
@@ -205,38 +369,97 @@ async function main() {
   );
 
   fontPath = await resolveFont("bold", "SOCIAL_AI_STUDIO_FONT_BOLD");
-  regularFontPath = await resolveFont(
-    "regular",
-    "SOCIAL_AI_STUDIO_FONT_REGULAR",
-  );
+  regularFontPath = await resolveFont("regular", "SOCIAL_AI_STUDIO_FONT_REGULAR");
 
-  const text = [];
+  const faceZones = await loadFaceZones(cli);
+  const typography = brand.typography;
 
-  for (let i = 0; i < scenes.length; i += 1) {
-    const scene = scenes[i];
+  // Face boxes are normalised to the source clip. They remain valid only when
+  // the render does not crop the frame, i.e. 9:16 source into 9:16 output.
+  const faceAvoidanceSupported = aspect === "9:16";
+  const faceAvoidanceNote = faceZones.report
+    ? faceAvoidanceSupported
+      ? "enabled"
+      : `disabled for aspect ${aspect} (supported: 9:16)`
+    : faceZones.note;
+  const endCardDuration = brand.endCard.duration ?? 4;
+  const totalDuration = scriptDuration(brand) + endCardDuration;
 
-    const eyebrow = await saveText(
-      `scene-${i + 1}-eyebrow.txt`,
-      scene.eyebrow,
-    );
+  const textDir = path.join(outputDir, "text");
+  await mkdir(textDir, { recursive: true });
 
-    const lineOne = await saveText(
-      `scene-${i + 1}-line-one.txt`,
-      scene.lines[0],
-    );
+  const sceneLayouts = [];
+  const layoutWarnings = [];
 
-    const lineTwo = await saveText(
-      `scene-${i + 1}-line-two.txt`,
-      scene.lines[1],
-    );
+  for (const [index, scene] of brand.scenes.entries()) {
+    const asset = assets[index];
+    const rawFaces =
+      faceZones.report && faceAvoidanceSupported
+        ? facesForScene(faceZones.report, asset.filename, {
+            start: 0,
+            duration: scene.duration,
+          })
+        : [];
+    const faces = normaliseFaceRects(rawFaces, spec.frame);
 
-    text.push({ eyebrow, lineOne, lineTwo });
+    const layout = layoutCaption({
+      eyebrow: scene.eyebrow,
+      headline: scene.headline,
+      typography,
+      spec,
+      faces,
+    });
+
+    for (const warning of layout.warnings) {
+      layoutWarnings.push(`scene ${index + 1}: ${warning}`);
+    }
+
+    const eyebrowFile = layout.eyebrow
+      ? await saveText(textDir, `scene-${index + 1}-eyebrow.txt`, layout.eyebrow.text)
+      : null;
+
+    const lineFiles = [];
+
+    for (const [lineIndex, line] of layout.headline.lines.entries()) {
+      lineFiles.push(
+        await saveText(
+          textDir,
+          `scene-${index + 1}-line-${lineIndex + 1}.txt`,
+          line.text,
+        ),
+      );
+    }
+
+    sceneLayouts.push({ scene, asset, layout, eyebrowFile, lineFiles, faces: faces.length });
   }
 
-  const title = await saveText("end-title.txt", "ClearSkin AI");
-  const tagline = await saveText("end-tagline.txt", "YOUR SKIN, MEASURED.");
-  const label = await saveText("end-label.txt", "AVAILABLE ON GOOGLE PLAY");
-  const cta = await saveText("end-cta.txt", "Search: ClearSkin AI");
+  const endCardText = {
+    title: await saveText(textDir, "end-title.txt", brand.endCard.title),
+    tagline: await saveText(textDir, "end-tagline.txt", brand.endCard.tagline),
+    label: await saveText(textDir, "end-label.txt", brand.endCard.label),
+    cta: await saveText(textDir, "end-cta.txt", brand.endCard.cta),
+  };
+
+  const audio = await resolveAudioAssets(brand, cli);
+  const firstAudioInput =
+    assets.length + 2; // assets + colour source + logo
+
+  const audioPlan = buildAudioPlan({
+    duration: totalDuration,
+    firstInputIndex: firstAudioInput,
+    music: audio.music,
+    sfx: audio.sfx,
+    voiceover: audio.voiceover,
+    ducking: brand.audio?.ducking,
+    targetLoudnessLufs: brand.audio?.targetLoudnessLufs,
+    truePeakDb: brand.audio?.truePeakDb,
+  });
+
+  const warnings = [
+    ...audio.warnings,
+    ...audioPlan.warnings,
+    ...layoutWarnings,
+  ];
 
   const args = [];
 
@@ -244,118 +467,267 @@ async function main() {
     args.push("-i", path.resolve(publicDir, asset.src));
   }
 
+  const layoutScale = Math.min(spec.frame.width / 1080, spec.frame.height / 1920);
+
   args.push(
-    "-f", "lavfi",
-    "-i", "color=c=0x101010:s=1080x1920:r=30:d=4",
-    "-loop", "1",
-    "-framerate", "30",
-    "-t", "4",
-    "-i", logoPath,
+    "-f",
+    "lavfi",
+    "-i",
+    `color=c=${brand.endCard.background}:s=${spec.frame.width}x${spec.frame.height}:r=30:d=${endCardDuration}`,
+    "-loop",
+    "1",
+    "-framerate",
+    "30",
+    "-t",
+    String(endCardDuration),
+    "-i",
+    logoPath,
   );
 
   const filters = [];
 
-  for (let i = 0; i < scenes.length; i += 1) {
-    const scene = scenes[i];
-    const files = text[i];
+  for (const [index, entry] of sceneLayouts.entries()) {
+    const { scene, layout, eyebrowFile, lineFiles } = entry;
+    const steps = [
+      `[${index}:v]trim=duration=${scene.duration}`,
+      "setpts=PTS-STARTPTS",
+      `scale=${spec.frame.width}:${spec.frame.height}:force_original_aspect_ratio=increase`,
+      `crop=${spec.frame.width}:${spec.frame.height}`,
+      "setsar=1",
+      "fps=30",
+    ];
 
-    filters.push(
-      `[${i}:v]` +
-      `trim=duration=${scene.duration},` +
-      "setpts=PTS-STARTPTS," +
-      "scale=1080:1920:force_original_aspect_ratio=increase," +
-      "crop=1080:1920," +
-      "setsar=1," +
-      "fps=30," +
-      "drawbox=x=0:y=0:w=iw:h=ih:color=black@0.13:t=fill," +
-      `${drawText(files.eyebrow, {
-        size: 25,
-        y: 1240,
-        color: "0xE9DCC0",
-        font: regularFontPath,
-      })},` +
-      `${drawText(files.lineOne, {
-        size: 62,
-        y: 1330,
-      })},` +
-      `${drawText(files.lineTwo, {
-        size: 62,
-        y: 1410,
-      })}` +
-      `[scene${i}]`,
-    );
+    if (typography.scrimOpacity > 0) {
+      steps.push(
+        `drawbox=x=0:y=0:w=iw:h=ih:color=black@${typography.scrimOpacity}:t=fill`,
+      );
+    }
+
+    if (layout.eyebrow && eyebrowFile) {
+      steps.push(
+        drawText(eyebrowFile, {
+          size: layout.eyebrow.size,
+          x: layout.eyebrow.x,
+          y: layout.eyebrow.y,
+          color: typography.eyebrowColor,
+          font: regularFontPath,
+          shadowColor: typography.shadowColor,
+          borderWidth: typography.borderWidth,
+          borderColor: typography.borderColor,
+        }),
+      );
+    }
+
+    for (const [lineIndex, line] of layout.headline.lines.entries()) {
+      steps.push(
+        drawText(lineFiles[lineIndex], {
+          size: layout.headline.size,
+          x: line.x,
+          y: line.y,
+          color: typography.color,
+          font: fontPath,
+          shadowColor: typography.shadowColor,
+          borderWidth: typography.borderWidth,
+          borderColor: typography.borderColor,
+        }),
+      );
+    }
+
+    filters.push(`${steps.join(",")}[scene${index}]`);
   }
 
-  filters.push(
-    "[3:v]setsar=1[cardbase]",
-    "[4:v]scale=250:-1[logo]",
-    "[cardbase][logo]overlay=(W-w)/2:420:shortest=1[cardlogo]",
-    `[cardlogo]${drawText(title, {
-      size: 76,
-      y: 870,
-      x: "(w-text_w)/2",
+  const cardIndex = assets.length;
+  const logoIndex = assets.length + 1;
+  const cardScale = Math.round(250 * layoutScale);
+  const centred = "(w-text_w)/2";
+
+  const endCardFilters = [
+    `[${cardIndex}:v]setsar=1[cardbase]`,
+    `[${logoIndex}:v]scale=${cardScale}:-1[logo]`,
+    `[cardbase][logo]overlay=(W-w)/2:${Math.round(420 * (spec.frame.height / 1920))}:shortest=1[cardlogo]`,
+    `[cardlogo]${drawText(endCardText.title, {
+      size: Math.round(76 * layoutScale),
+      y: Math.round(870 * (spec.frame.height / 1920)),
+      x: centred,
+      color: typography.color,
+      shadowColor: typography.shadowColor,
     })}[cardtitle]`,
-    `[cardtitle]${drawText(tagline, {
-      size: 34,
-      y: 990,
-      color: "0xE9DCC0",
+    `[cardtitle]${drawText(endCardText.tagline, {
+      size: Math.round(34 * layoutScale),
+      y: Math.round(990 * (spec.frame.height / 1920)),
+      color: typography.eyebrowColor,
       font: regularFontPath,
-      x: "(w-text_w)/2",
+      x: centred,
+      shadowColor: typography.shadowColor,
     })}[cardtagline]`,
-    `[cardtagline]${drawText(label, {
-      size: 28,
-      y: 1170,
-      color: "0xE9DCC0",
+    `[cardtagline]${drawText(endCardText.label, {
+      size: Math.round(28 * layoutScale),
+      y: Math.round(1170 * (spec.frame.height / 1920)),
+      color: typography.eyebrowColor,
       font: regularFontPath,
-      x: "(w-text_w)/2",
+      x: centred,
+      shadowColor: typography.shadowColor,
     })}[cardlabel]`,
-    `[cardlabel]${drawText(cta, {
-      size: 43,
-      y: 1230,
-      x: "(w-text_w)/2",
+    `[cardlabel]${drawText(endCardText.cta, {
+      size: Math.round(43 * layoutScale),
+      y: Math.round(1230 * (spec.frame.height / 1920)),
+      x: centred,
+      color: typography.color,
+      shadowColor: typography.shadowColor,
     })}[endcard]`,
-    "[scene0][scene1][scene2][endcard]concat=n=4:v=1:a=0[outv]",
+  ];
+
+  filters.push(...endCardFilters);
+
+  const concatInputs = [
+    ...brand.scenes.map((_, index) => `[scene${index}]`),
+    "[endcard]",
+  ].join("");
+
+  filters.push(
+    `${concatInputs}concat=n=${brand.scenes.length + 1}:v=1:a=0[outv]`,
   );
 
-  const timestamp = new Date()
-    .toISOString()
-    .replace(/[:.]/g, "-");
+  if (audioPlan.enabled) {
+    filters.push(...audioPlan.filters);
+  }
 
-  const output = path.join(
-    outputDir,
-    `clearskin-modern-${timestamp}.mp4`,
-  );
+  for (const input of audioPlan.inputs) {
+    if (input.loop) {
+      args.push("-stream_loop", "-1");
+    }
+
+    args.push("-i", input.path);
+  }
+
+  const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const stem = brand.outputStem ?? brand.id;
+  const output = path.join(outputDir, `${stem}-modern-${timestamp}.mp4`);
 
   args.push(
-    "-filter_complex", filters.join(";"),
-    "-map", "[outv]",
-    "-an",
-    "-c:v", "libx264",
-    "-preset", "veryfast",
-    "-crf", "18",
-    "-r", "30",
-    "-fps_mode", "cfr",
-    "-pix_fmt", "yuv420p",
-    "-movflags", "+faststart",
-    "-y", output,
+    "-filter_complex",
+    filters.join(";"),
+    "-map",
+    "[outv]",
   );
 
-  console.log("\nSOCIAL AI STUDIO - MODERN PREVIEW");
-  console.log("--------------------------------");
+  if (audioPlan.enabled) {
+    args.push(
+      "-map",
+      `[${audioPlan.outputLabel}]`,
+      "-c:a",
+      "aac",
+      "-b:a",
+      "160k",
+      "-ar",
+      String(audioPlan.sampleRate),
+      "-ac",
+      "2",
+    );
+  } else {
+    args.push("-an");
+  }
+
+  args.push(
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "18",
+    "-r",
+    "30",
+    "-fps_mode",
+    "cfr",
+    "-pix_fmt",
+    "yuv420p",
+    "-movflags",
+    "+faststart",
+    "-y",
+    output,
+  );
+
+  const provenance = {
+    schemaVersion: 2,
+    generatedAt: new Date().toISOString(),
+    brand: brand.id,
+    platform,
+    platformLabel: spec.label,
+    aspect,
+    frame: { width: spec.frame.width, height: spec.frame.height },
+    durationSeconds: totalDuration,
+    audio: {
+      enabled: audioPlan.enabled,
+      musicTracks: audioPlan.inputs.length ? audio.music.length : 0,
+      sfx: audio.sfx.length,
+      voiceover: Boolean(audio.voiceover),
+    },
+    captions: sceneLayouts.map((entry) => ({
+      filename: entry.asset.filename,
+      eyebrow: entry.layout.eyebrow?.text ?? null,
+      lines: entry.layout.headline.lines.map((line) => line.text),
+      block: entry.layout.block,
+      facesDetected: entry.faces,
+    })),
+    safeZone: spec.safe,
+    faceZones: faceZones.source,
+    faceAvoidance: {
+      supported: faceAvoidanceSupported,
+      status: faceAvoidanceNote,
+      clipsWithFaces: sceneLayouts.filter((entry) => entry.faces > 0).length,
+    },
+    warnings,
+    publishingApproved: false,
+  };
+
+  const provenancePath = output.replace(/\.mp4$/, ".provenance.json");
+
+  console.log("\nSOCIAL AI STUDIO - PRODUCTION RENDER");
+  console.log("-----------------------------------");
+  console.log("Brand:", brand.name, `(${brand.id})`);
+  console.log("Platform:", spec.label, `(${platform})`);
+  console.log("Frame:", `${spec.frame.width}x${spec.frame.height}`, `(${aspect})`);
+  console.log("Safe zone:", JSON.stringify(spec.safe));
+  console.log("Face zones:", faceZones.source ?? faceZones.note);
+  console.log("Face avoidance:", faceAvoidanceNote);
   console.log("Clips:", assets.map((asset) => asset.filename).join(", "));
   console.log("Bold font:", fontPath);
   console.log("Regular font:", regularFontPath);
   console.log("Natural playback: source timing preserved (trim + timestamp reset)");
   console.log("Frame rate: 30 FPS constant");
-  console.log("Audio: not added yet");
+  console.log("Audio:", audioPlan.enabled ? "enabled" : "silent");
   console.log("Publishing: disabled");
+
+  for (const warning of warnings) {
+    console.log(`WARNING: ${warning}`);
+  }
+
+  if (cli["dry-run"]) {
+    console.log("\nFFmpeg arguments:\n", args.map((arg) => JSON.stringify(arg)).join(" "));
+    console.log("\nDRY RUN - nothing rendered.");
+    return;
+  }
+
   console.log("Output:", output);
   console.log("\nRendering...\n");
 
   await runFFmpeg(args);
 
+  await writeFile(provenancePath, JSON.stringify(provenance, null, 2) + "\n", "utf8");
+
+  if (audio.voiceover?.cues) {
+    const srt = buildSrt(audio.voiceover.cues);
+    const srtPath = output.replace(/\.mp4$/, ".srt");
+
+    if (srt.trim() !== "") {
+      await writeFile(srtPath, srt, "utf8");
+      console.log("Subtitles (sidecar):", srtPath);
+    }
+  }
+
   console.log("\nRENDER COMPLETED");
   console.log(output);
+  console.log("Provenance:", provenancePath);
 }
 
 main().catch((error) => {
