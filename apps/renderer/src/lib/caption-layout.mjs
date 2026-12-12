@@ -10,9 +10,14 @@
  * never touches timing — it only chooses coordinates inside the safe area.
  */
 
-// Approximate advance widths as a fraction of the font size for a
-// Helvetica/DejaVu-like sans face. Slightly generous, so wrapping errs on the
-// side of shorter lines rather than overflowing.
+import {
+  loadFontMetrics,
+  measureTextWithFont,
+  setActiveFontMetrics,
+} from "./font-metrics.mjs";
+
+// Fallback advance widths, used only when the real font tables are unavailable.
+// They are Heuristic approximations, not a substitute for loading the font.
 const NARROW = new Set(["i", "l", "j", "t", "f", "r", "I", "J", "1", "."]);
 const WIDE = new Set(["m", "w", "M", "W", "@", "%", "—", "–"]);
 const SPACE = new Set([" "]);
@@ -31,6 +36,10 @@ function charRatio(char, weight) {
 }
 
 export function measureText(text, fontSize, weight = "bold") {
+  const exact = measureTextWithFont(text, fontSize);
+
+  if (exact !== null) return exact;
+
   let width = 0;
 
   for (const char of String(text)) {
@@ -173,6 +182,16 @@ export function chooseBlockY({ blockHeight, spec, faces = [], gap = 24 }) {
   }
 
   return best.y;
+}
+
+/**
+ * Loads real glyph advances for the font FFmpeg will draw with. Returns false
+ * when the file cannot be parsed; layout then falls back to the heuristic.
+ */
+export function configureFontMetrics(fontPath) {
+  const metrics = loadFontMetrics(fontPath);
+  setActiveFontMetrics(metrics);
+  return metrics !== null;
 }
 
 function availableWidth(typography, spec) {

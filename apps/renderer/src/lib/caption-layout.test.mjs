@@ -1,7 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import path from "node:path";
+import { existsSync, mkdirSync, copyFileSync, writeFileSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 
 import {
+  configureFontMetrics,
   layoutCaption,
   measureText,
   normaliseFaceRects,
@@ -9,6 +13,105 @@ import {
   chooseBlockY,
 } from "./caption-layout.mjs";
 import { resolvePlatform, PLATFORM_IDS, resolveAspect } from "./platform-specs.mjs";
+
+function findDejaVuBold() {
+  const candidates = [
+    process.env.DEJAVU_BOLD_FONT,
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+  ].filter(Boolean);
+
+  if (process.env.APPDATA) {
+    const pythonRoot = path.join(process.env.APPDATA, "Python");
+
+    if (existsSync(pythonRoot)) {
+      for (const version of ["Python314", "Python313", "Python312", "Python311"]) {
+        candidates.push(
+          path.join(
+            pythonRoot,
+            version,
+            "site-packages",
+            "matplotlib",
+            "mpl-data",
+            "fonts",
+            "ttf",
+            "DejaVuSans-Bold.ttf",
+          ),
+        );
+      }
+    }
+  }
+
+  return candidates.find((candidate) => existsSync(candidate)) ?? null;
+}
+
+const dejavuFont = findDejaVuBold();
+const fontWorkDir = path.join("tmp", "dejavu-caption-test");
+const fontCopy = path.join(fontWorkDir, "DejaVuSans-Bold.ttf");
+
+// Reads a binary PPM frame (P6) and returns the left/right extent of
+// non-black pixels. This is measurement of what FFmpeg/FreeType actually draws.
+function ppmExtent(buffer) {
+  const tokens = [];
+  let cursor = 0;
+
+  while (tokens.length < 4 && cursor < buffer.length) {
+    while (cursor < buffer.length && /\s/.test(String.fromCharCode(buffer[cursor]))) cursor += 1;
+    if (String.fromCharCode(buffer[cursor]) === "#") {
+      while (cursor < buffer.length && buffer[cursor] !== 10) cursor += 1;
+      continue;
+    }
+    const start = cursor;
+    while (cursor < buffer.length && !/\s/.test(String.fromCharCode(buffer[cursor]))) cursor += 1;
+    tokens.push(buffer.toString("ascii", start, cursor));
+  }
+
+  const width = Number(tokens[1]);
+  const height = Number(tokens[2]);
+  cursor += 1;
+
+  let left = Infinity;
+  let right = -Infinity;
+
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const offset = cursor + (y * width + x) * 3;
+      if (buffer[offset] > 40 || buffer[offset + 1] > 40 || buffer[offset + 2] > 40) {
+        if (x < left) left = x;
+        if (x > right) right = x;
+      }
+    }
+  }
+
+  return { width, left, right };
+}
+
+function renderLineRightEdge({ text, fontSize, x, y }) {
+  const lineFile = path.join(fontWorkDir, "line.txt");
+  writeFileSync(lineFile, text, "utf8");
+
+  const filterPath = (value) => value.split(path.sep).join("/");
+  const result = spawnSync(
+    "ffmpeg",
+    [
+      "-v", "error",
+      "-f", "lavfi",
+      "-i", "color=black:s=1080x300",
+      "-vf",
+      `drawtext=fontfile=${filterPath(fontCopy)}:textfile=${filterPath(lineFile)}:fontsize=${fontSize}:fontcolor=white:x=${x}:y=${y}`,
+      "-frames:v", "1",
+      "-f", "image2pipe",
+      "-vcodec", "ppm",
+      "-",
+    ],
+    { maxBuffer: 32 * 1024 * 1024 },
+  );
+
+  if (result.status !== 0) {
+    throw new Error(`FFmpeg text render failed: ${result.stderr?.toString() ?? "unknown"}`);
+  }
+
+  return ppmExtent(result.stdout);
+}
 
 const typography = {
   headlineSize: 62,
@@ -271,6 +374,64 @@ test("aspect presets resolve to expected dimensions", () => {
   const square = resolvePlatform("tiktok", "1:1");
   assert.equal(square.frame.width, 1080);
   assert.equal(square.frame.height, 1080);
+});
+
+test("DejaVu rendered captions stay inside the TikTok rail", { skip: dejavuFont ? false : "DejaVuSans-Bold.ttf not available" }, () => {
+  mkdirSync(fontWorkDir, { recursive: true });
+  copyFileSync(dejavuFont, fontCopy);
+
+  try {
+    assert.equal(configureFontMetrics(fontCopy), true, "font tables load");
+
+    const spec = resolvePlatform("tiktok", "9:16");
+    const safeLeft = spec.safe.x;
+    const safeRight = spec.safe.x + spec.safe.w;
+
+    assert.equal(safeRight, 907, "TikTok safe right boundary");
+
+    for (const headline of [
+      "YOUR SKINCARE ROUTINE IS MISSING SOMETHING?",
+      "SCAN. UNDERSTAND. TRACK VISIBLE CHANGES.",
+    ]) {
+      const layout = layoutCaption({ eyebrow: null, headline, typography, spec, faces: [] });
+      const words = (value) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+      assert.equal(
+        words(layout.headline.lines.map((line) => line.text).join(" ")),
+        words(headline),
+        "every word is preserved",
+      );
+      assert.ok(
+        layout.headline.size >= Math.round(62 * 0.72),
+        "text is not shrunk below the minimum readable size",
+      );
+
+      for (const line of layout.headline.lines) {
+        const rendered = renderLineRightEdge({
+          text: line.text,
+          fontSize: layout.headline.size,
+          x: line.x,
+          y: 50,
+        });
+
+        assert.ok(rendered.right > rendered.left, `line rendered: ${line.text}`);
+        assert.ok(
+          rendered.left >= safeLeft - 2,
+          `"${line.text}" starts outside the safe area (${rendered.left})`,
+        );
+        assert.ok(
+          rendered.right <= safeRight,
+          `"${line.text}" crosses safe right ${safeRight} at ${rendered.right}`,
+        );
+        assert.ok(
+          measureText(line.text, layout.headline.size) >= rendered.right - rendered.left - 1,
+          `layout measurement is conservative for "${line.text}"`,
+        );
+      }
+    }
+  } finally {
+    rmSync(fontWorkDir, { recursive: true, force: true });
+  }
 });
 
 test("unknown platform and aspect fail with a helpful message", () => {

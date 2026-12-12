@@ -179,7 +179,22 @@ jobs:
           set -euo pipefail
 
           latest=$(ls -t apps/renderer/out/clearskin-modern-*.mp4 | head -n 1)
+          provenance="${latest%.mp4}.provenance.json"
           test -s "$latest"
+          test -s "$provenance"
+
+          node -e '
+            const fs = require("fs");
+            const provenance = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            if (provenance.publishingApproved !== false) {
+              console.error("Provenance must record publishingApproved: false");
+              process.exit(1);
+            }
+            if (!provenance.frame || provenance.frame.width !== 1080 || provenance.frame.height !== 1920) {
+              console.error("Provenance frame does not match the rendered MP4");
+              process.exit(1);
+            }
+          ' "$provenance"
 
           width=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of default=nw=1:nk=1 "$latest")
           height=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of default=nw=1:nk=1 "$latest")
@@ -208,6 +223,7 @@ jobs:
             echo "- Frame rate: ${fps}"
             echo "- Duration: ${duration}s"
             echo "- Audio streams: ${audio_streams}"
+            echo "- Provenance: \`$provenance\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Save persistent media library
@@ -234,6 +250,7 @@ jobs:
             services/content-engine/data/quality-report.json
             services/content-engine/data/motion-report.json
             apps/renderer/src/generated-media.json
+            apps/renderer/out/*.provenance.json
             assets/footage/asset-metadata.json
           if-no-files-found: error
           retention-days: 3

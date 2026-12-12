@@ -26,6 +26,7 @@ import {
   ASPECT_PRESETS,
 } from "./lib/platform-specs.mjs";
 import {
+  configureFontMetrics,
   layoutCaption,
   facesForScene,
   normaliseFaceRects,
@@ -370,6 +371,11 @@ async function main() {
 
   fontPath = await resolveFont("bold", "SOCIAL_AI_STUDIO_FONT_BOLD");
   regularFontPath = await resolveFont("regular", "SOCIAL_AI_STUDIO_FONT_REGULAR");
+  const exactMetrics = configureFontMetrics(fontPath);
+  console.log(
+    "Caption measuring:",
+    exactMetrics ? "font advance tables" : "heuristic fallback",
+  );
 
   const faceZones = await loadFaceZones(cli);
   const typography = brand.typography;
