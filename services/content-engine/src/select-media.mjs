@@ -102,8 +102,42 @@ function scoreAsset(asset, recentFiles, motion) {
   return Math.round(score * 100) / 100;
 }
 
-function isEligible(asset, category, motion) {
+// Placeholder identities written by acquisition or older metadata must never
+// count as a creator. Matching is exact after trimming/case-folding, so a real
+// name that merely contains "unknown" is not rejected.
+const PLACEHOLDER_CREATORS = new Set(["unknown", "unknown creator"]);
+
+function isMissingCreator(value) {
+  if (typeof value !== "string") return true;
+
+  const normalized = value.trim().toLowerCase();
+
+  return normalized === "" || PLACEHOLDER_CREATORS.has(normalized);
+}
+
+/**
+ * Required provenance for automatic selection. Unknown fields are never
+ * guessed: a clip without a source, creator or declared licence is excluded
+ * from previews as well as from publishing.
+ */
+export function missingProvenance(asset) {
+  const missing = [];
+
+  if (!asset.sourceUrl) missing.push("missing sourceUrl");
+  if (isMissingCreator(asset.creator)) missing.push("missing creator");
+  if (!asset.licenseSource || !asset.licenseStatus || asset.licenseStatus === "unknown") {
+    missing.push("missing licence declaration");
+  }
+  if (!Number.isFinite(Number(asset.pexelsVideoId))) {
+    missing.push("missing stable Pexels id");
+  }
+
+  return missing;
+}
+
+export function isEligible(asset, category, motion) {
   return (
+    missingProvenance(asset).length === 0 &&
     asset.category === category &&
     asset.verticalSuitable === true &&
     asset.technicalQualityStatus === "technical-check-passed" &&
@@ -154,6 +188,10 @@ async function main() {
     (asset) => asset.category === category,
   );
 
+  const provenanceExclusions = categoryAssets
+    .map((asset) => ({ filename: asset.filename, reasons: missingProvenance(asset) }))
+    .filter((entry) => entry.reasons.length > 0);
+
   const eligible = categoryAssets
     .map((asset) => ({
       asset,
@@ -175,6 +213,7 @@ async function main() {
     category,
     selectionCount: selected.length,
     eligibleCount: eligible.length,
+    provenanceExclusions,
     selectionPolicy: {
       maxSelections: MAX_SELECTIONS,
       minimumDurationSeconds: MIN_DURATION,
@@ -184,6 +223,7 @@ async function main() {
       minimumTrackingConfidence: MIN_TRACKING_CONFIDENCE,
       minimumTrackedTransitions: MIN_TRACKED_TRANSITIONS,
       requiresVisualApproval: false,
+      requiresSourceProvenance: true,
       allowedPreviewLicenseStatuses: [...PREVIEW_LICENSE_STATUSES],
       publishingApproved: false,
     },
@@ -242,6 +282,15 @@ async function main() {
   console.log("\nSOCIAL AI STUDIO - MOTION-AWARE MEDIA SELECTION");
   console.log("----------------------------------------------");
   console.log(`Category assets: ${categoryAssets.length}`);
+  console.log(
+    `Excluded for missing provenance: ${provenanceExclusions.length}`,
+  );
+  for (const entry of provenanceExclusions.slice(0, 10)) {
+    console.log(`  ${entry.filename}: ${entry.reasons.join(", ")}`);
+  }
+  if (provenanceExclusions.length > 10) {
+    console.log(`  ... ${provenanceExclusions.length - 10} more (see selected-media.json)`);
+  }
   console.log(`Eligible with reliable motion data: ${eligible.length}`);
   console.log(`Selected assets: ${selected.length}`);
 
@@ -258,7 +307,13 @@ async function main() {
   console.log("Publishing approval: NOT GRANTED");
 }
 
-main().catch((error) => {
-  console.error(`Media selection failed: ${error.message}`);
-  process.exitCode = 1;
-});
+const invokedDirectly =
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (invokedDirectly) {
+  main().catch((error) => {
+    console.error(`Media selection failed: ${error.message}`);
+    process.exitCode = 1;
+  });
+}

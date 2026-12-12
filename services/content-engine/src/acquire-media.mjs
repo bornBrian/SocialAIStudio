@@ -8,6 +8,7 @@ import {
 } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
+import { fileURLToPath } from "node:url";
 import { createWriteStream } from "node:fs";
 import { Transform, Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -198,7 +199,7 @@ function permanentError(message) {
   return Object.assign(new Error(message), { permanent: true });
 }
 
-async function transferVideo(video, bestFile, destination) {
+async function transferVideo(video, bestFile, destination, { maxBytes = MAX_FILE_BYTES } = {}) {
   const response = await fetch(bestFile.link, {
     signal: AbortSignal.timeout(120000),
   });
@@ -212,7 +213,7 @@ async function transferVideo(video, bestFile, destination) {
 
   const declaredSize = Number(response.headers.get("content-length") || 0);
 
-  if (declaredSize > MAX_FILE_BYTES) {
+  if (declaredSize > maxBytes) {
     throw permanentError(`Video ${video.id} exceeds the 60 MB download limit.`);
   }
 
@@ -222,7 +223,7 @@ async function transferVideo(video, bestFile, destination) {
     transform(chunk, encoding, callback) {
       downloadedBytes += chunk.length;
 
-      if (downloadedBytes > MAX_FILE_BYTES) {
+      if (downloadedBytes > maxBytes) {
         callback(permanentError("Download exceeded the 60 MB limit."));
         return;
       }
@@ -241,13 +242,19 @@ async function transferVideo(video, bestFile, destination) {
     await unlink(destination).catch(() => {});
     throw error;
   }
+
+  return { bytes: downloadedBytes, declaredBytes: declaredSize };
 }
 
-async function downloadVideo(candidate, category) {
+export async function downloadVideo(
+  candidate,
+  category,
+  { footageDir = FOOTAGE_DIR, maxBytes = MAX_FILE_BYTES } = {},
+) {
   const { video, bestFile } = candidate;
 
   const filename = `Pexels-${video.id}.mp4`;
-  const destinationDirectory = path.join(FOOTAGE_DIR, category);
+  const destinationDirectory = path.join(footageDir, category);
   const destination = path.join(destinationDirectory, filename);
 
   if (await fileExists(destination)) {
@@ -264,10 +271,11 @@ async function downloadVideo(candidate, category) {
   // One retry for transient CDN failures; a hard failure still skips this
   // candidate instead of failing the run. No extra API search request is made.
   let transferError = null;
+  let transfer = null;
 
   for (let attempt = 1; attempt <= 2; attempt += 1) {
     try {
-      await transferVideo(video, bestFile, destination);
+      transfer = await transferVideo(video, bestFile, destination, { maxBytes });
       transferError = null;
       break;
     } catch (error) {
@@ -308,10 +316,59 @@ async function downloadVideo(candidate, category) {
   };
 
   console.log(
-    `Downloaded: ${filename} (${(downloadedBytes / 1024 / 1024).toFixed(2)} MB)`,
+    `Downloaded: ${filename} (${(transfer.bytes / 1024 / 1024).toFixed(2)} MB)`,
   );
 
   return metadataEntry;
+}
+
+/**
+ * Downloads candidates and records metadata only for completed transfers.
+ * Exported so the accounting path can be tested without a live Pexels call.
+ */
+export async function downloadCandidates({
+  candidates,
+  category,
+  metadata,
+  maxDownloads = MAX_DOWNLOADS_PER_RUN,
+  footageDir = FOOTAGE_DIR,
+  maxBytes = MAX_FILE_BYTES,
+} = {}) {
+  const metadataById = new Map(
+    metadata.assets
+      .map((asset) => [Number(asset.pexelsVideoId), asset])
+      .filter(([id]) => Number.isFinite(id)),
+  );
+  let downloaded = 0;
+  let skipped = 0;
+
+  for (const candidate of candidates) {
+    if (downloaded >= maxDownloads) break;
+
+    try {
+      const entry = await downloadVideo(candidate, category, { footageDir, maxBytes });
+
+      if (entry) {
+        const existing = metadataById.get(Number(entry.pexelsVideoId));
+
+        if (existing) {
+          Object.assign(existing, entry);
+        } else {
+          metadata.assets.push(entry);
+          metadataById.set(Number(entry.pexelsVideoId), entry);
+        }
+
+        downloaded++;
+      }
+    } catch (error) {
+      skipped++;
+      console.error(
+        `Skipped video ${candidate.video.id}: ${error.message}`,
+      );
+    }
+  }
+
+  return { downloaded, skipped };
 }
 
 async function main() {
@@ -350,11 +407,6 @@ async function main() {
   const metadata = await loadMetadata();
 
   const knownIds = await getExistingLocalIds(metadata);
-  const metadataById = new Map(
-    metadata.assets
-      .map((asset) => [Number(asset.pexelsVideoId), asset])
-      .filter(([id]) => Number.isFinite(id)),
-  );
 
   console.log(`Existing local clips: ${knownIds.size}`);
 
@@ -397,35 +449,13 @@ async function main() {
 
   console.log(`\nNew eligible candidates: ${ranked.length}`);
 
-  let downloaded = 0;
-
-  for (const candidate of ranked) {
-    if (downloaded >= MAX_DOWNLOADS_PER_RUN) {
-      break;
-    }
-
-    try {
-      const entry = await downloadVideo(candidate, category);
-
-      if (entry) {
-        const existing = metadataById.get(Number(entry.pexelsVideoId));
-
-        if (existing) {
-          Object.assign(existing, entry);
-        } else {
-          metadata.assets.push(entry);
-          metadataById.set(Number(entry.pexelsVideoId), entry);
-        }
-
-        knownIds.add(entry.pexelsVideoId);
-        downloaded++;
-      }
-    } catch (error) {
-      console.error(
-        `Skipped video ${candidate.video.id}: ${error.message}`,
-      );
-    }
-  }
+  const { downloaded } = await downloadCandidates({
+    candidates: ranked,
+    category,
+    metadata,
+    maxDownloads: MAX_DOWNLOADS_PER_RUN,
+    footageDir: FOOTAGE_DIR,
+  });
 
   await writeFile(
     METADATA_FILE,
@@ -439,7 +469,13 @@ async function main() {
   console.log("New videos are not automatically approved for publishing.");
 }
 
-main().catch((error) => {
-  console.error(`\nAcquisition failed: ${error.message}`);
-  process.exitCode = 1;
-});
+const invokedDirectly =
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (invokedDirectly) {
+  main().catch((error) => {
+    console.error(`\nAcquisition failed: ${error.message}`);
+    process.exitCode = 1;
+  });
+}
