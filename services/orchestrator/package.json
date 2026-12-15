@@ -1,0 +1,14 @@
+{
+  "name": "social-ai-campaign-orchestrator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Campaign orchestration layer for Social AI Studio: brief -> research -> concept -> script -> media -> render -> manifest",
+  "scripts": {
+    "campaign": "node src/campaign.mjs",
+    "test": "node --test src/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

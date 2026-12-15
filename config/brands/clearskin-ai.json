@@ -4,8 +4,10 @@
   "name": "ClearSkin AI",
   "description": "Skin analysis app. First brand on the Social AI Studio platform.",
   "outputStem": "clearskin",
+  "logo": "branding/clearskin-icon.png",
   "defaultPlatform": "tiktok",
   "defaultAspect": "9:16",
+  "defaultCategory": "skincare",
   "voice": {
     "tone": ["calm", "clinical", "reassuring"],
     "avoid": ["miracle cures", "before/after guarantees", "medical claims"],

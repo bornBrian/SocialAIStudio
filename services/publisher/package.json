@@ -1,0 +1,13 @@
+{
+  "name": "social-ai-platform-publisher",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Platform adapters, publication records and analytics for Social AI Studio. Fail-closed, no live calls in Phase 7.7.",
+  "scripts": {
+    "test": "node --test src/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

@@ -40,7 +40,7 @@ async function readJson(file, fallback) {
   }
 }
 
-function getMotionData(asset, motionReport) {
+export function getMotionData(asset, motionReport) {
   const result = motionReport[asset.filename];
 
   if (!result) return null;
@@ -107,7 +107,7 @@ function scoreAsset(asset, recentFiles, motion) {
 // name that merely contains "unknown" is not rejected.
 const PLACEHOLDER_CREATORS = new Set(["unknown", "unknown creator"]);
 
-function isMissingCreator(value) {
+export function isMissingCreator(value) {
   if (typeof value !== "string") return true;
 
   const normalized = value.trim().toLowerCase();

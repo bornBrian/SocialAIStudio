@@ -34,6 +34,18 @@ test("music bed gets trim, volume and fades", () => {
   assert.match(graph, /\[aout\]/);
 });
 
+test("a chosen music section trims start to start + programme duration", () => {
+  const plan = buildAudioPlan({
+    duration: 15,
+    firstInputIndex: 5,
+    music: [{ path: "/music/bed.mp3", volume: 0.2, start: 42, fadeIn: 1, fadeOut: 2 }],
+  });
+
+  const graph = plan.filters.join(";");
+  assert.match(graph, /atrim=start=42:end=57/);
+  assert.match(graph, /afade=t=out:st=13:d=2/);
+});
+
 test("voiceover ducks the music with sidechain compression", () => {
   const plan = buildAudioPlan({
     duration: 15,

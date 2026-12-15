@@ -1,0 +1,30 @@
+# Cloudflare Worker configuration - Free plan, no payment card.
+# Do not run `wrangler deploy` until local and remote tests pass and DNS is approved.
+name = "studio-media"
+main = "worker.mjs"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+# Secrets are set with `wrangler secret put <NAME>` and never written here:
+#   MEDIA_SIGNING_KEY, OAUTH_VAULT_KEY, PUBLIC_ORIGIN,
+#   TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET,
+#   META_APP_ID, META_APP_SECRET,
+#   YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET
+
+[[kv_namespaces]]
+binding = "MEDIA_KV"
+id = "REPLACE_WITH_MEDIA_NAMESPACE_ID"
+
+[[kv_namespaces]]
+binding = "VAULT_KV"
+id = "REPLACE_WITH_VAULT_NAMESPACE_ID"
+
+[[kv_namespaces]]
+binding = "OAUTH_STATE_KV"
+id = "REPLACE_WITH_STATE_NAMESPACE_ID"
+
+[observability]
+enabled = false
+
+# Free plan limits enforced in code: 25 MiB per value, 1 GiB storage,
+# 1 000 writes per day, 100 000 reads per day. No R2, no paid add-on.

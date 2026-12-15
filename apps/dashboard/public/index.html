@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f4f1e9" />
+    <meta name="description" content="Social AI Studio production desk — campaign production, quality and human review." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <title>Social AI Studio — Production Control Centre</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#view">Skip to production desk</a>
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <div class="shell">
+      <aside class="rail" aria-label="Primary navigation">
+        <a class="wordmark" href="#/overview" aria-label="Social AI Studio — overview">
+          <span class="wordmark-rule" aria-hidden="true"></span>
+          <span class="wordmark-name">Social<br /><em>AI Studio</em></span>
+          <span class="wordmark-meta">Production desk<br />London · local</span>
+        </a>
+
+        <nav class="nav" aria-label="Workspace">
+          <span class="nav-label">Workspace</span>
+          <button class="nav-item" type="button" data-nav="overview">
+            <span class="nav-index">01</span><span class="nav-name" data-short="Overview">Overview</span>
+          </button>
+          <button class="nav-item" type="button" data-nav="create">
+            <span class="nav-index">02</span><span class="nav-name" data-short="New">New campaign</span>
+          </button>
+          <button class="nav-item" type="button" data-nav="campaigns">
+            <span class="nav-index">03</span><span class="nav-name" data-short="Index">Campaign index</span>
+          </button>
+          <button class="nav-item" type="button" data-nav="queue">
+            <span class="nav-index">04</span><span class="nav-name" data-short="Queue">Production queue</span>
+            <span class="nav-badge" id="queue-badge" hidden>0</span>
+          </button>
+          <button class="nav-item" type="button" data-nav="publishing">
+            <span class="nav-index">05</span><span class="nav-name" data-short="Publish">Publishing queue</span>
+          </button>
+          <button class="nav-item" type="button" data-nav="analytics">
+            <span class="nav-index">06</span><span class="nav-name" data-short="Stats">Analytics</span>
+          </button>
+          <button class="nav-item" type="button" data-nav="brands">
+            <span class="nav-index">07</span><span class="nav-name" data-short="Brands">Brand config</span>
+          </button>
+          <button class="nav-item" type="button" data-nav="operations">
+            <span class="nav-index">08</span><span class="nav-name" data-short="Ops">Operations</span>
+            <span class="nav-badge recovery" id="recovery-badge" hidden>0</span>
+          </button>
+          <button class="nav-item" type="button" data-nav="intelligence">
+            <span class="nav-index">09</span><span class="nav-name" data-short="Intel">Intelligence</span>
+          </button>
+        </nav>
+
+        <div class="rail-foot">
+          <p class="rail-policy">Publishing and scheduling are disabled by policy. A local review never opens a publishing gate.</p>
+          <div class="rail-engine"><span class="dot" aria-hidden="true"></span> Local engine · loopback only</div>
+          <small>Control surface 8.0<br />Publishing closed by code</small>
+        </div>
+      </aside>
+
+      <main class="main" id="main">
+        <header class="topbar">
+          <div class="topbar-copy">
+            <span class="section-index" id="view-index" aria-hidden="true">01</span>
+            <div class="topbar-text">
+              <span class="kicker">Social AI Studio / Production desk</span>
+              <h1 id="view-title">Overview</h1>
+              <p id="view-subtitle">Live production state from campaign packages on disk.</p>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <span id="engine-health" class="health" role="status">Checking engine…</span>
+            <button id="refresh" class="button ghost small" type="button">Refresh state</button>
+            <button id="signout" class="button ghost small" type="button" hidden>Sign out</button>
+          </div>
+        </header>
+
+        <section id="view" class="view" aria-live="polite" aria-busy="false" tabindex="-1">
+          <div class="loading-panel">Reading the production desk…</div>
+        </section>
+
+        <footer class="site-foot">
+          <span>Social AI Studio — production desk</span>
+          <span>Every package stops at human review</span>
+        </footer>
+      </main>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

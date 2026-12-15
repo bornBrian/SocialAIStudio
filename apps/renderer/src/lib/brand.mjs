@@ -166,17 +166,25 @@ export function brandDirectory(projectRoot) {
 }
 
 export async function loadBrand(projectRoot, brandId) {
-  const file = path.join(brandDirectory(projectRoot), `${brandId}.json`);
+  return loadBrandFile(
+    path.join(brandDirectory(projectRoot), `${brandId}.json`),
+    `Brand profile "${brandId}"`,
+  );
+}
 
+/**
+ * Loads a brand profile from an explicit file. Used by the campaign
+ * orchestrator for generated, campaign-specific profiles that must not be
+ * written into `config/brands`. Validation and defaults are identical.
+ */
+export async function loadBrandFile(file, label = "Brand profile file") {
   let raw;
 
   try {
     raw = await readFile(file, "utf8");
   } catch (error) {
     if (error.code === "ENOENT") {
-      throw new Error(
-        `Brand profile "${brandId}" not found. Expected: ${file}`,
-      );
+      throw new Error(`${label} not found. Expected: ${file}`);
     }
 
     throw error;
@@ -187,7 +195,7 @@ export async function loadBrand(projectRoot, brandId) {
   try {
     parsed = JSON.parse(raw);
   } catch (error) {
-    throw new Error(`Brand profile "${brandId}" is not valid JSON: ${error.message}`);
+    throw new Error(`${label} is not valid JSON: ${error.message}`);
   }
 
   return applyBrandDefaults(validateBrand(parsed, file));

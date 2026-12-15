@@ -10,7 +10,9 @@
     "name": { "type": "string", "minLength": 1 },
     "description": { "type": "string" },
     "outputStem": { "type": "string" },
+    "logo": { "type": ["string", "null"] },
     "defaultPlatform": { "enum": ["tiktok", "reels", "shorts", "generic"] },
+    "defaultCategory": { "enum": ["skincare", "technology", "lifestyle", "reactions", "product-demos", "memes"] },
     "defaultAspect": { "enum": ["9:16", "4:5", "1:1", "16:9"] },
     "voice": {
       "type": "object",

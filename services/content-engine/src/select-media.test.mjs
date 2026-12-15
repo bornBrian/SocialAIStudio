@@ -98,6 +98,40 @@ test("an asset with a placeholder creator cannot enter the selected list", () =>
   assert.equal(isEligible({ ...base, creator: "Unknown Roads Studio" }, "skincare", motion), true);
 });
 
+test("technically rejected or unanalysed footage never becomes eligible", () => {
+  const base = {
+    filename: "Pexels-123.mp4",
+    category: "skincare",
+    pexelsVideoId: 123,
+    sourceUrl: "https://www.pexels.com/video/example-123/",
+    creator: "Test Creator",
+    licenseStatus: "pexels-license-family-declared",
+    licenseSource: "Pexels License",
+    verticalSuitable: true,
+    approvedForPublishing: false,
+    durationSeconds: 12,
+  };
+  const motion = { stabilityScore: 20 };
+
+  assert.equal(
+    isEligible({ ...base, technicalQualityStatus: "needs-attention" }, "skincare", motion),
+    false,
+  );
+  assert.equal(
+    isEligible({ ...base, technicalQualityStatus: "analysis-failed" }, "skincare", motion),
+    false,
+  );
+  assert.equal(
+    isEligible({ ...base, technicalQualityStatus: "pending" }, "skincare", motion),
+    false,
+  );
+  assert.equal(
+    isEligible({ ...base, technicalQualityStatus: "technical-check-passed" }, "skincare", null),
+    false,
+    "a clip without reliable motion analysis is not selectable",
+  );
+});
+
 test("a fully documented Pexels asset passes provenance", () => {
   assert.deepEqual(
     missingProvenance({

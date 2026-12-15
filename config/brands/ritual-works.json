@@ -1,0 +1,84 @@
+{
+  "$schema": "./brand.schema.json",
+  "id": "ritual-works",
+  "name": "Ritual Works",
+  "description": "Independent slow-routine studio. Separate voice, assets and content history from ClearSkin AI.",
+  "outputStem": "ritual",
+  "logo": null,
+  "defaultPlatform": "reels",
+  "defaultAspect": "9:16",
+  "defaultCategory": "skincare",
+  "voice": {
+    "tone": ["quiet", "practical", "warm"],
+    "avoid": ["miracle results", "medical claims", "urgency pressure", "fear selling"],
+    "language": "en"
+  },
+  "typography": {
+    "headlineSize": 58,
+    "headlineLineHeight": 1.16,
+    "maxHeadlineLines": 2,
+    "widthSafetyFactor": 0.9,
+    "eyebrowSize": 22,
+    "eyebrowGap": 30,
+    "blockBottomMargin": 40,
+    "verticalAnchor": "lower-third",
+    "safeAreaOverride": null,
+    "color": "white",
+    "eyebrowColor": "0xD9C7A7",
+    "shadowColor": "black@0.65",
+    "shadowOffset": 3,
+    "borderWidth": 1,
+    "borderColor": "black@0.25",
+    "scrimOpacity": 0.16
+  },
+  "copy": {
+    "hashtags": ["#slowliving", "#routinematters", "#eveningroutine"],
+    "disclaimer": "Preview only. Not approved for publishing."
+  },
+  "endCard": {
+    "title": "Ritual Works",
+    "tagline": "A CALMER ROUTINE.",
+    "label": "A STUDIO FOR DAILY PRACTICE",
+    "cta": "Follow Ritual Works",
+    "background": "0x141210"
+  },
+  "scenes": [
+    {
+      "duration": 3.5,
+      "eyebrow": "A QUIETER WAY TO BEGIN",
+      "headline": "YOUR ROUTINE CAN BE SMALLER."
+    },
+    {
+      "duration": 3.5,
+      "eyebrow": "ONE PRACTICE AT A TIME",
+      "headline": "KEEP THE STEP YOU ACTUALLY DO."
+    },
+    {
+      "duration": 4,
+      "eyebrow": "RITUAL WORKS",
+      "headline": "A CALM ROUTINE, REPEATED."
+    }
+  ],
+  "audio": {
+    "enabled": false,
+    "targetLoudnessLufs": -14,
+    "truePeakDb": -1.5,
+    "ducking": {
+      "threshold": 0.03,
+      "ratio": 6,
+      "attackMs": 20,
+      "releaseMs": 260,
+      "makeup": 1
+    },
+    "music": [],
+    "sfx": [],
+    "voiceover": null
+  },
+  "publishing": {
+    "requiresHumanApproval": true,
+    "requiresRightsReview": true,
+    "requiresReleaseReview": true,
+    "requiresTrademarkReview": true,
+    "approved": false
+  }
+}

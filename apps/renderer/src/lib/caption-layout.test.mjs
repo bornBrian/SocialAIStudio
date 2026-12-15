@@ -434,6 +434,50 @@ test("DejaVu rendered captions stay inside the TikTok rail", { skip: dejavuFont 
   }
 });
 
+test("inline emphasis mixes white and yellow words without overlap", () => {
+  const spec = resolvePlatform("tiktok", "9:16");
+  const layout = layoutCaption({
+    eyebrow: "EDUCATION · TIKTOK",
+    headline: "The skin barrier repair step almost everyone skips.",
+    typography: {
+      ...typography,
+      fontWeight: "regular",
+      emphasisWords: ["barrier", "skips"],
+      emphasisColor: "0xFFD400",
+      emphasisWeight: "bold",
+      emphasisSizeRatio: 1.06,
+      maxHeadlineLines: 3,
+    },
+    spec,
+    faces: [],
+  });
+
+  const segments = layout.headline.segments;
+  assert.equal(segments.some((segment) => segment.color === "0xFFD400"), true);
+  assert.equal(segments.some((segment) => segment.color === "white"), true);
+  assert.equal(segments.map((segment) => segment.text).join(" ").replace(/\s+/g, " "), "The skin barrier repair step almost everyone skips.");
+
+  for (const line of new Set(segments.map((segment) => segment.y))) {
+    const ordered = segments.filter((segment) => segment.y === line).sort((a, b) => a.x - b.x);
+
+    for (let index = 1; index < ordered.length; index += 1) {
+      assert.ok(
+        ordered[index - 1].x + ordered[index - 1].width <= ordered[index].x + 0.01,
+        "inline word boxes overlap",
+      );
+    }
+
+    for (const segment of ordered) {
+      assert.ok(segment.x >= spec.safe.x - 0.01);
+      assert.ok(segment.x + segment.width <= spec.safe.x + spec.safe.w + 0.01);
+      assert.ok(segment.y >= spec.safe.y - 0.01);
+      assert.ok(segment.y + segment.size <= spec.safe.y + spec.safe.h + 0.01);
+    }
+  }
+
+  assert.equal(layout.block.h <= spec.safe.h, true);
+});
+
 test("unknown platform and aspect fail with a helpful message", () => {
   assert.throws(() => resolvePlatform("myspace", "9:16"), /Unsupported platform/);
   assert.throws(() => resolvePlatform("tiktok", "3:7"), /Unsupported aspect/);

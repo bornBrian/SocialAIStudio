@@ -1,0 +1,27 @@
+# Caddy terminates HTTPS and proxies to the loopback-only dashboard.
+# Replace studio.example.com with your own domain and point its DNS A/AAAA
+# record at the VM. Caddy obtains and renews a free Let's Encrypt certificate.
+#
+# Only ports 80 and 443 are exposed. The Node process keeps listening on
+# 127.0.0.1:4317 and is never reachable from the internet directly.
+
+studio.example.com {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+	reverse_proxy 127.0.0.1:4317 {
+		header_up X-Forwarded-Proto https
+		header_up X-Real-IP {remote_host}
+	}
+	log {
+		output file /var/log/caddy/social-ai-studio.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+		format json
+	}
+}

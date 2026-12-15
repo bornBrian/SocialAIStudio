@@ -1,0 +1,14 @@
+{
+  "name": "social-ai-studio-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Production control centre for Social AI Studio: brand, briefs, queue, review and campaign artifacts.",
+  "scripts": {
+    "start": "node server/server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
