@@ -1,0 +1,15 @@
+{
+  "name": "@studio/remote-batch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-cost remote batch runner: headless campaign execution, KV media delivery, encrypted remote OAuth vault.",
+  "scripts": {
+    "test": "node --test src/*.test.mjs",
+    "runner": "node src/main.mjs",
+    "check": "node src/main.mjs --check"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

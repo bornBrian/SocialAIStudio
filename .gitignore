@@ -49,12 +49,23 @@ assets/library/
 apps/renderer/audio/music/
 apps/renderer/audio/sfx/
 apps/renderer/audio/voiceover/
+apps/renderer/audio/generated/
 
 # Renderer-synced footage copies (generated, not source media)
 apps/renderer/public/footage/
 
+# Dashboard local persistence (queue records, review records, saved briefs)
+apps/dashboard/data/
+
+# Remote batch runner: state clone of the studio-state branch, never committed here
+.studio-state/
+
 # Generated analysis reports that are machine-specific
 services/content-engine/data/face-zones.json
+services/orchestrator/data/creative-usage.json
+services/orchestrator/data/campaign-history.json
+services/orchestrator/data/trend-history.json
+services/orchestrator/data/backups/
 
 # Local motion-analysis debug artifacts
 *.trf

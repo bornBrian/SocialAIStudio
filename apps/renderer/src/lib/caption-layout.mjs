@@ -194,6 +194,138 @@ export function configureFontMetrics(fontPath) {
   return metrics !== null;
 }
 
+function emphasisSet(typography) {
+  const words = Array.isArray(typography.emphasisWords)
+    ? typography.emphasisWords
+    : typography.emphasis
+      ? [typography.emphasis]
+      : [];
+
+  return new Set(words.map((word) => String(word).toLowerCase()));
+}
+
+function tokenWeight(token, typography) {
+  return token.emphasis
+    ? typography.emphasisWeight ?? "bold"
+    : typography.fontWeight ?? "bold";
+}
+
+function tokenSize(token, typography, fontSize) {
+  if (!token.emphasis) return fontSize;
+
+  const ratio = Math.max(1, Math.min(1.15, Number(typography.emphasisSizeRatio) || 1.06));
+  return Math.round(fontSize * ratio);
+}
+
+/**
+ * Word-level rich wrapping. Emphasis words can use a different weight and a
+ * slightly larger size; their measured widths are used for positioning, so
+ * white and yellow words never overlap and the block stays inside maxWidth.
+ */
+export function wrapRichText(text, { maxWidth, fontSize, typography }) {
+  const words = String(text).trim().split(/\s+/).filter(Boolean);
+
+  if (words.length === 0) return [];
+
+  const emphasis = emphasisSet(typography);
+  const baseWeight = typography.fontWeight ?? "bold";
+  const spaceWidth = measureText(" ", fontSize, baseWeight);
+  const tokens = [];
+
+  for (const [index, word] of words.entries()) {
+    const plain = word.replace(/[^\p{L}\p{N}'-]/gu, "").toLowerCase();
+    const isEmphasis = emphasis.has(plain);
+    const size = tokenSize({ emphasis: isEmphasis }, typography, fontSize);
+    const weight = tokenWeight({ emphasis: isEmphasis }, typography);
+    const width = measureText(word, size, weight);
+
+    if (width <= maxWidth) {
+      tokens.push({
+        text: word,
+        emphasis: isEmphasis,
+        weight,
+        size,
+        width,
+        spaceBefore: index > 0,
+      });
+      continue;
+    }
+
+    // A single word wider than the line is split character by character. The
+    // split chunks keep the same style and never drop characters.
+    let chunk = "";
+    let firstChunk = true;
+
+    for (const char of word) {
+      const candidate = chunk + char;
+
+      if (chunk && measureText(candidate, size, weight) > maxWidth) {
+        tokens.push({
+          text: chunk,
+          emphasis: isEmphasis,
+          weight,
+          size,
+          width: measureText(chunk, size, weight),
+          spaceBefore: firstChunk ? index > 0 : false,
+        });
+        chunk = char;
+        firstChunk = false;
+      } else {
+        chunk = candidate;
+      }
+    }
+
+    if (chunk) {
+      tokens.push({
+        text: chunk,
+        emphasis: isEmphasis,
+        weight,
+        size,
+        width: measureText(chunk, size, weight),
+        spaceBefore: firstChunk ? index > 0 : false,
+      });
+    }
+  }
+
+  const lines = [];
+  let current = [];
+  let currentWidth = 0;
+
+  for (const token of tokens) {
+    const gap = current.length > 0 && token.spaceBefore ? spaceWidth : 0;
+    const candidateWidth = currentWidth + gap + token.width;
+
+    if (current.length === 0 || candidateWidth <= maxWidth) {
+      current.push(token);
+      currentWidth = candidateWidth;
+      continue;
+    }
+
+    lines.push(current);
+    current = [{ ...token, spaceBefore: false }];
+    currentWidth = token.width;
+  }
+
+  if (current.length > 0) lines.push(current);
+
+  return lines.map((line) => {
+    let x = 0;
+    const placed = line.map((token) => {
+      if (token.spaceBefore) x += spaceWidth;
+      const placedToken = { ...token, x };
+      x += token.width;
+      return placedToken;
+    });
+
+    return {
+      tokens: placed,
+      text: placed.map((token, index) => `${index > 0 && token.spaceBefore ? " " : ""}${token.text}`).join(""),
+      width: x,
+      height: Math.max(...placed.map((token) => token.size)),
+    };
+  });
+}
+
 function availableWidth(typography, spec) {
   const factor = Math.min(
     1,
@@ -212,37 +344,44 @@ function headlineMetrics(text, typography, spec) {
   let fallback = null;
 
   for (; size >= minSize; size -= 2) {
-    const lines = wrapText(text, { maxWidth, fontSize: size, weight: "bold" });
-
-    const widest = Math.max(...lines.map((line) => measureText(line, size, "bold")), 0);
-    const lineHeight = Math.round(size * (typography.headlineLineHeight ?? 1.18));
-    const height = lines.length * lineHeight;
+    const richLines = wrapRichText(text, { maxWidth, fontSize: size, typography });
+    const widest = Math.max(...richLines.map((line) => line.width), 0);
+    const tallest = Math.max(...richLines.map((line) => line.height), size);
+    const lineHeight = Math.max(
+      Math.round(size * (typography.headlineLineHeight ?? 1.18)),
+      tallest + 2,
+    );
+    const height = richLines.length * lineHeight;
     const fits = widest <= maxWidth && height <= spec.safe.h * 0.45;
 
-    if (!fallback && fits) fallback = { size, lines, lineHeight, height };
+    if (!fallback && fits) fallback = { size, richLines, lineHeight, height };
 
     // Prefer a solution that respects the brand's line limit, but never drop
     // words: if the copy needs one more line, allow it rather than truncate.
-    if (fits && lines.length <= maxLines) {
-      return { size, lines, lineHeight, height, exceedsLineLimit: false };
+    if (fits && richLines.length <= maxLines) {
+      return { size, richLines, lineHeight, height, exceedsLineLimit: false };
     }
   }
 
   if (fallback) {
-    return { ...fallback, exceedsLineLimit: fallback.lines.length > maxLines };
+    return { ...fallback, exceedsLineLimit: fallback.richLines.length > maxLines };
   }
 
   // Last resort: smallest size, all words, even if the block is tall.
   const size2 = minSize;
-  const lines = wrapText(text, { maxWidth, fontSize: size2, weight: "bold" });
-  const lineHeight = Math.round(size2 * (typography.headlineLineHeight ?? 1.18));
+  const richLines = wrapRichText(text, { maxWidth, fontSize: size2, typography });
+  const tallest = Math.max(...richLines.map((line) => line.height), size2);
+  const lineHeight = Math.max(
+    Math.round(size2 * (typography.headlineLineHeight ?? 1.18)),
+    tallest + 2,
+  );
 
   return {
     size: size2,
-    lines,
+    richLines,
     lineHeight,
-    height: lines.length * lineHeight,
-    exceedsLineLimit: lines.length > maxLines,
+    height: richLines.length * lineHeight,
+    exceedsLineLimit: richLines.length > maxLines,
   };
 }
 
@@ -267,7 +406,7 @@ export function layoutCaption({ eyebrow, headline, typography, spec, faces = [] 
 
   if (metrics.exceedsLineLimit) {
     warnings.push(
-      `Headline needs ${metrics.lines.length} lines (brand limit ${typography.maxHeadlineLines ?? 2}); ` +
+      `Headline needs ${metrics.richLines.length} lines (brand limit ${typography.maxHeadlineLines ?? 2}); ` +
         "all words were kept rather than truncated.",
     );
   }
@@ -307,16 +446,33 @@ export function layoutCaption({ eyebrow, headline, typography, spec, faces = [] 
     cursor += eyebrowHeight + eyebrowGap;
   }
 
-  const lines = metrics.lines.map((text, index) => ({
-    text,
+  const lines = metrics.richLines.map((line, index) => ({
+    text: line.text,
     x: spec.safe.x,
     y: cursor + index * metrics.lineHeight,
   }));
 
-  const widest = Math.max(
-    ...lines.map((line) => measureText(line.text, metrics.size, "bold")),
-    0,
-  );
+  const segments = [];
+  let tokenIndex = 0;
+
+  for (const [lineIndex, line] of metrics.richLines.entries()) {
+    for (const token of line.tokens) {
+      segments.push({
+        text: token.text,
+        x: spec.safe.x + token.x,
+        y: cursor + lineIndex * metrics.lineHeight,
+        width: token.width,
+        size: token.size,
+        weight: token.weight,
+        color: token.emphasis ? typography.emphasisColor ?? "0xFFD400" : typography.color ?? "white",
+        emphasis: token.emphasis,
+        delaySeconds: Math.round((0.04 + tokenIndex * 0.07) * 100) / 100,
+      });
+      tokenIndex += 1;
+    }
+  }
+
+  const widest = Math.max(...metrics.richLines.map((line) => line.width), 0);
 
   const block = {
     x: spec.safe.x,
@@ -350,7 +506,13 @@ export function layoutCaption({ eyebrow, headline, typography, spec, faces = [] 
           y: eyebrowLine.y,
         }
       : null,
-    headline: { size: metrics.size, lineHeight: metrics.lineHeight, lines },
+    headline: {
+      size: metrics.size,
+      lineHeight: metrics.lineHeight,
+      lines,
+      segments,
+      emphasisWords: [...emphasisSet(typography)],
+    },
     warnings,
   };
 }

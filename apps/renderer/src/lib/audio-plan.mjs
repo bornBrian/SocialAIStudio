@@ -83,8 +83,10 @@ export function buildAudioPlan({
     const fadeOut = Math.min(track.fadeOut ?? 1.5, duration / 3);
     const fadeOutStart = Math.max(0, duration - fadeOut);
     const label = `music${position}`;
+    // `atrim` accepts absolute source timestamps. A chosen music section must
+    // end at start + programme duration, not at the programme duration itself.
     const parts = [
-      `atrim=start=${round(start)}:end=${round(duration)}`,
+      `atrim=start=${round(start)}:end=${round(start + duration)}`,
       "asetpts=PTS-STARTPTS",
       `volume=${round(volume)}`,
     ];

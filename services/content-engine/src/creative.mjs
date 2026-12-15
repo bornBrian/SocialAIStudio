@@ -45,14 +45,15 @@ export const STRUCTURES = Object.freeze({
 });
 
 export const HOOK_TEMPLATES = Object.freeze({
-  curiosity: (topic) => `Nobody talks about this part of ${topic}.`,
-  specificity: (topic) => `The ${topic} step almost everyone skips.`,
-  contrast: (topic) => `More ${topic} products is not the answer.`,
-  question: (topic) => `Is your ${topic} routine actually working?`,
-  demonstration: (topic) => `Watch what ${topic} looks like when it is measured.`,
+  curiosity: (topic) => `The part of ${topic} nobody explains.`,
+  specificity: (topic) => `The step most people skip with ${topic}.`,
+  contrast: (topic) => `Before you add more, check ${topic}.`,
+  question: (topic) => `Is your routine working for ${topic}?`,
+  demonstration: (topic) => `A measured look at ${topic}.`,
+  consequence: (topic) => `Where ${topic} can go wrong.`,
 });
 
-const HOOK_ORDER = ["curiosity", "specificity", "contrast", "question", "demonstration"];
+const HOOK_ORDER = ["curiosity", "specificity", "contrast", "question", "demonstration", "consequence"];
 const STRUCTURE_ORDER = Object.keys(STRUCTURES);
 
 function clamp01(value, fallback = 0.5) {

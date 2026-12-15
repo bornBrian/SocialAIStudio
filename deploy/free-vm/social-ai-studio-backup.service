@@ -1,0 +1,14 @@
+[Unit]
+Description=Social AI Studio daily operational backup
+After=social-ai-studio.service
+
+[Service]
+Type=oneshot
+User=socialai
+Group=socialai
+WorkingDirectory=/opt/social-ai-studio
+# The same environment as the service, so the backup finds the live data and
+# campaign output directories.
+EnvironmentFile=/etc/social-ai-studio/social-ai-studio.env
+ExecStart=/usr/bin/node /opt/social-ai-studio/apps/dashboard/scripts/backup.mjs create --label scheduled
+ExecStartPost=/usr/bin/node /opt/social-ai-studio/apps/dashboard/scripts/backup.mjs prune --keep 14

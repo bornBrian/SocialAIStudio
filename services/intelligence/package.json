@@ -1,0 +1,13 @@
+{
+  "name": "social-ai-intelligence",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Autonomous campaign intelligence, decision transparency and performance learning for Social AI Studio. Deterministic, local and zero-cost.",
+  "scripts": {
+    "test": "node --test src/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

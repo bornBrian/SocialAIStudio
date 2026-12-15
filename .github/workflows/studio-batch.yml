@@ -1,0 +1,139 @@
+name: studio-batch
+
+# Zero-cost remote batch run.
+# Free plan only: GitHub Free includes 2,000 private Action minutes per month.
+# This workflow never publishes until the publishing gate is opened by a
+# deliberate code change with operator approval. Dry run is the default.
+#
+# Scheduled execution is disabled until account-wide Actions usage can be
+# measured reliably. Manual dry-runs are still permitted.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (start no campaign and send nothing)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  actions: read
+
+# A second run must not overlap the first. The lease in the state branch is the
+# second guard, for the case where a run is queued by GitHub rather than parallel.
+concurrency:
+  group: studio-batch
+  cancel-in-progress: false
+
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      GITHUB_REPOSITORY: ${{ github.repository }}
+      GITHUB_RUN_ID: ${{ github.run_id }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      STUDIO_STATE_BRANCH: studio-state
+      STUDIO_STATE_REMOTE: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+      STUDIO_BATCH_DRY_RUN: ${{ github.event.inputs.dry_run == 'false' && '0' || '1' }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_KV_NAMESPACE_ID: ${{ secrets.CLOUDFLARE_KV_NAMESPACE_ID }}
+      CLOUDFLARE_MEDIA_WORKER_URL: ${{ secrets.CLOUDFLARE_MEDIA_WORKER_URL }}
+      OAUTH_VAULT_KEY: ${{ secrets.OAUTH_VAULT_KEY }}
+      OAUTH_VAULT_KEY_PREVIOUS: ${{ secrets.OAUTH_VAULT_KEY_PREVIOUS }}
+      MEDIA_SIGNING_KEY: ${{ secrets.MEDIA_SIGNING_KEY }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+      TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+      META_APP_ID: ${{ secrets.META_APP_ID }}
+      META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install system dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+
+      - name: Install the Python vision dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --no-cache-dir \
+            "opencv-python-headless==4.10.0.84" \
+            "numpy==1.26.4"
+
+      - name: Install renderer dependencies from the lockfile
+        working-directory: apps/renderer
+        run: |
+          set -euo pipefail
+          test -s package-lock.json
+          npm ci --no-audit --no-fund
+
+      - name: Verify the render toolchain and production renderer
+        run: |
+          set -euo pipefail
+          node --version
+          npm --version
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+          python --version
+          test -s services/orchestrator/src/campaign.mjs
+          test -s apps/renderer/src/render-video.mjs
+          test -s config/brands/brand.schema.json
+          test -s /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+          test -s /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+          node apps/renderer/src/render-video.mjs --help > /dev/null
+          echo "The batch runner starts campaign.mjs, which starts the production renderer for each queued brand brief."
+
+      - name: Run the unit tests
+        run: node --test services/remote-batch/src/*.test.mjs
+
+      - name: Validate configuration
+        run: node services/remote-batch/src/main.mjs --check
+
+      - name: Run one batch
+        id: batch
+        run: |
+          set -o pipefail
+          node services/remote-batch/src/main.mjs --once | tee batch-report.json
+
+      - name: Upload the run report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-batch-report-${{ github.run_id }}
+          path: batch-report.json
+          retention-days: 3
+
+      - name: Upload rendered campaign review artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-batch-campaigns-${{ github.run_id }}
+          path: |
+            exports/remote-batch/**/render/*.mp4
+            exports/remote-batch/**/render/*.provenance.json
+            exports/remote-batch/**/campaign-manifest.json
+            exports/remote-batch/**/approval.json
+            exports/remote-batch/**/summary.md
+          if-no-files-found: ignore
+          retention-days: 3

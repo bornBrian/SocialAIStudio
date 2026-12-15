@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Sign in — Social AI Studio</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="login-body">
+    <main class="login-shell">
+      <div class="login-card">
+        <span class="wordmark-rule" aria-hidden="true"></span>
+        <p class="kicker">Social AI Studio / Production desk</p>
+        <h1>Sign in</h1>
+        <p class="login-copy">
+          This control centre is protected. Use the operator password configured on the server.
+          Publishing and scheduling stay disabled after sign-in.
+        </p>
+        <form id="login-form" class="login-form" autocomplete="on">
+          <label for="password">Operator password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            minlength="12"
+            required
+            autofocus
+          />
+          <button id="login-submit" class="button primary" type="submit">Sign in</button>
+          <p id="login-error" class="login-error" role="alert" hidden></p>
+        </form>
+        <p class="login-note">
+          Sessions expire after 12 hours. Failed attempts are rate-limited. The server records no password text.
+        </p>
+      </div>
+    </main>
+    <script type="module" src="/login.js"></script>
+  </body>
+</html>

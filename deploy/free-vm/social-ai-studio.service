@@ -1,0 +1,28 @@
+[Unit]
+Description=Social AI Studio control centre
+Documentation=file:///opt/social-ai-studio/deploy/free-vm/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=socialai
+Group=socialai
+WorkingDirectory=/opt/social-ai-studio
+EnvironmentFile=/etc/social-ai-studio/social-ai-studio.env
+ExecStart=/usr/bin/node /opt/social-ai-studio/apps/dashboard/server/server.mjs
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=25
+KillMode=mixed
+# The dashboard persists jobs before it stops and terminates the child tree.
+# A hard kill is bounded so a stuck render cannot block a reboot forever.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/lib/social-ai-studio
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
