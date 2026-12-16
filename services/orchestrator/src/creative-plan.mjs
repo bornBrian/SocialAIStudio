@@ -616,3 +616,6 @@ export function buildCreativePlan({
     ],
   };
 }
+
+/** Read-only format rules for planning tools such as the daily autopilot. */
+export const CREATIVE_FORMAT_RULES = FORMATS;

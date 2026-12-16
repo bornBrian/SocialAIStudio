@@ -466,7 +466,7 @@ async function main() {
 
   const audio = await resolveAudioAssets(brand, cli, platform);
   const firstAudioInput =
-    assets.length + 2 + (logoPath ? 1 : 0); // assets + colour source (+ optional logo)
+    assets.length + 1 + (logoPath ? 1 : 0); // assets + colour source (+ optional logo)
 
   const audioPlan = buildAudioPlan({
     duration: totalDuration,

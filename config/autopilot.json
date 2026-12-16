@@ -1,0 +1,75 @@
+{
+  "brand": "clearskin-ai",
+  "approver": "",
+  "liveEnabled": false,
+  "postsPerDay": 2,
+  "slotHours": [9, 19],
+  "platforms": ["youtube", "tiktok", "instagram", "facebook"],
+  "formats": [
+    "educational-problem-solution",
+    "myth-vs-fact",
+    "short-form-tips",
+    "cinematic-story",
+    "trend-responsive"
+  ],
+  "objective": "awareness",
+  "audience": "18-34 skincare beginners who want a simple routine",
+  "callToAction": "Search ClearSkin AI on Google Play",
+  "playStoreUrl": null,
+  "hashtags": ["#skincare", "#skincaretips", "#skincareroutine", "#ClearSkinAI"],
+  "categories": ["skincare"],
+  "durationDays": 7,
+  "maxDownloads": 6,
+  "learnFromStats": true,
+  "privacy": {
+    "youtubePrivacyStatus": "public",
+    "tiktokPrivacyLevel": "SELF_ONLY"
+  },
+  "topics": [
+    {
+      "id": "skin-barrier",
+      "topic": "skin barrier basics",
+      "queries": ["skin barrier", "moisturizer", "skincare routine"]
+    },
+    {
+      "id": "gentle-cleansing",
+      "topic": "gentle cleansing",
+      "queries": ["cleansing", "face wash", "skincare routine"]
+    },
+    {
+      "id": "daily-sunscreen",
+      "topic": "daily sunscreen",
+      "queries": ["sunscreen", "sun protection", "skincare routine"]
+    },
+    {
+      "id": "hydration",
+      "topic": "skin hydration",
+      "queries": ["hydration", "skincare", "face care"]
+    },
+    {
+      "id": "skincare-myths",
+      "topic": "common skincare myths",
+      "queries": ["skincare myth", "skincare facts", "skincare routine"]
+    },
+    {
+      "id": "routine-consistency",
+      "topic": "routine consistency",
+      "queries": ["evening routine", "skincare routine", "mirror"]
+    },
+    {
+      "id": "track-changes",
+      "topic": "tracking visible skin changes",
+      "queries": ["face check", "mirror", "skincare routine"]
+    },
+    {
+      "id": "ingredient-basics",
+      "topic": "simple ingredient basics",
+      "queries": ["serum", "skincare ingredients", "dropper"]
+    },
+    {
+      "id": "three-step-routine",
+      "topic": "a simple three step routine",
+      "queries": ["cleansing", "moisturizer", "skincare routine"]
+    }
+  ]
+}

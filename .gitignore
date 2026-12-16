@@ -59,6 +59,7 @@ apps/dashboard/data/
 
 # Remote batch runner: state clone of the studio-state branch, never committed here
 .studio-state/
+.studio-state-autopilot/
 
 # Generated analysis reports that are machine-specific
 services/content-engine/data/face-zones.json
