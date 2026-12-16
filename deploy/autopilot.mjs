@@ -362,7 +362,15 @@ async function run({ config, env, store, now, fetchImpl = globalThis.fetch }) {
   }
 
   const brandProfile = await loadBrand(ROOT, config.brand);
-  const publisher = createLivePublisher({ env, fetchImpl });
+  // TikTok rotates its refresh token on every refresh. Write the new token to a
+  // private file; the workflow copies it into the GitHub secret after the run.
+  const persistTikTokRefreshToken = async (token) => {
+    const file = String(env.AUTOPILOT_TIKTOK_REFRESH_TOKEN_FILE ?? "").trim();
+    const target = file || path.join(ROOT, ".studio-state-autopilot", "tiktok-refresh-token");
+    await mkdir(path.dirname(target), { recursive: true });
+    await writeFile(target, String(token), { encoding: "utf8", mode: 0o600 });
+  };
+  const publisher = createLivePublisher({ env, fetchImpl, onTikTokRefreshToken: persistTikTokRefreshToken });
 
   for (const slot of due.due) {
     const day = state.days[date];

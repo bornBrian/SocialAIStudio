@@ -89,7 +89,17 @@ export async function refreshTikTokAccessToken({ clientKey, clientSecret, refres
   if (!token) {
     throw new PlatformApiError("TikTok did not return an access token.", { platform: "tiktok", code: "missing_access_token" });
   }
-  return { accessToken: token, expiresIn: Number(result.payload?.expires_in ?? 0) || null };
+  // TikTok rotates refresh tokens: the returned value replaces the one sent.
+  const nextRefreshToken =
+    typeof result.payload?.refresh_token === "string" && result.payload.refresh_token.length > 0
+      ? result.payload.refresh_token
+      : null;
+  return {
+    accessToken: token,
+    expiresIn: Number(result.payload?.expires_in ?? 0) || null,
+    refreshToken: nextRefreshToken,
+    refreshExpiresIn: Number(result.payload?.refresh_expires_in ?? 0) || null,
+  };
 }
 
 function youTubeTitle({ title, caption }) {
@@ -119,13 +129,19 @@ async function publishYouTube({ env, buffer, caption, title, privacyStatus, fetc
   return { platformPostId: result.videoId, url: `https://www.youtube.com/shorts/${result.videoId}` };
 }
 
-async function publishTikTok({ env, buffer, caption, privacyLevel, fetchImpl }) {
+async function publishTikTok({ env, buffer, caption, privacyLevel, fetchImpl, refreshToken, onRefreshToken }) {
+  const currentRefreshToken = refreshToken ?? env.TIKTOK_REFRESH_TOKEN;
   const refreshed = await refreshTikTokAccessToken({
     clientKey: env.TIKTOK_CLIENT_KEY,
     clientSecret: env.TIKTOK_CLIENT_SECRET,
-    refreshToken: env.TIKTOK_REFRESH_TOKEN,
+    refreshToken: currentRefreshToken,
     fetchImpl,
   });
+  if (refreshed.refreshToken && refreshed.refreshToken !== currentRefreshToken) {
+    // Hand the rotated token to the caller before any upload, so a failed post
+    // cannot lose the only valid refresh token.
+    if (typeof onRefreshToken === "function") await onRefreshToken(refreshed.refreshToken);
+  }
   const client = createTikTokClient({ accessToken: refreshed.accessToken, fetchImpl });
   const uploaded = await client.uploadFile(buffer, {
     caption,
@@ -248,7 +264,9 @@ export function createLivePublisher({
   fetchImpl = globalThis.fetch,
   readFileImpl = fsReadFile,
   statImpl = stat,
+  onTikTokRefreshToken = null,
 } = {}) {
+  let tiktokRefreshToken = null;
   return {
     readiness: liveReadiness(env),
 
@@ -275,7 +293,18 @@ export function createLivePublisher({
         }
         if (platform === "tiktok") {
           const buffer = await readFileImpl(videoPath);
-          const result = await publishTikTok({ env, buffer, caption, privacyLevel, fetchImpl });
+          const result = await publishTikTok({
+            env,
+            buffer,
+            caption,
+            privacyLevel,
+            fetchImpl,
+            refreshToken: tiktokRefreshToken,
+            onRefreshToken: async (next) => {
+              tiktokRefreshToken = next;
+              if (typeof onTikTokRefreshToken === "function") await onTikTokRefreshToken(next);
+            },
+          });
           return { platform, published: true, ...result };
         }
         if (platform === "facebook") {

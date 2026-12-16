@@ -136,6 +136,7 @@ jobs:
         env:
           SOCIAL_AI_STUDIO_FONT_BOLD: /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
           SOCIAL_AI_STUDIO_FONT_REGULAR: /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+          AUTOPILOT_TIKTOK_REFRESH_TOKEN_FILE: ${{ runner.temp }}/tiktok-refresh-token
         run: |
           set -euo pipefail
           case "$MODE" in
@@ -155,6 +156,30 @@ jobs:
       - name: Remove temporary environment file
         if: always()
         run: rm -f services/content-engine/.env
+
+      # TikTok rotates its refresh token on every refresh and the old one stops
+      # working. Store the new token back into the repository secret.
+      # Needs a fine-grained PAT with Secrets: read and write, saved as the
+      # secret AUTOPILOT_SECRETS_TOKEN. Without it, live TikTok runs fail here
+      # and the next run cannot refresh.
+      - name: Persist rotated TikTok refresh token
+        if: ${{ always() && env.MODE == 'run' }}
+        env:
+          GH_TOKEN: ${{ secrets.AUTOPILOT_SECRETS_TOKEN }}
+          TOKEN_FILE: ${{ runner.temp }}/tiktok-refresh-token
+        run: |
+          set -euo pipefail
+          if [ ! -s "$TOKEN_FILE" ]; then
+            echo "No TikTok token rotation in this run."
+            exit 0
+          fi
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::error::TikTok rotated its refresh token, but secret AUTOPILOT_SECRETS_TOKEN is not set. Add it, then set TIKTOK_REFRESH_TOKEN again by hand."
+            exit 1
+          fi
+          gh secret set TIKTOK_REFRESH_TOKEN --repo "$GITHUB_REPOSITORY" < "$TOKEN_FILE"
+          rm -f "$TOKEN_FILE"
+          echo "TikTok refresh token secret updated."
 
       - name: Upload autopilot report and renders
         if: always()

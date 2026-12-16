@@ -76,6 +76,7 @@ and **variables** (plain text, created under the **Variables** tab).
 | `TIKTOK_CLIENT_KEY` | Step 5 | TikTok |
 | `TIKTOK_CLIENT_SECRET` | Step 5 | TikTok |
 | `TIKTOK_REFRESH_TOKEN` | Step 5 | TikTok |
+| `AUTOPILOT_SECRETS_TOKEN` | Step 5 | Saves the rotated TikTok refresh token |
 | `META_ACCESS_TOKEN` | Step 6 | Instagram |
 | `FACEBOOK_PAGE_ID` | Step 6 | Facebook |
 | `FACEBOOK_PAGE_ACCESS_TOKEN` | Step 6 | Facebook |
@@ -147,47 +148,55 @@ Limit: the free daily YouTube quota is 10,000 units. One upload uses about
 ## Step 5: TikTok
 
 1. Go to https://developers.tiktok.com/ and log in with your TikTok account.
-2. Click **Manage apps -> Connect an app** (name: `ClearSkin Autopilot`).
-3. Add two products to the app:
-   - **Login Kit**
-   - **Content Posting API** (Direct Post)
-4. Under the product settings, add a redirect URI. It must start with `https://`.
-   You can use the callback URL of the Cloudflare Worker in
-   `services/remote-batch/worker` if you deployed it, or any HTTPS page you
-   control. Keep it simple and write it down: you will paste the same URL in
-   the next step.
-5. Copy your **Client key** and **Client secret** from the app page.
-6. Get the refresh token:
-   - Open this URL in your browser and replace the two placeholders
-     (`CLIENT_KEY` and the encoded redirect URI):
-     ```
-     https://www.tiktok.com/v2/auth/authorize/?client_key=CLIENT_KEY&scope=user.info.basic,video.publish,video.upload&response_type=code&redirect_uri=YOUR_REDIRECT_URI&state=clearskin
-     ```
-   - Log in and approve. Your browser goes to your redirect URI with `?code=...`
-     in the address bar. Copy the code value from the URL.
-   - Run this command in a terminal, replacing the placeholders:
-     ```bash
-     curl -X POST https://open.tiktokapis.com/v2/oauth/token/ \
-       -H "Content-Type: application/x-www-form-urlencoded" \
-       -d "client_key=CLIENT_KEY" \
-       -d "client_secret=CLIENT_SECRET" \
-       -d "code=PASTE_CODE" \
-       -d "grant_type=authorization_code" \
-       -d "redirect_uri=YOUR_REDIRECT_URI"
-     ```
-   - Copy the `refresh_token` value from the JSON answer.
-7. In GitHub Secrets, add:
+2. Create an app. A new app is in **Draft** status. Draft apps can log in only
+   in **Sandbox** mode, so switch the app toggle to **Sandbox** and create one.
+3. In the sandbox, fill **App details** (icon, category, description, Terms of
+   Service URL, Privacy Policy URL, Web/Desktop URL). The pages in
+   `bornBrian/studio-pages` work as URLs.
+4. Add the products **Login Kit** and **Content Posting API** (Direct Post).
+   Set the Web redirect URI to an HTTPS page that shows the full URL, for
+   example `https://httpbingo.org/get`.
+5. In **Sandbox settings -> Target users**, add your own TikTok account.
+   Then click **Apply changes**.
+6. Copy the sandbox **Client key** and **Client secret** from the Credentials
+   section.
+7. Get the refresh token. TikTok needs PKCE (`S256`), so make a verifier and a
+   challenge first (any SHA-256 base64url tool works), then build the URL:
+   ```
+   https://www.tiktok.com/v2/auth/authorize/?client_key=CLIENT_KEY&scope=user.info.basic%2Cvideo.publish%2Cvideo.upload&response_type=code&redirect_uri=ENCODED_REDIRECT_URI&state=STATE&code_challenge=CHALLENGE&code_challenge_method=S256
+   ```
+   Open it, approve, and copy the `code` value from the redirect URL at once
+   (it expires in about 10 minutes). Then exchange it:
+   ```bash
+   curl -X POST https://open.tiktokapis.com/v2/oauth/token/ \
+     -H "Content-Type: application/x-www-form-urlencoded" \
+     -d "client_key=CLIENT_KEY" \
+     -d "client_secret=CLIENT_SECRET" \
+     -d "code=PASTE_CODE" \
+     -d "grant_type=authorization_code" \
+     -d "redirect_uri=YOUR_REDIRECT_URI" \
+     -d "code_verifier=VERIFIER"
+   ```
+   Copy the `refresh_token` value from the JSON answer.
+8. In GitHub Secrets, add:
    - `TIKTOK_CLIENT_KEY` = Client key
    - `TIKTOK_CLIENT_SECRET` = Client secret
    - `TIKTOK_REFRESH_TOKEN` = refresh token
+   - `AUTOPILOT_SECRETS_TOKEN` = a fine-grained GitHub token with
+     **Secrets: read and write** on this repository (see the note below)
 
 Limit: an app that has not passed TikTok review can only post **private**
 videos. The config uses `"tiktokPrivacyLevel": "SELF_ONLY"`, which is private.
 After TikTok approves your app audit, change it to `"PUBLIC_TO_EVERYONE"`.
+Also, Sandbox mode does not allow public videos at all.
 
-Note: TikTok may issue a new refresh token when it is used. The autopilot
-does not save that new token. If TikTok login errors appear after several
-months, repeat step 6 to get a fresh refresh token and update the secret.
+Note: TikTok rotates the refresh token on each refresh and the old token stops
+working. After a live run, the workflow saves the new token into the
+`TIKTOK_REFRESH_TOKEN` secret with `AUTOPILOT_SECRETS_TOKEN`. If that secret is
+missing, the run fails with an error. Create the token at GitHub -> Settings ->
+Developer settings -> Fine-grained tokens, with repository access to this repo
+and permission **Secrets: read and write**. If the refresh token is ever
+replaced by hand, repeat step 7.
 
 ## Step 6: Facebook Page and Instagram Reels (Meta)
 

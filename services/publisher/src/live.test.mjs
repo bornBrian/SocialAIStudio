@@ -68,10 +68,12 @@ test("publishes a YouTube Short with a refreshed token", async () => {
 test("publishes a TikTok post only after PUBLISH_COMPLETE", async () => {
   const videoPath = await tempVideo();
   let uploadUrl = null;
+  const sentRefreshTokens = [];
   const fetchImpl = async (url, options = {}) => {
     const target = String(url);
     if (target === "https://open.tiktokapis.com/v2/oauth/token/") {
-      return jsonResponse({ access_token: "tt-access", expires_in: 3600 });
+      sentRefreshTokens.push(new URLSearchParams(String(options.body ?? "")).get("refresh_token"));
+      return jsonResponse({ access_token: "tt-access", expires_in: 3600, refresh_token: `refresh-${sentRefreshTokens.length + 1}`, refresh_expires_in: 1000 });
     }
     if (target.endsWith("/v2/post/publish/video/init/")) {
       uploadUrl = "https://upload.tiktok.example/chunk";
@@ -84,9 +86,11 @@ test("publishes a TikTok post only after PUBLISH_COMPLETE", async () => {
     throw new Error(`unexpected fetch ${url} ${options.method}`);
   };
 
+  const rotated = [];
   const publisher = createLivePublisher({
     env: { TIKTOK_CLIENT_KEY: "key", TIKTOK_CLIENT_SECRET: "secret", TIKTOK_REFRESH_TOKEN: "refresh" },
     fetchImpl,
+    onTikTokRefreshToken: async (token) => rotated.push(token),
   });
   const result = await publisher.publish({
     platform: "tiktok",
@@ -97,6 +101,14 @@ test("publishes a TikTok post only after PUBLISH_COMPLETE", async () => {
 
   assert.equal(result.published, true);
   assert.equal(result.platformPostId, "tt-post-9");
+  assert.deepEqual(rotated, ["refresh-2"]);
+  assert.equal("refreshToken" in result, false);
+
+  // A second post in the same run uses the rotated token, not the original.
+  const second = await publisher.publish({ platform: "tiktok", videoPath, caption: "Know your skin." });
+  assert.equal(second.published, true);
+  assert.deepEqual(sentRefreshTokens, ["refresh", "refresh-2"]);
+  assert.deepEqual(rotated, ["refresh-2", "refresh-3"]);
 });
 
 test("publishes a Facebook Reel with resumable binary upload", async () => {

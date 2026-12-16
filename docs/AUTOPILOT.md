@@ -77,7 +77,14 @@ units, so keep YouTube uploads to about 6 per day.
    in `services/remote-batch/worker`) and complete the OAuth flow once for your
    account.
 3. Add repository secrets: `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`,
-   `TIKTOK_REFRESH_TOKEN`.
+   `TIKTOK_REFRESH_TOKEN`, and `AUTOPILOT_SECRETS_TOKEN`.
+
+TikTok rotates the refresh token on each refresh and the old token stops
+working. `live.mjs` hands the new token to `deploy/autopilot.mjs`, which writes
+it to `AUTOPILOT_TIKTOK_REFRESH_TOKEN_FILE` (a private temp file). The workflow
+step "Persist rotated TikTok refresh token" then runs `gh secret set` with the
+fine-grained PAT in `AUTOPILOT_SECRETS_TOKEN` (permission Secrets: read/write).
+Without that PAT the step fails and the next run cannot refresh.
 
 Limit: an unaudited app can only post **private** videos. That is why
 `privacy.tiktokPrivacyLevel` defaults to `SELF_ONLY`. Public direct posts need
