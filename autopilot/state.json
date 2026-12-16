@@ -16,11 +16,11 @@
           "slot": "15:00",
           "hour": 15,
           "date": "2026-12-16",
-          "status": "pending",
+          "status": "running",
           "campaignId": "clearskin-ai-auto-20261216-1500",
           "topicId": "daily-sunscreen",
           "format": "myth-vs-fact",
-          "startedAt": "2026-12-16T17:18:09.801Z"
+          "startedAt": "2026-12-16T17:28:48.411Z"
         },
         {
           "slot": "21:00",
