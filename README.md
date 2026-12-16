@@ -80,6 +80,19 @@ Artifacts: `creative-plan.json`, `creative-media.json`,
 creative coherence, visual, originality/freshness, audio and platform).
 Publishing stays disabled, and human listening approval remains pending.
 
+## Daily autopilot (zero cost)
+
+`.github/workflows/daily-autopilot.yml` runs on a free GitHub Actions schedule.
+It renders the due slots from `config/autopilot.json`, posts them to YouTube
+Shorts, TikTok, Instagram Reels and Facebook Reels through
+`services/publisher/src/live.mjs`, and studies YouTube stats to pick better
+topics next time. Live posting needs both `liveEnabled: true` with a named
+`approver` in the config and the repository variable `AUTOPILOT_LIVE=true`.
+Without both, the run renders only. Setup steps, free API credentials and
+monetization limits are in [`docs/AUTOPILOT.md`](docs/AUTOPILOT.md).
+Step-by-step setup (accounts, secrets, switches, first test) is in
+[`docs/SETUP_GUIDE.md`](docs/SETUP_GUIDE.md).
+
 ## Production control centre
 
 ```bash

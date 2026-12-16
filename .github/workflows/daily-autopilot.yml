@@ -1,0 +1,174 @@
+name: Daily Social Autopilot (zero cost)
+
+# Runs on GitHub Actions as the free daily scheduler.
+# Every due slot from config/autopilot.json renders one video and publishes it
+# to the enabled platforms with the owner's own free API credentials.
+#
+# Safety switches for live posting (both are required):
+#   1. config/autopilot.json: "liveEnabled": true and a named "approver"
+#   2. Repository variable AUTOPILOT_LIVE=true (scheduled runs) or the manual
+#      "live" input (manual runs)
+# Without both switches the run only renders and records "rendered" posts.
+#
+# Manual dispatch defaults to mode=plan and live=false: no render, no post.
+# Free plan only: GitHub Free includes 2,000 private Action minutes per month.
+# Two short renders per day use well under that budget. No paid service.
+
+on:
+  schedule:
+    # 09:00 and 19:00 UTC, matching the default slotHours in config/autopilot.json.
+    # If you change slotHours, change this cron to match.
+    - cron: "0 9,19 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "plan (no work), study (stats only) or run (render and post due slots)"
+        required: true
+        default: plan
+        type: choice
+        options:
+          - plan
+          - study
+          - run
+      live:
+        description: "Allow live publishing on this manual run (config liveEnabled and approver must also be set)"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-autopilot
+  cancel-in-progress: false
+
+jobs:
+  autopilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    env:
+      MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'run' }}
+      AUTOPILOT_LIVE: ${{ ((github.event_name == 'workflow_dispatch' && inputs.live) || (github.event_name == 'schedule' && vars.AUTOPILOT_LIVE == 'true')) && 'true' || 'false' }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
+      AUTOPILOT_STATE_BRANCH: studio-state
+      AUTOPILOT_STATE_REMOTE: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+      TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+      TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+      META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+      FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+      FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+      MEDIA_PUBLIC_BASE_URL: ${{ vars.MEDIA_PUBLIC_BASE_URL }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install system dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+
+      - name: Install Python dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --no-cache-dir \
+            "opencv-python-headless==4.10.0.84" \
+            "numpy==1.26.4"
+
+      - name: Install renderer dependencies from the lockfile
+        if: ${{ env.MODE == 'run' }}
+        working-directory: apps/renderer
+        run: |
+          set -euo pipefail
+          test -s package-lock.json
+          npm ci --no-audit --no-fund
+
+      - name: Verify runtime and config
+        run: |
+          set -euo pipefail
+          node --version
+          ffmpeg -version | head -n 1
+          test -s deploy/autopilot.mjs
+          test -s config/autopilot.json
+          test -s services/orchestrator/src/campaign.mjs
+          test -s services/publisher/src/live.mjs
+          test -s /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+          test -s /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+
+      - name: Prepare Pexels environment
+        if: ${{ env.MODE == 'run' && env.PEXELS_API_KEY != '' }}
+        run: |
+          set -euo pipefail
+          printf 'PEXELS_API_KEY=%s\n' "$PEXELS_API_KEY" > services/content-engine/.env
+          chmod 600 services/content-engine/.env
+
+      - name: Restore persistent media library
+        if: ${{ env.MODE == 'run' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: assets/library
+          key: media-library-${{ hashFiles('assets/library/index.json') }}
+          restore-keys: |
+            media-library-
+
+      - name: Run autopilot
+        id: autopilot
+        env:
+          SOCIAL_AI_STUDIO_FONT_BOLD: /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+          SOCIAL_AI_STUDIO_FONT_REGULAR: /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+        run: |
+          set -euo pipefail
+          case "$MODE" in
+            plan) node deploy/autopilot.mjs --plan ;;
+            study) node deploy/autopilot.mjs --study ;;
+            run) node deploy/autopilot.mjs --run ;;
+            *) echo "::error::Unknown mode $MODE"; exit 1 ;;
+          esac | tee autopilot-report.json
+
+      - name: Save persistent media library
+        if: ${{ env.MODE == 'run' && steps.autopilot.outcome == 'success' }}
+        uses: actions/cache/save@v4
+        with:
+          path: assets/library
+          key: media-library-${{ hashFiles('assets/library/index.json') }}
+
+      - name: Remove temporary environment file
+        if: always()
+        run: rm -f services/content-engine/.env
+
+      - name: Upload autopilot report and renders
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: autopilot-report-${{ github.run_number }}-${{ github.run_attempt }}
+          path: |
+            autopilot-report.json
+            exports/autopilot/report.json
+            exports/autopilot/**/render/*.mp4
+            exports/autopilot/**/render/*.provenance.json
+            exports/autopilot/**/platform-copy.json
+            exports/autopilot/**/campaign-manifest.json
+            exports/autopilot/**/approval.json
+            exports/autopilot/**/creative-quality.json
+          if-no-files-found: ignore
+          retention-days: 3
