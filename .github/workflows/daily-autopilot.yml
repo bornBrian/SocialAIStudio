@@ -131,6 +131,13 @@ jobs:
           restore-keys: |
             media-library-
 
+      - name: Restore media library into footage
+        if: ${{ env.MODE == 'run' }}
+        run: |
+          set -euo pipefail
+          CATEGORY=$(node -p "require('./config/autopilot.json').categories[0]")
+          node services/content-engine/src/media-library.mjs restore --category "$CATEGORY"
+
       - name: Set git identity for state saves
         run: |
           set -euo pipefail
@@ -151,6 +158,12 @@ jobs:
             run) node deploy/autopilot.mjs --run ;;
             *) echo "::error::Unknown mode $MODE"; exit 1 ;;
           esac | tee autopilot-report.json
+
+      - name: Index new clips into media library
+        if: ${{ env.MODE == 'run' }}
+        run: |
+          set -euo pipefail
+          node services/content-engine/src/media-library.mjs index
 
       - name: Save persistent media library
         if: ${{ env.MODE == 'run' && steps.autopilot.outcome == 'success' }}
