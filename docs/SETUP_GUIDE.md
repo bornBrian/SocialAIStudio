@@ -9,8 +9,8 @@ After that, the system runs itself every day on GitHub Actions.
 
 ## What you get at the end
 
-- Every day at 09:00 and 19:00 UTC, GitHub Actions renders one vertical video
-  per slot and posts it to your connected accounts.
+- Every day at 09:00, 15:00 and 21:00 UTC, GitHub Actions renders one vertical
+  video per slot and posts it to your connected accounts.
 - Captions include your Google Play link and end screen ("AVAILABLE ON GOOGLE PLAY").
 - A daily study step reads YouTube views, likes and comments, scores topics,
   and picks better topics and formats next time.
@@ -257,9 +257,9 @@ it on your computer. Set these fields:
   "approver": "YOUR NAME",
   "liveEnabled": true,
   "playStoreUrl": "https://play.google.com/store/apps/details?id=YOUR_PACKAGE_NAME",
-  "postsPerDay": 2,
-  "slotHours": [9, 19],
-  "platforms": ["youtube", "tiktok", "instagram", "facebook"],
+  "postsPerDay": 3,
+  "slotHours": [9, 15, 21],
+  "platforms": ["youtube", "tiktok"],
   "privacy": {
     "youtubePrivacyStatus": "public",
     "tiktokPrivacyLevel": "SELF_ONLY"

@@ -2,9 +2,9 @@
   "brand": "clearskin-ai",
   "approver": "",
   "liveEnabled": false,
-  "postsPerDay": 2,
-  "slotHours": [9, 19],
-  "platforms": ["youtube", "tiktok", "instagram", "facebook"],
+  "postsPerDay": 3,
+  "slotHours": [9, 15, 21],
+  "platforms": ["youtube", "tiktok"],
   "formats": [
     "educational-problem-solution",
     "myth-vs-fact",

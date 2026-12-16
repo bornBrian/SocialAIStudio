@@ -12,13 +12,13 @@ name: Daily Social Autopilot (zero cost)
 #
 # Manual dispatch defaults to mode=plan and live=false: no render, no post.
 # Free plan only: GitHub Free includes 2,000 private Action minutes per month.
-# Two short renders per day use well under that budget. No paid service.
+# Three short renders per day use well under that budget. No paid service.
 
 on:
   schedule:
-    # 09:00 and 19:00 UTC, matching the default slotHours in config/autopilot.json.
+    # 09:00, 15:00 and 21:00 UTC, matching slotHours in config/autopilot.json.
     # If you change slotHours, change this cron to match.
-    - cron: "0 9,19 * * *"
+    - cron: "0 9,15,21 * * *"
   workflow_dispatch:
     inputs:
       mode:
