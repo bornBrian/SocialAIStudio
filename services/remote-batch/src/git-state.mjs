@@ -72,7 +72,8 @@ export function createGitState({
         await run(["checkout", "--quiet", "--orphan", branch]);
         await writeFile(path.join(directory, "README.md"), "# Studio batch state\n", "utf8");
         await run(["add", "-A"]);
-        await run(["commit", "--quiet", "-m", "chore(state): initialise batch state branch"]);
+        const committed = await run(["commit", "--quiet", "-m", "chore(state): initialise batch state branch"]);
+        if (committed.code !== 0) return { error: "state_branch_create_failed", detail: committed.stderr };
         const pushed = await run(["push", "--quiet", "-u", remote, `HEAD:refs/heads/${branch}`]);
         if (pushed.code !== 0) return { error: "state_branch_create_failed", detail: pushed.stderr };
       }

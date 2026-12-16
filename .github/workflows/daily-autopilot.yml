@@ -131,6 +131,12 @@ jobs:
           restore-keys: |
             media-library-
 
+      - name: Set git identity for state saves
+        run: |
+          set -euo pipefail
+          git config --global user.name "Studio Autopilot"
+          git config --global user.email "autopilot@users.noreply.github.com"
+
       - name: Run autopilot
         id: autopilot
         env:
