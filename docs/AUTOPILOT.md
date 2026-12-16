@@ -16,7 +16,7 @@ create once.
 
 | Step | What it does | Cost |
 | --- | --- | --- |
-| Schedule | `.github/workflows/daily-autopilot.yml` runs at 09:00 and 19:00 UTC (GitHub cron) | Free GitHub Actions minutes |
+| Schedule | `.github/workflows/daily-autopilot.yml` runs at 09:00, 15:00 and 21:00 UTC (GitHub cron) | Free GitHub Actions minutes |
 | Plan | Reads `config/autopilot.json`: posts per day, slot hours, topics, formats, platforms | 0 |
 | Study | Pulls views/likes/comments for published YouTube videos, updates topic scores | 0 |
 | Build | Picks the best topic and least-used format, validates a campaign brief | 0 |

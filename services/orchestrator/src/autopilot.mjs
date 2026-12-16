@@ -161,6 +161,15 @@ export function ensureDay(state, date, config) {
   if (!days[date]) {
     days[date] = { slots: plannedSlots(config, date) };
     created = true;
+  } else {
+    // Keep existing slots and add any new planned slot after a config edit.
+    const slots = [...(days[date].slots ?? [])];
+    const have = new Set(slots.map((slot) => slot.slot));
+    for (const slot of plannedSlots(config, date)) {
+      if (!have.has(slot.slot)) slots.push({ ...slot });
+    }
+    slots.sort((a, b) => Number(a.slot.slice(0, 2)) - Number(b.slot.slice(0, 2)));
+    days[date] = { ...days[date], slots };
   }
   return {
     created,
