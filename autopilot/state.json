@@ -2,7 +2,8 @@
   "schemaVersion": 1,
   "topicScores": {},
   "formatHistory": [
-    "myth-vs-fact"
+    "myth-vs-fact",
+    "cinematic-story"
   ],
   "posts": [
     {
@@ -36,6 +37,38 @@
         }
       },
       "createdAt": "2026-12-16T17:33:04.362Z"
+    },
+    {
+      "id": "clearskin-ai-auto-20261216-2100",
+      "campaignId": "clearskin-ai-auto-20261216-2100",
+      "date": "2026-12-16",
+      "slot": "21:00",
+      "topicId": "gentle-cleansing",
+      "topic": "gentle cleansing",
+      "format": "cinematic-story",
+      "videoBytes": 10280106,
+      "approval": {
+        "reviewer": "Brian",
+        "approvedAt": "2026-12-16T21:25:33.755Z",
+        "scope": "autopilot"
+      },
+      "platforms": {
+        "youtube": {
+          "published": true,
+          "platformPostId": "u449t0OIfa0",
+          "url": "https://www.youtube.com/shorts/u449t0OIfa0",
+          "reasons": []
+        },
+        "tiktok": {
+          "published": false,
+          "platformPostId": null,
+          "url": null,
+          "reasons": [
+            "TikTok did not return an access token."
+          ]
+        }
+      },
+      "createdAt": "2026-12-16T21:25:33.755Z"
     }
   ],
   "days": {
@@ -78,11 +111,28 @@
           "slot": "21:00",
           "hour": 21,
           "date": "2026-12-16",
-          "status": "running",
+          "status": "partial",
           "campaignId": "clearskin-ai-auto-20261216-2100",
           "topicId": "gentle-cleansing",
           "format": "cinematic-story",
-          "startedAt": "2026-12-16T21:21:56.516Z"
+          "startedAt": "2026-12-16T21:21:56.516Z",
+          "published": {
+            "youtube": {
+              "published": true,
+              "platformPostId": "u449t0OIfa0",
+              "url": "https://www.youtube.com/shorts/u449t0OIfa0",
+              "reasons": []
+            },
+            "tiktok": {
+              "published": false,
+              "platformPostId": null,
+              "url": null,
+              "reasons": [
+                "TikTok did not return an access token."
+              ]
+            }
+          },
+          "finishedAt": "2026-12-16T21:25:33.755Z"
         }
       ]
     }
