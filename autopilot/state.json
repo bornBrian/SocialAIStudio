@@ -16,11 +16,13 @@
           "slot": "15:00",
           "hour": 15,
           "date": "2026-12-16",
-          "status": "running",
+          "status": "failed",
           "campaignId": "clearskin-ai-auto-20261216-1500",
           "topicId": "daily-sunscreen",
           "format": "myth-vs-fact",
-          "startedAt": "2026-12-16T17:18:09.801Z"
+          "startedAt": "2026-12-16T17:18:09.801Z",
+          "lastError": "Campaign process exited with code 1. [6/7] Media selection and renderer sync | Campaign lock released: /home/runner/work/SocialAIStudio/SocialAIStudio/services/orchestrator/.campaign.lock | CAMPAIGN FAILED (CreativeSequenceError): Creative sequence needs 3 eligible clips but only 2 exist. No unrelated footage is substituted.",
+          "finishedAt": "2026-12-16T17:19:31.295Z"
         },
         {
           "slot": "21:00",
