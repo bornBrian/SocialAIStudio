@@ -78,9 +78,14 @@
           "slot": "21:00",
           "hour": 21,
           "date": "2026-12-16",
-          "status": "pending"
+          "status": "running",
+          "campaignId": "clearskin-ai-auto-20261216-2100",
+          "topicId": "gentle-cleansing",
+          "format": "cinematic-story",
+          "startedAt": "2026-12-16T21:21:56.516Z"
         }
       ]
     }
-  }
+  },
+  "lastStudiedAt": "2026-12-16T21:21:56.515Z"
 }
