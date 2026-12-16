@@ -1,7 +1,7 @@
 {
   "brand": "clearskin-ai",
-  "approver": "",
-  "liveEnabled": false,
+  "approver": "Brian",
+  "liveEnabled": true,
   "postsPerDay": 3,
   "slotHours": [9, 15, 21],
   "platforms": ["youtube", "tiktok"],
