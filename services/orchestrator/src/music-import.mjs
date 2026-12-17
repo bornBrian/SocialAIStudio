@@ -68,6 +68,8 @@ function parseCli() {
       bpm: { type: "string" },
       instrumentation: { type: "string" },
       "verified-at": { type: "string" },
+      "download-method": { type: "string" },
+      notes: { type: "string" },
       "dry-run": { type: "boolean", default: false },
       help: { type: "boolean", default: false },
     },
@@ -175,7 +177,7 @@ export async function importMusicFile({
     bpmSource: input.bpmSource ?? (input.bpm ? "supplied by importer argument" : null),
     beatGridAvailable: false,
     instrumentation: list(input.instrumentation),
-    instrumentationSource: input.instrumentation ? "import metadata" : null,
+    instrumentationSource: input.instrumentation ? (input.instrumentationSource ?? "import metadata") : null,
     license: {
       name: input.license ?? null,
       url: input.licenseUrl ?? null,
@@ -192,11 +194,11 @@ export async function importMusicFile({
     attributionText: input.attributionText ?? null,
     verificationDate: input.verifiedAt ?? null,
     rightsStatus: input.verifiedAt ? "verified" : "unverified",
-    rightsVerifiedBy: "manual import: human checked official source page and licence",
+    rightsVerifiedBy: input.rightsVerifiedBy ?? "manual import: human checked official source page and licence",
     sourceTermsCheckedAt: input.verifiedAt ?? null,
     sha256,
     fileIntegrity: "verified",
-    downloadMethod: "manual official download",
+    downloadMethod: input.downloadMethod ?? "manual official download",
     notes: input.notes ?? null,
   };
 
@@ -282,6 +284,8 @@ async function main() {
       instrumentation: cli.instrumentation,
       verifiedAt: cli["verified-at"],
       restrictions: [],
+      downloadMethod: cli["download-method"],
+      notes: cli.notes,
     },
   });
 

@@ -29,7 +29,7 @@ function invalidTrack(mutator) {
 test("the shipped catalogue contains only verified, hashed tracks", () => {
   const result = validateMusicCatalogue(catalogue);
   assert.equal(result.ok, true, result.errors.join("\n"));
-  assert.equal(catalogue.tracks.length, 3);
+  assert.ok(catalogue.tracks.length >= 12, `expected a rotating library, got ${catalogue.tracks.length} tracks`);
   assert.ok(catalogue.tracks.every((track) => track.rightsStatus === "verified"));
   assert.ok(catalogue.tracks.every((track) => /^[a-f0-9]{64}$/.test(track.sha256)));
 });
@@ -101,41 +101,49 @@ test("music file integrity detects a hash mismatch and a missing file", async ()
   assert.equal(missing.ok, false);
 });
 
-test("selection matches format mood/tempo and stays deterministic", () => {
-  const education = selectMusicTrack({
-    catalogue,
-    formatId: "educational-problem-solution",
-    platform: "tiktok",
-    durationSeconds: 18,
-  });
-  const cinematic = selectMusicTrack({
-    catalogue,
-    formatId: "cinematic-story",
-    platform: "tiktok",
-    durationSeconds: 18,
-  });
-  const meme = selectMusicTrack({
-    catalogue,
-    formatId: "relatable-meme",
-    platform: "tiktok",
-    durationSeconds: 18,
-  });
+test("selection picks upbeat social music for every format and rotates to a new track each post", () => {
+  const now = new Date("2026-12-17T10:00:00Z");
+  const upbeatGenres = new Set(["pop", "dance-pop", "edm", "funk", "disco", "hip hop", "trap"]);
 
-  assert.equal(education.mode, "real");
-  assert.equal(education.track.trackId, "mixkit-443");
-  assert.equal(cinematic.mode, "real");
-  assert.equal(cinematic.track.trackId, "mixkit-614");
-  assert.equal(meme.mode, "synthesized");
-  assert.match(meme.reasons.join(" "), /below the 40 threshold/);
+  for (const formatId of [
+    "educational-problem-solution",
+    "myth-vs-fact",
+    "short-form-tips",
+    "cinematic-story",
+    "relatable-meme",
+    "trend-responsive",
+  ]) {
+    const selected = selectMusicTrack({ catalogue, formatId, platform: "tiktok", durationSeconds: 18, now });
+    assert.equal(selected.mode, "real", `${formatId} should use a real track`);
+    assert.ok(
+      upbeatGenres.has(String(selected.track.genre).toLowerCase()),
+      `${formatId} picked ${selected.track.genre} (${selected.track.trackId})`,
+    );
+  }
 
-  const repeat = selectMusicTrack({
-    catalogue,
-    formatId: "educational-problem-solution",
-    platform: "tiktok",
-    durationSeconds: 18,
-  });
+  // Deterministic without history.
+  const education = selectMusicTrack({ catalogue, formatId: "educational-problem-solution", platform: "tiktok", durationSeconds: 18, now });
+  const repeat = selectMusicTrack({ catalogue, formatId: "educational-problem-solution", platform: "tiktok", durationSeconds: 18, now });
   assert.equal(repeat.track.trackId, education.track.trackId);
   assert.deepEqual(repeat.reasons, education.reasons);
+
+  // With history, the next post never repeats a recently used track.
+  const used = [];
+  const played = [];
+  for (let index = 0; index < 6; index += 1) {
+    const selected = selectMusicTrack({
+      catalogue,
+      formatId: "short-form-tips",
+      platform: "tiktok",
+      durationSeconds: 18,
+      recentTrackIds: used,
+      now,
+    });
+    assert.equal(selected.mode, "real");
+    played.push(selected.track.trackId);
+    used.unshift({ trackId: selected.track.trackId, at: new Date(now.getTime() + index * 3_600_000).toISOString() });
+  }
+  assert.equal(new Set(played).size, played.length, `expected six different tracks, got ${played.join(", ")}`);
 });
 
 test("the manual import workflow records a verified track without a provider API", async () => {
