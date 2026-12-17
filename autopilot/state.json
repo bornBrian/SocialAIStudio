@@ -3,7 +3,8 @@
   "topicScores": {},
   "formatHistory": [
     "myth-vs-fact",
-    "cinematic-story"
+    "cinematic-story",
+    "myth-vs-fact"
   ],
   "posts": [
     {
@@ -69,6 +70,38 @@
         }
       },
       "createdAt": "2026-12-16T21:25:33.755Z"
+    },
+    {
+      "id": "clearskin-ai-auto-20261217-0900",
+      "campaignId": "clearskin-ai-auto-20261217-0900",
+      "date": "2026-12-17",
+      "slot": "09:00",
+      "topicId": "hydration",
+      "topic": "skin hydration",
+      "format": "myth-vs-fact",
+      "videoBytes": 8353543,
+      "approval": {
+        "reviewer": "Brian",
+        "approvedAt": "2026-12-17T11:30:44.196Z",
+        "scope": "autopilot"
+      },
+      "platforms": {
+        "youtube": {
+          "published": true,
+          "platformPostId": "ICQtJ5Zcx9w",
+          "url": "https://www.youtube.com/shorts/ICQtJ5Zcx9w",
+          "reasons": []
+        },
+        "tiktok": {
+          "published": false,
+          "platformPostId": null,
+          "url": null,
+          "reasons": [
+            "TikTok did not return an access token."
+          ]
+        }
+      },
+      "createdAt": "2026-12-17T11:30:44.196Z"
     }
   ],
   "days": {
@@ -142,11 +175,28 @@
           "slot": "09:00",
           "hour": 9,
           "date": "2026-12-17",
-          "status": "running",
+          "status": "partial",
           "campaignId": "clearskin-ai-auto-20261217-0900",
           "topicId": "hydration",
           "format": "myth-vs-fact",
-          "startedAt": "2026-12-17T11:24:20.816Z"
+          "startedAt": "2026-12-17T11:24:20.816Z",
+          "published": {
+            "youtube": {
+              "published": true,
+              "platformPostId": "ICQtJ5Zcx9w",
+              "url": "https://www.youtube.com/shorts/ICQtJ5Zcx9w",
+              "reasons": []
+            },
+            "tiktok": {
+              "published": false,
+              "platformPostId": null,
+              "url": null,
+              "reasons": [
+                "TikTok did not return an access token."
+              ]
+            }
+          },
+          "finishedAt": "2026-12-17T11:30:44.196Z"
         },
         {
           "slot": "15:00",
