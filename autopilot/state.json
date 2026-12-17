@@ -202,7 +202,11 @@
           "slot": "15:00",
           "hour": 15,
           "date": "2026-12-17",
-          "status": "pending"
+          "status": "running",
+          "campaignId": "clearskin-ai-auto-20261217-1500",
+          "topicId": "dark-spots-routine",
+          "format": "cinematic-story",
+          "startedAt": "2026-12-17T15:41:41.030Z"
         },
         {
           "slot": "21:00",
@@ -213,5 +217,5 @@
       ]
     }
   },
-  "lastStudiedAt": "2026-12-17T11:24:20.810Z"
+  "lastStudiedAt": "2026-12-17T15:41:41.029Z"
 }
