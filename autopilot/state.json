@@ -4,7 +4,8 @@
   "formatHistory": [
     "myth-vs-fact",
     "cinematic-story",
-    "myth-vs-fact"
+    "myth-vs-fact",
+    "cinematic-story"
   ],
   "posts": [
     {
@@ -102,6 +103,38 @@
         }
       },
       "createdAt": "2026-12-17T11:30:44.196Z"
+    },
+    {
+      "id": "clearskin-ai-auto-20261217-1500",
+      "campaignId": "clearskin-ai-auto-20261217-1500",
+      "date": "2026-12-17",
+      "slot": "15:00",
+      "topicId": "dark-spots-routine",
+      "topic": "a simple routine for dark spots",
+      "format": "cinematic-story",
+      "videoBytes": 10291314,
+      "approval": {
+        "reviewer": "Brian",
+        "approvedAt": "2026-12-17T15:46:57.669Z",
+        "scope": "autopilot"
+      },
+      "platforms": {
+        "youtube": {
+          "published": true,
+          "platformPostId": "0TsJRQskQSw",
+          "url": "https://www.youtube.com/shorts/0TsJRQskQSw",
+          "reasons": []
+        },
+        "tiktok": {
+          "published": false,
+          "platformPostId": null,
+          "url": null,
+          "reasons": [
+            "TikTok did not return an access token."
+          ]
+        }
+      },
+      "createdAt": "2026-12-17T15:46:57.669Z"
     }
   ],
   "days": {
@@ -202,11 +235,28 @@
           "slot": "15:00",
           "hour": 15,
           "date": "2026-12-17",
-          "status": "running",
+          "status": "partial",
           "campaignId": "clearskin-ai-auto-20261217-1500",
           "topicId": "dark-spots-routine",
           "format": "cinematic-story",
-          "startedAt": "2026-12-17T15:41:41.030Z"
+          "startedAt": "2026-12-17T15:41:41.030Z",
+          "published": {
+            "youtube": {
+              "published": true,
+              "platformPostId": "0TsJRQskQSw",
+              "url": "https://www.youtube.com/shorts/0TsJRQskQSw",
+              "reasons": []
+            },
+            "tiktok": {
+              "published": false,
+              "platformPostId": null,
+              "url": null,
+              "reasons": [
+                "TikTok did not return an access token."
+              ]
+            }
+          },
+          "finishedAt": "2026-12-17T15:46:57.669Z"
         },
         {
           "slot": "21:00",
