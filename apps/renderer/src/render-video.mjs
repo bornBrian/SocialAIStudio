@@ -34,6 +34,7 @@ import {
 import { buildAudioPlan, buildSrt } from "./lib/audio-plan.mjs";
 import { enforceMusicRights } from "./lib/audio-rights.mjs";
 import { buildAttribution } from "./lib/attribution.mjs";
+import { resolveEngagementCta, engagementCtaBox } from "./lib/engagement-cta.mjs";
 import { drawText } from "./lib/draw-text.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -456,6 +457,11 @@ async function main() {
     cta: await saveText(textDir, "end-cta.txt", brand.endCard.cta),
   };
 
+  const engagementCta = resolveEngagementCta(platform, brand);
+  const engagementCtaText = engagementCta
+    ? await saveText(textDir, "end-engagement-cta.txt", engagementCta.label)
+    : null;
+
   const attributionTextFiles = [];
 
   for (const [index, line] of attribution.lines.entries()) {
@@ -666,6 +672,27 @@ async function main() {
     endCardLabel = nextLabel;
   }
 
+  if (engagementCta && engagementCtaText) {
+    // Brief platform CTA button: Subscribe on Shorts; Follow + Like on
+    // TikTok and Reels. It sits on the end card only.
+    const box = engagementCtaBox({ spec, label: engagementCta.label });
+    const nextLabel = "cardengage";
+    endCardFilters.push(
+      `[${endCardLabel}]drawbox=x=${box.x}:y=${box.y}:w=${box.width}:h=${box.height}:color=${engagementCta.background}:t=fill,` +
+        `drawbox=x=${box.x}:y=${box.y}:w=${box.width}:h=${box.height}:color=${engagementCta.borderColor}:t=4,` +
+        `${drawText(engagementCtaText, {
+          size: box.fontSize,
+          x: "(w-text_w)/2",
+          y: `${box.y}+(${box.height}-text_h)/2`,
+          color: engagementCta.textColor,
+          font: fontPath,
+          shadowColor: "black@0.45",
+          borderWidth: 0,
+        })}[${nextLabel}]`,
+    );
+    endCardLabel = nextLabel;
+  }
+
   filters.push(...endCardFilters);
 
   const concatInputs = [
@@ -788,6 +815,9 @@ async function main() {
       facesDetected: entry.faces,
     })),
     safeZone: spec.safe,
+    engagementCta: engagementCta
+      ? { platform: engagementCta.platform, label: engagementCta.label }
+      : null,
     attribution,
     faceZones: faceZones.source,
     faceAvoidance: {

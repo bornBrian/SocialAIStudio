@@ -156,6 +156,50 @@ async function newestRender(directory) {
   return files.sort((a, b) => b.mtimeMs - a.mtimeMs)[0];
 }
 
+/**
+ * Renders a platform-specific copy (for example a TikTok cut with the
+ * Follow + Like button, or a Shorts cut with the Subscribe button) from the
+ * same campaign brand profile and media manifest. Returns null on failure.
+ */
+async function renderPlatformVariant({ campaignId, briefPlatform, primaryPlatform }) {
+  if (briefPlatform === primaryPlatform) return null;
+  const brandPath = path.join(OUT_ROOT, campaignId, "brand", "campaign-brand.json");
+  const manifestPath = path.join(OUT_ROOT, campaignId, "creative-media.json");
+  const rendererDir = path.join(ROOT, "apps", "renderer");
+  const result = await new Promise((resolve) => {
+    const child = spawn(
+      process.execPath,
+      [
+        "src/render-video.mjs",
+        "--brand-file",
+        brandPath,
+        "--platform",
+        briefPlatform,
+        "--media-manifest",
+        manifestPath,
+      ],
+      { cwd: rendererDir, windowsHide: true, env: process.env },
+    );
+    let stdout = "";
+    child.stdout.on("data", (chunk) => {
+      stdout += chunk.toString();
+    });
+    child.stderr.on("data", () => {});
+    child.on("error", () => resolve({ code: 1, stdout }));
+    child.on("close", (code) => resolve({ code: code ?? 1, stdout }));
+  });
+  if (result.code !== 0) return null;
+  const matches = [...result.stdout.matchAll(/^Output:\s*(.+)$/gm)];
+  const outputPath = matches.length ? matches[matches.length - 1][1].trim() : null;
+  if (!outputPath) return null;
+  try {
+    const info = await stat(outputPath);
+    return { path: outputPath, bytes: info.size, mtimeMs: info.mtimeMs, platform: briefPlatform };
+  } catch {
+    return null;
+  }
+}
+
 function runCampaignProcess({ briefPath, acquire, maxDownloads }) {
   return new Promise((resolve) => {
     const args = [CAMPAIGN_SCRIPT, "--brief", briefPath, "--out", OUT_ROOT, "--creative", "--offline"];
@@ -450,6 +494,23 @@ async function run({ config, env, store, now, fetchImpl = globalThis.fetch }) {
       continue;
     }
 
+    // The campaign renders the first brief platform only. Other platforms get
+    // their own copy so each platform shows its own end-card button.
+    const primaryBriefPlatform = brief.platforms[0];
+    const platformVideos = {};
+    for (const platform of config.platforms) {
+      const briefPlatform = PLATFORM_TO_BRIEF[platform];
+      if (briefPlatform === primaryBriefPlatform) {
+        platformVideos[platform] = video;
+        continue;
+      }
+      const variant = await renderPlatformVariant({ campaignId, briefPlatform, primaryPlatform: primaryBriefPlatform });
+      if (!variant) {
+        console.log(`WARNING: could not render the ${platform} variant (${briefPlatform}); using the main video.`);
+      }
+      platformVideos[platform] = variant ?? video;
+    }
+
     let platformCopy = null;
     try {
       platformCopy = JSON.parse(await readFile(path.join(OUT_ROOT, campaignId, "platform-copy.json"), "utf8"));
@@ -477,12 +538,14 @@ async function run({ config, env, store, now, fetchImpl = globalThis.fetch }) {
         continue;
       }
 
+      const platformVideo = platformVideos[platform] ?? video;
+
       if (platform === "instagram" && !publicMediaUrl) {
         const base = String(env.MEDIA_PUBLIC_BASE_URL ?? "").trim().replace(/\/+$/, "");
         if (base) {
-          publicMediaUrl = `${base}/${encodeURIComponent(path.basename(video.path))}`;
+          publicMediaUrl = `${base}/${encodeURIComponent(path.basename(platformVideo.path))}`;
         } else {
-          const uploaded = await uploadMediaToGitHubRelease({ env, videoPath: video.path, campaignId, fetchImpl });
+          const uploaded = await uploadMediaToGitHubRelease({ env, videoPath: platformVideo.path, campaignId, fetchImpl });
           if (uploaded.error) {
             platforms[platform] = { published: false, reasons: [uploaded.error] };
             continue;
@@ -493,7 +556,7 @@ async function run({ config, env, store, now, fetchImpl = globalThis.fetch }) {
 
       const result = await publisher.publish({
         platform,
-        videoPath: video.path,
+        videoPath: platformVideo.path,
         caption: copy.caption,
         title: copy.title,
         privacyStatus: config.privacy.youtubePrivacyStatus,

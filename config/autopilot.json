@@ -13,10 +13,10 @@
     "trend-responsive"
   ],
   "objective": "awareness",
-  "audience": "18-34 skincare beginners who want a simple routine",
+  "audience": "English-speaking skincare buyers aged 20-45 in the US, UK, Canada, Australia, Europe and Latin America who want clear, science-led skin results",
   "callToAction": "Search ClearSkin AI on Google Play",
   "playStoreUrl": null,
-  "hashtags": ["#skincare", "#skincaretips", "#skincareroutine", "#ClearSkinAI"],
+  "hashtags": ["#skincare", "#skincaretips", "#skincareroutine", "#skintok", "#ClearSkinAI"],
   "categories": ["skincare"],
   "durationDays": 7,
   "maxDownloads": 6,
@@ -70,6 +70,36 @@
       "id": "three-step-routine",
       "topic": "a simple three step routine",
       "queries": ["cleansing", "moisturizer", "skincare routine"]
+    },
+    {
+      "id": "retinol-beginners",
+      "topic": "retinol for beginners",
+      "queries": ["retinol serum", "skincare serum", "face cream"]
+    },
+    {
+      "id": "spf-mistakes",
+      "topic": "common sunscreen mistakes",
+      "queries": ["sunscreen", "sun protection", "face cream"]
+    },
+    {
+      "id": "niacinamide-basics",
+      "topic": "what niacinamide does for skin",
+      "queries": ["serum dropper", "skincare serum", "face care"]
+    },
+    {
+      "id": "dark-spots-routine",
+      "topic": "a simple routine for dark spots",
+      "queries": ["skincare routine", "face check", "mirror"]
+    },
+    {
+      "id": "skin-cycling",
+      "topic": "skin cycling for a clear routine",
+      "queries": ["evening routine", "skincare", "face care"]
+    },
+    {
+      "id": "glass-skin-routine",
+      "topic": "a realistic glass skin routine",
+      "queries": ["skincare routine", "hydration", "face care"]
     }
   ]
 }
