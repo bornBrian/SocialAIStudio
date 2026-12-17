@@ -327,7 +327,8 @@ export function buildBrandAudio({ direction, files, music = null, durationSecond
     music: [
       {
         file: files.music ?? files.bed,
-        volume: direction.volume ?? 0.12,
+        // Real songs sit clearly above sound effects; the synth fallback stays quiet.
+        volume: realTrack ? Math.max(direction.volume ?? 0.12, 0.22) : (direction.volume ?? 0.12),
         start: realTrack ? (music?.mix?.start ?? 0) : 0,
         fadeIn: realTrack ? 1.2 : 0.8,
         fadeOut: realTrack ? 2 : 1.5,

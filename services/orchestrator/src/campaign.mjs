@@ -603,18 +603,30 @@ export async function runCampaign({
       script = applyCreativePlanToScript({ script, plan: creativePlan });
 
       const musicCatalogue = await loadMusicCatalogue({ file: MUSIC_CATALOG_FILE });
-      musicSelection = selectMusicTrack({
-        catalogue: musicCatalogue,
-        formatId: creativePlan.format.id,
-        platform: selected.platform,
-        durationSeconds: creativePlan.pacing.totalDurationSeconds,
-        recentTrackIds: recentMusicUse(campaignHistory, { now, days: 45 }),
-        now,
-      });
+      const recentTracks = recentMusicUse(campaignHistory, { now, days: 45 });
+      const rejectedTracks = [];
+      for (let attempt = 0; attempt <= musicCatalogue.tracks.length; attempt += 1) {
+        musicSelection = selectMusicTrack({
+          catalogue: musicCatalogue,
+          formatId: creativePlan.format.id,
+          platform: selected.platform,
+          durationSeconds: creativePlan.pacing.totalDurationSeconds,
+          recentTrackIds: [
+            ...recentTracks,
+            ...rejectedTracks.map((entry) => ({ trackId: entry.trackId, at: now.toISOString() })),
+          ],
+          now,
+        });
 
-      if (musicSelection.mode === "real") {
+        if (musicSelection.mode !== "real") break;
+
         const integrity = await verifyTrackFile(musicSelection.track, { baseDirectory: PROJECT_ROOT });
-        if (!integrity.ok) {
+        if (integrity.ok) break;
+
+        rejectedTracks.push({ trackId: musicSelection.track.trackId, reason: integrity.reason });
+        logger(`Music file rejected: ${musicSelection.track.trackId} — ${integrity.reason}`);
+
+        if (rejectedTracks.length >= musicCatalogue.tracks.length) {
           musicSelection = {
             ...musicSelection,
             mode: "synthesized",
@@ -622,10 +634,11 @@ export async function runCampaign({
             eligible: false,
             reasons: [
               ...musicSelection.reasons,
-              `Rejected ${musicSelection.track.trackId}: ${integrity.reason}`,
+              ...rejectedTracks.map((entry) => `Rejected ${entry.trackId}: ${entry.reason}`),
             ],
-            integrityFailure: integrity.reason,
+            integrityFailure: rejectedTracks.map((entry) => `${entry.trackId}: ${entry.reason}`).join("; "),
           };
+          break;
         }
       }
 

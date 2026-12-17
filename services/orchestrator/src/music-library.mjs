@@ -31,41 +31,58 @@ const DEFAULT_CATALOG = path.join(
   "music-catalog.json",
 );
 
+// Short-form social video music: modern, upbeat pop, EDM, hip hop, funk and
+// dance-pop beds that match the pace of TikTok and YouTube Shorts feeds. Slow
+// ambient beds are no longer preferred for any format.
 const FORMAT_PROFILES = Object.freeze({
   "educational-problem-solution": {
-    moods: ["calm", "relaxed", "reflective"],
-    genres: ["ambient", "chillout", "film score"],
-    energy: "low",
-    tempoRange: [60, 112],
-    description: "warm, measured explanation",
+    moods: ["positive", "confident", "motivating", "uplifting"],
+    genres: ["pop", "dance-pop", "edm", "funk"],
+    energy: "medium",
+    tempoRange: [90, 130],
+    description: "clean, upbeat pop bed with a steady pulse",
   },
   "myth-vs-fact": {
-    moods: ["mysterious", "curious", "reflective"],
-    genres: ["ambient", "cinematic", "film score"],
+    moods: ["confident", "motivating", "positive", "motivational"],
+    genres: ["pop", "dance-pop", "funk", "disco"],
     energy: "medium",
-    tempoRange: [70, 125],
-    description: "curious correction with a restrained turn",
+    tempoRange: [90, 135],
+    description: "playful upbeat pop with a clear turn",
   },
   "short-form-tips": {
-    moods: ["calm", "relaxed", "positive", "light"],
-    genres: ["chillout", "ambient", "film score"],
-    energy: "medium",
-    tempoRange: [80, 130],
-    description: "bright, saveable list pacing",
+    moods: ["happy", "positive", "confident", "motivating"],
+    genres: ["pop", "dance-pop", "edm", "funk"],
+    energy: "high",
+    tempoRange: [95, 135],
+    description: "bright, fast pop beat for a saveable list",
   },
   "cinematic-story": {
-    moods: ["cinematic", "reflective", "melancholic"],
-    genres: ["film score", "ambient", "orchestral"],
-    energy: "low",
-    tempoRange: [50, 95],
-    description: "quiet observation with a restrained turn",
+    moods: ["uplifting", "positive", "confident", "motivating"],
+    genres: ["pop", "edm", "dance-pop", "film score"],
+    energy: "medium",
+    tempoRange: [80, 130],
+    description: "modern pop build with a warm payoff",
   },
   "relatable-meme": {
-    moods: ["playful", "quirky", "positive", "comic"],
-    genres: ["electronic", "pop", "hip hop"],
+    moods: ["fun", "happy", "confident", "motivating"],
+    genres: ["funk", "disco", "pop", "hip hop"],
     energy: "high",
-    tempoRange: [100, 150],
-    description: "comic setup and punchline",
+    tempoRange: [95, 140],
+    description: "funky comic beat for setup and punchline",
+  },
+  "product-demonstration": {
+    moods: ["positive", "confident", "uplifting", "motivating"],
+    genres: ["pop", "dance-pop", "edm"],
+    energy: "medium",
+    tempoRange: [90, 130],
+    description: "polished pop bed under an app demo",
+  },
+  "trend-responsive": {
+    moods: ["confident", "motivating", "positive", "motivational"],
+    genres: ["hip hop", "trap", "edm", "dance-pop", "pop"],
+    energy: "high",
+    tempoRange: [95, 150],
+    description: "upbeat trend-style beat with a strong pulse",
   },
 });
 
@@ -344,12 +361,14 @@ function scoreTrack(track, { profile, platform, durationSeconds, recentTrackIds 
   if (recent) {
     const at = typeof recent === "string" ? null : recent.at;
     const ageDays = at ? Math.max(0, (now.getTime() - Date.parse(at)) / 86_400_000) : null;
-    historyPenalty = ageDays === null || ageDays <= 30 ? 18 : 6;
+    // A used track loses to any unused eligible track, so each post gets a
+    // different song until the whole catalogue has played.
+    historyPenalty = ageDays === null || ageDays <= 45 ? 60 : 20;
     score -= historyPenalty;
     reasons.push(
       ageDays === null
-        ? "recently used track; diversity penalty applied"
-        : `used ${Math.round(ageDays * 10) / 10}d ago; ${historyPenalty}-point diversity penalty`,
+        ? "recently used track; rotation penalty applied"
+        : `used ${Math.round(ageDays * 10) / 10}d ago; ${historyPenalty}-point rotation penalty`,
     );
   }
 
@@ -419,13 +438,32 @@ export function selectMusicTrack({
     };
   }
 
+  const lastUsedAt = new Map();
+  for (const entry of recentTrackIds) {
+    const trackId = typeof entry === "string" ? entry : entry.trackId;
+    const at = typeof entry === "string" ? null : entry.at;
+    if (!trackId) continue;
+    lastUsedAt.set(trackId, at ? Date.parse(at) : 0);
+  }
+
   const evaluated = asArray(catalogue.tracks).map((track) => ({
     track,
     ...scoreTrack(track, { profile, platform: destination, durationSeconds, recentTrackIds, now }),
+    lastUsedAt: lastUsedAt.has(track.trackId) ? lastUsedAt.get(track.trackId) : null,
   }));
   const eligible = evaluated
     .filter((entry) => entry.eligible)
-    .sort((left, right) => right.score - left.score || left.track.trackId.localeCompare(right.track.trackId));
+    .sort((left, right) => {
+      // Rotation first: unused tracks come before used ones; among used tracks,
+      // the one played longest ago comes first. Score then picks the best fit.
+      if ((left.lastUsedAt === null) !== (right.lastUsedAt === null)) {
+        return left.lastUsedAt === null ? -1 : 1;
+      }
+      if (left.lastUsedAt !== null && left.lastUsedAt !== right.lastUsedAt) {
+        return left.lastUsedAt - right.lastUsedAt;
+      }
+      return right.score - left.score || left.track.trackId.localeCompare(right.track.trackId);
+    });
   const best = eligible[0] ?? null;
 
   if (!best || best.score < minimumScore) {
