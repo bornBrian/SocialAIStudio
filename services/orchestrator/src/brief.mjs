@@ -97,6 +97,8 @@ export function hashBrief(brief) {
     researchQueries: brief.researchQueries,
     callToAction: brief.callToAction,
     creativeFormat: brief.creativeDirection?.format ?? null,
+    creativeAngleId: brief.creativeDirection?.angleId ?? null,
+    creativeHook: brief.creativeDirection?.script?.hook ?? null,
   });
 
   return createHash("sha256").update(canonical).digest("hex").slice(0, 16);
@@ -220,6 +222,50 @@ export function validateBrief(raw, { brand, now = new Date() } = {}) {
     );
   }
 
+  // Optional pinned script from a curated topic angle. When supplied, these
+  // exact lines are used for the three story beats instead of blueprint copy.
+  let pinnedScript = null;
+  const rawScript = rawDirection && typeof rawDirection === "object" ? rawDirection.script : null;
+  if (rawScript !== null && rawScript !== undefined) {
+    if (typeof rawScript !== "object" || Array.isArray(rawScript)) {
+      fields.push("creativeDirection.script must be an object");
+    } else {
+      const hook = asText(rawScript.hook);
+      const body = asText(rawScript.body);
+      const payoff = asText(rawScript.payoff);
+      for (const [name, value] of [["hook", hook], ["body", body], ["payoff", payoff]]) {
+        if (!value) fields.push(`creativeDirection.script.${name} is required`);
+        else if (value.length > 120) {
+          fields.push(`creativeDirection.script.${name} must be at most 120 characters`);
+        }
+      }
+      const rawVisuals = Array.isArray(rawScript.visuals) ? rawScript.visuals : [];
+      const visuals = rawVisuals.slice(0, 3).map((visual, index) => {
+        if (!visual || typeof visual !== "object") {
+          fields.push(`creativeDirection.script.visuals[${index}] must be an object`);
+          return null;
+        }
+        const visualIntent = asText(visual.visualIntent);
+        const searchTerms = Array.isArray(visual.searchTerms)
+          ? visual.searchTerms.map((term) => asText(term)).filter(Boolean).slice(0, 8)
+          : [];
+        if (!visualIntent) {
+          fields.push(`creativeDirection.script.visuals[${index}].visualIntent is required`);
+        }
+        return { visualIntent, searchTerms };
+      });
+      if (hook && body && payoff) {
+        pinnedScript = {
+          angleId: asText(rawDirection.angleId) || null,
+          hook,
+          body,
+          payoff,
+          visuals: visuals.filter(Boolean),
+        };
+      }
+    }
+  }
+
   const suppliedId = asText(raw.campaignId);
 
   if (suppliedId && (suppliedId.length > 60 || !SLUG.test(suppliedId))) {
@@ -253,10 +299,11 @@ export function validateBrief(raw, { brand, now = new Date() } = {}) {
     category,
     researchQueries,
     callToAction,
-    creativeDirection: requestedFormat
+    creativeDirection: requestedFormat || pinnedScript
       ? {
-          format: requestedFormat,
+          ...(requestedFormat ? { format: requestedFormat } : {}),
           note: asText(rawDirection.note) || "Requested by the campaign brief; unsupported formats still fail honestly.",
+          ...(pinnedScript ? { angleId: pinnedScript.angleId, script: pinnedScript } : {}),
         }
       : null,
     warnings,

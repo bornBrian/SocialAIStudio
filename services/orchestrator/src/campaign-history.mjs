@@ -172,6 +172,7 @@ export async function recordCampaignHistory({ file = DEFAULT_HISTORY, entry }) {
     platforms: entry.platforms ?? [],
     format: entry.format ?? null,
     conceptId: entry.conceptId ?? null,
+    angleId: entry.angleId ?? null,
     structure: entry.structure ?? null,
     hookText: entry.hookText ?? null,
     hookKey: creativeKey(entry.hookText),

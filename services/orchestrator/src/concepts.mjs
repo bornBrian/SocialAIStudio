@@ -20,6 +20,7 @@ import {
 import {
   creativeKey,
   historyPenaltyForConcept,
+  normalizeCreativeText,
 } from "./campaign-history.mjs";
 
 const OBJECTIVE_TAGS = Object.freeze({
@@ -253,12 +254,21 @@ export function planConcepts({
   now = new Date(),
 }) {
   const platform = brief.platforms[0];
+  // Every earlier campaign on the same topic advances the candidate window,
+  // so the next post gets a different hook and structure mix even when the
+  // history has no exact duplicate to penalise.
+  const historyCampaigns = Array.isArray(history?.campaigns) ? history.campaigns : [];
+  const topicKey = normalizeCreativeText(brief.productOrTopic);
+  const variation = historyCampaigns.filter(
+    (entry) => normalizeCreativeText(entry?.topic) === topicKey,
+  ).length;
   const concepts = buildConcepts({
     brand,
     topic: brief.productOrTopic,
     platform,
     count,
     date,
+    variation,
   });
 
   const evaluated = evaluateConcepts({

@@ -51,9 +51,18 @@ export const HOOK_TEMPLATES = Object.freeze({
   question: (topic) => `Is your routine working for ${topic}?`,
   demonstration: (topic) => `A measured look at ${topic}.`,
   consequence: (topic) => `Where ${topic} can go wrong.`,
+  simpler: (topic) => `A simpler way to handle ${topic}.`,
+  basics: (topic) => `${topic.charAt(0).toUpperCase()}${topic.slice(1)}, without the extra steps.`,
+  check: (topic) => `Three quick checks for ${topic}.`,
+  start: (topic) => `Start here if ${topic} feels confusing.`,
+  tooMuch: (topic) => `Doing too much for ${topic}?`,
+  gentle: (topic) => `The gentle way to handle ${topic}.`,
 });
 
-const HOOK_ORDER = ["curiosity", "specificity", "contrast", "question", "demonstration", "consequence"];
+const HOOK_ORDER = [
+  "curiosity", "specificity", "contrast", "question", "demonstration", "consequence",
+  "simpler", "basics", "check", "start", "tooMuch", "gentle",
+];
 const STRUCTURE_ORDER = Object.keys(STRUCTURES);
 
 function clamp01(value, fallback = 0.5) {
@@ -171,6 +180,7 @@ export function buildConcepts({
   count = 3,
   date = new Date().toISOString().slice(0, 10),
   structures,
+  variation = 0,
 }) {
   const format = PLATFORM_FORMATS[platform];
 
@@ -186,9 +196,13 @@ export function buildConcepts({
   const concepts = [];
 
   for (let index = 0; index < safeCount; index += 1) {
-    const structureId = structureFor(index, platform, structures);
+    // `variation` rotates the candidate window for a topic that has run
+    // before, so a new campaign sees different hooks and structures instead
+    // of the same first candidate every time.
+    const slot = index + Math.max(0, Math.trunc(Number(variation) || 0));
+    const structureId = structureFor(slot, platform, structures);
     const structure = STRUCTURES[structureId];
-    const hook = hookFor(index, topic, brand?.voice?.tone);
+    const hook = hookFor(slot, topic, brand?.voice?.tone);
     const seconds = Math.min(format.maxSeconds, format.sweetSpot + index * 2);
 
     const beats = structure.beats.map((share, beatIndex) => ({

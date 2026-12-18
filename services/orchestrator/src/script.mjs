@@ -305,8 +305,11 @@ function slugTag(topic) {
  * predictions; character counts are recorded for review.
  */
 export function buildPlatformCopy({ brief, concept, brand }) {
-  const valueLine = (OBJECTIVE_VALUE_LINES[brief.objective] ?? OBJECTIVE_VALUE_LINES.awareness)
-    .replace("{topic}", brief.productOrTopic);
+  const pinned = brief.creativeDirection?.script ?? null;
+  const hookLine = pinned?.hook ?? concept.hook.text;
+  const valueLine = pinned?.payoff
+    ?? (OBJECTIVE_VALUE_LINES[brief.objective] ?? OBJECTIVE_VALUE_LINES.awareness)
+      .replace("{topic}", brief.productOrTopic);
 
   const baseHashtags = Array.isArray(brand.copy?.hashtags) ? brand.copy.hashtags : [];
   const topicTag = slugTag(brief.productOrTopic);
@@ -326,7 +329,7 @@ export function buildPlatformCopy({ brief, concept, brand }) {
 
     const parts = [
       style.prefix,
-      concept.hook.text,
+      hookLine,
       valueLine,
       style.suffix,
       brief.callToAction,
@@ -344,7 +347,7 @@ export function buildPlatformCopy({ brief, concept, brand }) {
     platforms[platform] = {
       platform,
       aspect: concept.aspect,
-      hook: concept.hook.text,
+      hook: hookLine,
       body: valueLine,
       callToAction: brief.callToAction,
       hashtags,

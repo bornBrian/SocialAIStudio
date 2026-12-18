@@ -124,6 +124,7 @@ const TYPOGRAPHY_PROFILES = Object.freeze({
 
 import { blueprintFor } from "./format-blueprints.mjs";
 import { applyScriptCopy, selectScriptCopy } from "./script-copy.mjs";
+import { creativeKey } from "./campaign-history.mjs";
 
 export class CreativeFormatError extends Error {
   constructor(message, details = {}) {
@@ -457,8 +458,86 @@ export function buildCreativePlan({
     history,
     now,
   });
-  const plannedScenes = applyScriptCopy({ plannedScenes: blueprintScenes, copyPlan: scriptCopy })
+  // A curated topic angle can pin the exact hook, body and payoff lines. The
+  // format blueprint still controls labels, pacing, typography and audio; only
+  // the copy and the matching visual directions come from the angle.
+  const pinned = brief.creativeDirection?.script ?? null;
+  const pinnedAngleId = brief.creativeDirection?.angleId ?? pinned?.angleId ?? null;
+  const pinnedVisualFor = (index, total) => {
+    const visuals = Array.isArray(pinned?.visuals) ? pinned.visuals : [];
+    if (visuals.length === 0) return null;
+    if (index === 0) return visuals[0];
+    if (index === total - 1) return visuals[Math.min(visuals.length - 1, 2)] ?? visuals[visuals.length - 1];
+    return visuals[1] ?? visuals[0];
+  };
+  // Pinned lines are plain editorial statements, so the blueprint's fixed
+  // labels (for example "MYTH" or "WHAT WE EXPECT") would contradict them.
+  // These neutral labels fit any pinned line and still differ by format.
+  const pinnedLabels = {
+    "myth-vs-fact": [
+      { lane: "SKINCARE BASICS", eyebrow: "SKINCARE BASICS" },
+      { lane: "THE REASON", eyebrow: "WHY IT MATTERS" },
+      { lane: "DO THIS TODAY", eyebrow: "TRY THIS TODAY" },
+    ],
+    "cinematic-story": [
+      { lane: "A SMALL CHANGE", eyebrow: "A SMALL CHANGE" },
+      { lane: "THE REASON", eyebrow: "WHY IT MATTERS" },
+      { lane: "DO THIS TODAY", eyebrow: "TRY THIS TODAY" },
+    ],
+    "relatable-meme": [
+      { lane: "ME", eyebrow: "ME, EVERY TIME" },
+      { lane: "MY SKIN", eyebrow: "MY SKIN:" },
+      { lane: "THE FIX", eyebrow: "THE FIX" },
+    ],
+  }[format.id] ?? null;
+  const pinnedLabelFor = (index, total) => {
+    if (!pinnedLabels) return null;
+    if (index === 0) return pinnedLabels[0];
+    if (index === total - 1) return pinnedLabels[2] ?? pinnedLabels[pinnedLabels.length - 1];
+    return pinnedLabels[1] ?? pinnedLabels[0];
+  };
+
+  const baseScenes = applyScriptCopy({ plannedScenes: blueprintScenes, copyPlan: scriptCopy })
     .map((scene) => ({ ...scene, emphasisWords: [] }));
+  const plannedScenes = pinned
+    ? baseScenes.map((scene, index) => {
+        const isLast = index === baseScenes.length - 1;
+        const headline = index === 0 ? pinned.hook : isLast ? pinned.payoff : pinned.body;
+        const visual = pinnedVisualFor(index, baseScenes.length);
+        const label = pinnedLabelFor(index, baseScenes.length);
+        return {
+          ...scene,
+          headline,
+          ...(label ? { sceneLabel: label.lane, eyebrow: label.eyebrow } : {}),
+          ...(visual
+            ? {
+                visualIntent: visual.visualIntent,
+                searchTerms: [...(visual.searchTerms ?? [])],
+                footageQuery: visual.visualIntent,
+              }
+            : {}),
+        };
+      })
+    : baseScenes;
+  const effectiveScriptCopy = pinned
+    ? {
+        ...scriptCopy,
+        generationMode: "curated-topic-angle",
+        pinnedAngleId,
+        copy: { hook: pinned.hook, body: pinned.body, payoff: pinned.payoff },
+        signatures: {
+          ...scriptCopy.signatures,
+          hookKey: creativeKey(pinned.hook),
+          bodyKey: creativeKey(pinned.body),
+          payoffKey: creativeKey(pinned.payoff),
+          fullScriptKey: creativeKey([pinned.hook, pinned.body, pinned.payoff].join(" ")),
+        },
+        selection: {
+          ...scriptCopy.selection,
+          note: `Curated topic angle ${pinnedAngleId ?? "(unnamed)"} pinned the hook, body and payoff; the format blueprint supplied labels, pacing and audio.`,
+        },
+      }
+    : scriptCopy;
   const typographyScenes = typographyFor(format.id, plannedScenes, blueprint);
   const duration = plannedScenes.reduce((sum, scene) => sum + scene.durationSeconds, 0) + endCardDuration;
 
@@ -574,8 +653,9 @@ export function buildCreativePlan({
       })),
     },
     scriptCopy: {
-      ...scriptCopy,
+      ...effectiveScriptCopy,
       appliedHeadlines: plannedScenes.map((scene) => scene.headline),
+      ...(pinned ? { pinnedAngleId } : {}),
     },
     footageRequirements,
     footagePolicy: blueprint?.footagePolicy ?? null,
