@@ -217,7 +217,9 @@ export function pickTopic({ topics, scores = {}, recentTopicIds = [] }) {
   let best = null;
   for (const topic of eligible) {
     const score = Number.isFinite(Number(scores?.[topic.id])) ? Number(scores[topic.id]) : 0;
-    if (!best || score > best.score || (score === best.score && topic.id < best.topic.id)) {
+    // Ties keep the order of the configured topic list, so the first unused
+    // topic runs before later ones instead of the alphabetically first id.
+    if (!best || score > best.score) {
       best = { topic, score };
     }
   }
@@ -241,15 +243,25 @@ export function formatsForObjective(objective, formats = []) {
   return filtered.length ? filtered : allowed;
 }
 
-/** Format used least in the recent history. */
-export function pickFormat({ formats, formatHistory = [] }) {
+/**
+ * Format used least in the recent history. When several formats are tied on
+ * use, the format with the better measured score wins. Unmeasured formats
+ * keep their configured order so exploration still happens.
+ */
+export function pickFormat({ formats, formatHistory = [], formatScores = {} }) {
   const recent = formatHistory.slice(-FORMAT_HISTORY_WINDOW);
-  let best = null;
-  for (const format of formats) {
-    const count = recent.filter((entry) => entry === format).length;
-    if (!best || count < best.count) best = { format, count };
-  }
-  return best?.format ?? null;
+  const counts = formats.map((format) => ({
+    format,
+    count: recent.filter((entry) => entry === format).length,
+    score: Number.isFinite(Number(formatScores?.[format])) && formatScores?.[format] !== null
+      ? Number(formatScores[format])
+      : null,
+  }));
+  if (counts.length === 0) return null;
+  const minCount = Math.min(...counts.map((entry) => entry.count));
+  return counts
+    .filter((entry) => entry.count === minCount)
+    .sort((a, b) => (b.score ?? -Infinity) - (a.score ?? -Infinity))[0].format;
 }
 
 export function campaignIdFor({ brand, date, slot }) {
@@ -264,6 +276,15 @@ export function recentTopicIds(state, limit = 5) {
     .slice(-limit)
     .reverse()
     .map((post) => post.topicId);
+}
+
+/** Most recent curated angle ids, newest first. */
+export function recentAngleIds(state, limit = 30) {
+  return (state?.posts ?? [])
+    .filter((post) => post.angleId)
+    .slice(-limit)
+    .reverse()
+    .map((post) => post.angleId);
 }
 
 /** Convert measured metrics into one comparable score. */
@@ -289,40 +310,75 @@ export function applyStudy({ state, stats = [], studiedAt = null }) {
     days: {},
     ...(state ?? {}),
   };
-  const posts = (base.posts ?? []).map((post) => ({ ...post }));
+  const posts = (base.posts ?? []).map((post) => ({
+    ...post,
+    ...(post.platforms ? { platforms: { ...post.platforms } } : {}),
+  }));
   let matched = 0;
 
+  const findPost = (entry) =>
+    posts.find((candidate) => {
+      // Flat record used by unit tests.
+      if (candidate.platform === entry.platform && String(candidate.platformPostId) === String(entry.platformPostId)) {
+        return true;
+      }
+      // Autopilot record: one post holds one entry per platform.
+      const platformEntry = candidate.platforms?.[entry.platform];
+      return Boolean(
+        platformEntry?.platformPostId &&
+        String(platformEntry.platformPostId) === String(entry.platformPostId),
+      );
+    });
+
+  const blended = (scores, key, fresh) => {
+    if (!key) return;
+    const previous = Number.isFinite(Number(scores[key])) ? Number(scores[key]) : fresh;
+    scores[key] = Math.round((previous * 0.5 + fresh * 0.5) * 100) / 100;
+  };
+
   for (const entry of stats) {
-    const post = posts.find(
-      (candidate) => candidate.platform === entry.platform && String(candidate.platformPostId) === String(entry.platformPostId),
-    );
+    const post = findPost(entry);
     if (!post) continue;
-    post.metrics = {
+    const metrics = {
       views: Number(entry.metrics?.views) || 0,
       likes: Number(entry.metrics?.likes) || 0,
       comments: Number(entry.metrics?.comments) || 0,
       studiedAt,
     };
-    post.score = scoreMetrics(post.metrics);
+    post.metrics = metrics;
+    if (post.platforms?.[entry.platform]) {
+      post.platforms[entry.platform] = { ...post.platforms[entry.platform], metrics };
+    }
+    post.score = scoreMetrics(metrics);
     matched += 1;
   }
 
   const byTopic = new Map();
+  const byFormat = new Map();
   for (const post of posts) {
-    if (!post.topicId || typeof post.score !== "number") continue;
-    const list = byTopic.get(post.topicId) ?? [];
-    list.push(post.score);
-    byTopic.set(post.topicId, list);
+    if (typeof post.score !== "number") continue;
+    if (post.topicId) {
+      const list = byTopic.get(post.topicId) ?? [];
+      list.push(post.score);
+      byTopic.set(post.topicId, list);
+    }
+    if (post.format) {
+      const list = byFormat.get(post.format) ?? [];
+      list.push(post.score);
+      byFormat.set(post.format, list);
+    }
   }
 
+  const average = (list) => list.reduce((sum, value) => sum + value, 0) / list.length;
   const topicScores = { ...(base.topicScores ?? {}) };
-  for (const [topicId, list] of byTopic.entries()) {
-    const fresh = list.reduce((sum, value) => sum + value, 0) / list.length;
-    const previous = Number.isFinite(Number(topicScores[topicId])) ? Number(topicScores[topicId]) : fresh;
-    topicScores[topicId] = Math.round((previous * 0.5 + fresh * 0.5) * 100) / 100;
-  }
+  for (const [topicId, list] of byTopic.entries()) blended(topicScores, topicId, average(list));
+  const formatScores = { ...(base.formatScores ?? {}) };
+  for (const [format, list] of byFormat.entries()) blended(formatScores, format, average(list));
 
-  return { state: { ...base, posts, topicScores, lastStudiedAt: studiedAt }, matched };
+  return {
+    state: { ...base, posts, topicScores, formatScores, lastStudiedAt: studiedAt },
+    matched,
+  };
 }
 
 /** Ranked topic view for the plan output. */

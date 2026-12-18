@@ -32,10 +32,12 @@ import {
   pickTopic,
   PLATFORM_TO_BRIEF,
   PLATFORM_TO_COPY,
+  recentAngleIds,
   recentTopicIds,
   topicRanking,
   utcDate,
 } from "../services/orchestrator/src/autopilot.mjs";
+import { pickAngle } from "../services/orchestrator/src/topic-angles.mjs";
 import { createGitState } from "../services/remote-batch/src/git-state.mjs";
 import { createLivePublisher, liveReadiness, refreshYouTubeAccessToken } from "../services/publisher/src/live.mjs";
 
@@ -46,6 +48,59 @@ const OUT_ROOT = path.join(ROOT, "exports", "autopilot");
 const BRIEF_ROOT = path.join(OUT_ROOT, "briefs");
 const LOCAL_STATE_FILE = path.join(OUT_ROOT, "state.json");
 const CAMPAIGN_TIMEOUT_MS = Number(process.env.AUTOPILOT_CAMPAIGN_TIMEOUT_MS) || 45 * 60 * 1000;
+
+// Creative memory. GitHub Actions starts every run in a fresh checkout, so the
+// campaign history, footage usage and trend history must live in the autopilot
+// state store. Without this, every run repeats the same hook, script and clips.
+const MEMORY_DIR = path.join(OUT_ROOT, "memory");
+const MEMORY_FILES = {
+  campaignHistory: path.join(MEMORY_DIR, "campaign-history.json"),
+  creativeUsage: path.join(MEMORY_DIR, "creative-usage.json"),
+  trendHistory: path.join(MEMORY_DIR, "trend-history.json"),
+};
+const MEMORY_DEFAULTS = {
+  campaignHistory: path.join(ROOT, "services", "orchestrator", "data", "campaign-history.json"),
+  creativeUsage: path.join(ROOT, "services", "orchestrator", "data", "creative-usage.json"),
+  trendHistory: path.join(ROOT, "services", "orchestrator", "data", "trend-history.json"),
+};
+
+async function readJsonFile(file) {
+  try {
+    return JSON.parse(await readFile(file, "utf8"));
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  }
+}
+
+/** Writes the state-held creative history to files for the campaign process. */
+async function prepareMemory(state) {
+  await mkdir(MEMORY_DIR, { recursive: true });
+  const stored = state.creativeMemory && typeof state.creativeMemory === "object" ? state.creativeMemory : {};
+  for (const key of Object.keys(MEMORY_FILES)) {
+    let data = stored[key] ?? null;
+    if (!data) data = await readJsonFile(MEMORY_DEFAULTS[key]).catch(() => null);
+    if (!data) {
+      data = key === "campaignHistory"
+        ? { schemaVersion: 1, campaigns: [] }
+        : key === "creativeUsage"
+          ? { schemaVersion: 2, entries: [] }
+          : { schemaVersion: 1, snapshots: [] };
+    }
+    await writeFile(MEMORY_FILES[key], `${JSON.stringify(data, null, 2)}\n`, "utf8");
+  }
+}
+
+/** Reads the updated history files back into the autopilot state. */
+async function absorbMemory(state) {
+  const memory = {};
+  for (const key of Object.keys(MEMORY_FILES)) {
+    const data = await readJsonFile(MEMORY_FILES[key]).catch(() => null);
+    if (data) memory[key] = data;
+  }
+  state.creativeMemory = memory;
+  return state;
+}
 
 function logObject(value) {
   process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
@@ -202,7 +257,16 @@ async function renderPlatformVariant({ campaignId, briefPlatform, primaryPlatfor
 
 function runCampaignProcess({ briefPath, acquire, maxDownloads }) {
   return new Promise((resolve) => {
-    const args = [CAMPAIGN_SCRIPT, "--brief", briefPath, "--out", OUT_ROOT, "--creative", "--offline"];
+    const args = [
+      CAMPAIGN_SCRIPT,
+      "--brief", briefPath,
+      "--out", OUT_ROOT,
+      "--creative",
+      "--offline",
+      "--history-file", MEMORY_FILES.campaignHistory,
+      "--usage-file", MEMORY_FILES.creativeUsage,
+      "--trend-history-file", MEMORY_FILES.trendHistory,
+    ];
     if (acquire) args.push("--acquire", "--max-downloads", String(maxDownloads));
 
     const child = spawn(process.execPath, args, { cwd: ROOT, windowsHide: true, env: process.env });
@@ -298,6 +362,7 @@ async function study({ config, state, env, fetchImpl = globalThis.fetch }) {
   const base = {
     schemaVersion: 1,
     topicScores: {},
+    formatScores: {},
     formatHistory: [],
     posts: [],
     days: {},
@@ -349,6 +414,7 @@ async function study({ config, state, env, fetchImpl = globalThis.fetch }) {
         matched: studied.matched,
         requested: ids.length,
         topicScores: studied.state.topicScores,
+        formatScores: studied.state.formatScores ?? {},
         note: "TikTok, Instagram and Facebook metrics are not pulled yet.",
       },
     };
@@ -369,6 +435,15 @@ async function plan({ config, state, env, now }) {
     recentTopicIds: recentTopicIds(ensured.state),
   });
   const allowedFormats = formatsForObjective(config.objective, config.formats);
+  const preferredFormat = pickFormat({
+    formats: allowedFormats,
+    formatHistory: ensured.state.formatHistory,
+    formatScores: ensured.state.formatScores,
+  });
+  const nextAngle = nextTopic
+    ? pickAngle({ topicId: nextTopic.id, format: preferredFormat, recentIds: recentAngleIds(ensured.state) })
+    : null;
+  const nextFormat = nextAngle?.format ?? preferredFormat;
   return {
     mode: "plan",
     date,
@@ -378,7 +453,10 @@ async function plan({ config, state, env, now }) {
     postsPerDay: config.postsPerDay,
     slots: day ? day.slots : [],
     nextTopic: nextTopic ? { id: nextTopic.id, topic: nextTopic.topic } : null,
-    nextFormat: pickFormat({ formats: allowedFormats, formatHistory: ensured.state.formatHistory }),
+    nextFormat,
+    nextAngle: nextAngle
+      ? { id: nextAngle.id, hook: nextAngle.hook, body: nextAngle.body, payoff: nextAngle.payoff }
+      : null,
     topicRanking: ranking,
     studiedPosts: ensured.state.posts.length,
     lastStudiedAt: ensured.state.lastStudiedAt ?? null,
@@ -387,10 +465,11 @@ async function plan({ config, state, env, now }) {
 }
 
 async function run({ config, env, store, now, fetchImpl = globalThis.fetch }) {
-  let state = { schemaVersion: 1, topicScores: {}, formatHistory: [], posts: [], days: {} };
+  let state = { schemaVersion: 1, topicScores: {}, formatScores: {}, formatHistory: [], posts: [], days: {} };
   let current = await store.load();
   if (current && typeof current === "object") state = { ...state, ...current };
 
+  await prepareMemory(state);
   const studied = await study({ config, state, env, fetchImpl });
   state = studied.state;
 
@@ -401,6 +480,7 @@ async function run({ config, env, store, now, fetchImpl = globalThis.fetch }) {
   const mission = [];
 
   if (!due.due.length) {
+    await absorbMemory(state);
     await store.save(state, "chore(autopilot): study update");
     return { mode: "run", date, status: "idle", due: [], study: studied.outcome, liveSwitch: live };
   }
@@ -423,10 +503,18 @@ async function run({ config, env, store, now, fetchImpl = globalThis.fetch }) {
       scores: state.topicScores,
       recentTopicIds: recentTopicIds(state),
     });
-    const format = pickFormat({
+    const preferredFormat = pickFormat({
       formats: formatsForObjective(config.objective, config.formats),
       formatHistory: state.formatHistory,
+      formatScores: state.formatScores,
     });
+    const angle = pickAngle({
+      topicId: topic.id,
+      format: preferredFormat,
+      recentIds: recentAngleIds(state),
+    });
+    // A curated angle carries its own format so its lines and labels agree.
+    const format = angle?.format ?? preferredFormat;
     const campaignId = campaignIdFor({ brand: config.brand, date, slot: slot.slot });
 
     day.slots[slot.index] = {
@@ -435,6 +523,7 @@ async function run({ config, env, store, now, fetchImpl = globalThis.fetch }) {
       campaignId,
       topicId: topic.id,
       format,
+      angleId: angle?.id ?? null,
       startedAt: stamp(),
     };
     await store.save(state, `chore(autopilot): start ${campaignId}`);
@@ -448,7 +537,22 @@ async function run({ config, env, store, now, fetchImpl = globalThis.fetch }) {
       platforms: [...new Set(config.platforms.map((platform) => PLATFORM_TO_BRIEF[platform]))],
       durationDays: config.durationDays,
       researchQueries: topic.queries.length ? topic.queries : [topic.topic],
-      creativeDirection: { format, note: "Selected by the daily autopilot." },
+      creativeDirection: angle
+        ? {
+            format,
+            note: "Selected by the daily autopilot from the curated topic angle bank.",
+            angleId: angle.id,
+            script: {
+              hook: angle.hook,
+              body: angle.body,
+              payoff: angle.payoff,
+              visuals: angle.visuals.map((visual) => ({
+                visualIntent: visual.visualIntent,
+                searchTerms: [...visual.searchTerms],
+              })),
+            },
+          }
+        : { format, note: "Selected by the daily autopilot." },
     };
     if (config.callToAction) rawBrief.callToAction = config.callToAction;
     if (config.categories[0]) rawBrief.category = config.categories[0];
@@ -464,7 +568,12 @@ async function run({ config, env, store, now, fetchImpl = globalThis.fetch }) {
     // the creative planner choose an allowed format and retry once.
     if (!outcome.ok && /CreativeFormatError|is unavailable/i.test(String(outcome.reason ?? ""))) {
       const autoBrief = { ...rawBrief };
-      delete autoBrief.creativeDirection;
+      if (angle) {
+        autoBrief.creativeDirection = { ...rawBrief.creativeDirection };
+        delete autoBrief.creativeDirection.format;
+      } else {
+        delete autoBrief.creativeDirection;
+      }
       brief = validateBrief(autoBrief, { brand: brandProfile, now });
       await writeFile(briefPath, `${JSON.stringify(brief, null, 2)}\n`, "utf8");
       outcome = await runCampaignProcess({ briefPath, acquire, maxDownloads: config.maxDownloads });
@@ -476,6 +585,7 @@ async function run({ config, env, store, now, fetchImpl = globalThis.fetch }) {
         lastError: outcome.reason,
         finishedAt: stamp(),
       };
+      await absorbMemory(state);
       await store.save(state, `chore(autopilot): ${campaignId} failed`);
       mission.push({ campaignId, slot: slot.slot, status: "failed", reason: outcome.reason });
       continue;
@@ -489,6 +599,7 @@ async function run({ config, env, store, now, fetchImpl = globalThis.fetch }) {
         lastError: "The campaign finished without a rendered MP4.",
         finishedAt: stamp(),
       };
+      await absorbMemory(state);
       await store.save(state, `chore(autopilot): ${campaignId} missing render`);
       mission.push({ campaignId, slot: slot.slot, status: "failed", reason: "No rendered MP4." });
       continue;
@@ -574,6 +685,15 @@ async function run({ config, env, store, now, fetchImpl = globalThis.fetch }) {
     const publishedCount = Object.values(platforms).filter((entry) => entry.published).length;
     const status = live.live ? (publishedCount === config.platforms.length ? "published" : publishedCount > 0 ? "partial" : "publish_failed") : "rendered";
 
+    let historyRecord = null;
+    try {
+      historyRecord = JSON.parse(
+        await readFile(path.join(OUT_ROOT, campaignId, "campaign-history-record.json"), "utf8"),
+      );
+    } catch {
+      historyRecord = null;
+    }
+
     const post = {
       id: campaignId,
       campaignId,
@@ -582,6 +702,11 @@ async function run({ config, env, store, now, fetchImpl = globalThis.fetch }) {
       topicId: topic.id,
       topic: topic.topic,
       format,
+      angleId: historyRecord?.angleId ?? angle?.id ?? null,
+      hookText: historyRecord?.hookText ?? null,
+      structure: historyRecord?.structure ?? null,
+      musicTrackId: historyRecord?.musicTrackIds?.[0] ?? null,
+      scriptHeadlines: historyRecord?.scriptHeadlines ?? [],
       videoBytes: video.bytes,
       approval: live.live ? { reviewer: config.approver, approvedAt: stamp(), scope: "autopilot" } : null,
       platforms,
@@ -598,6 +723,7 @@ async function run({ config, env, store, now, fetchImpl = globalThis.fetch }) {
       published: platforms,
       finishedAt: stamp(),
     };
+    await absorbMemory(state);
     await store.save(state, `chore(autopilot): finished ${campaignId}`);
     mission.push({ campaignId, slot: slot.slot, status, platforms });
   }
@@ -623,7 +749,12 @@ async function main(argv) {
     const state = await store.load();
     const studied = await study({ config, state, env });
     await store.save(studied.state, "chore(autopilot): study update");
-    logObject({ mode: "study", study: studied.outcome, topicScores: studied.state.topicScores });
+    logObject({
+      mode: "study",
+      study: studied.outcome,
+      topicScores: studied.state.topicScores,
+      formatScores: studied.state.formatScores ?? {},
+    });
     return;
   }
 

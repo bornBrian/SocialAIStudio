@@ -1088,6 +1088,7 @@ export async function runCampaign({
       platforms: brief.platforms,
       format: creativePlan?.format?.id ?? null,
       conceptId: selected.id,
+      angleId: creativePlan?.scriptCopy?.pinnedAngleId ?? null,
       structure: creativePlan?.storyArc?.structure ?? null,
       hookText: creativePlan?.hook?.text ?? null,
       conceptHookText: selected.hook?.text ?? null,

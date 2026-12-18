@@ -10,6 +10,7 @@
     "myth-vs-fact",
     "short-form-tips",
     "cinematic-story",
+    "relatable-meme",
     "trend-responsive"
   ],
   "objective": "awareness",
@@ -100,6 +101,21 @@
       "id": "glass-skin-routine",
       "topic": "a realistic glass skin routine",
       "queries": ["skincare routine", "hydration", "face care"]
+    },
+    {
+      "id": "after-exercise",
+      "topic": "skincare after exercise",
+      "queries": ["cleansing", "face", "skincare routine"]
+    },
+    {
+      "id": "winter-skin",
+      "topic": "winter skin dryness",
+      "queries": ["skincare routine", "face cream", "moisturizer"]
+    },
+    {
+      "id": "oily-skin-moisturiser",
+      "topic": "moisturiser for oily skin",
+      "queries": ["moisturizer", "face cream", "skincare routine"]
     }
   ]
 }
