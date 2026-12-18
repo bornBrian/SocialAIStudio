@@ -1,10 +1,11 @@
 {
   "schemaVersion": 1,
   "topicScores": {
-    "daily-sunscreen": 88,
+    "daily-sunscreen": 89,
     "gentle-cleansing": 117,
-    "hydration": 189,
-    "dark-spots-routine": 7
+    "hydration": 187,
+    "dark-spots-routine": 7,
+    "skin-barrier": 382
   },
   "formatHistory": [
     "myth-vs-fact",
@@ -35,10 +36,10 @@
           "url": "https://www.youtube.com/shorts/o_LfnzFpRlc",
           "reasons": [],
           "metrics": {
-            "views": 88,
+            "views": 90,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-18T09:43:42.393Z"
+            "studiedAt": "2026-12-18T15:40:43.797Z"
           }
         },
         "tiktok": {
@@ -52,12 +53,12 @@
       },
       "createdAt": "2026-12-16T17:33:04.362Z",
       "metrics": {
-        "views": 88,
+        "views": 90,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-18T09:43:42.393Z"
+        "studiedAt": "2026-12-18T15:40:43.797Z"
       },
-      "score": 88
+      "score": 90
     },
     {
       "id": "clearskin-ai-auto-20261216-2100",
@@ -83,7 +84,7 @@
             "views": 117,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-18T09:43:42.393Z"
+            "studiedAt": "2026-12-18T15:40:43.797Z"
           }
         },
         "tiktok": {
@@ -100,7 +101,7 @@
         "views": 117,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-18T09:43:42.393Z"
+        "studiedAt": "2026-12-18T15:40:43.797Z"
       },
       "score": 117
     },
@@ -125,10 +126,10 @@
           "url": "https://www.youtube.com/shorts/ICQtJ5Zcx9w",
           "reasons": [],
           "metrics": {
-            "views": 189,
+            "views": 185,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-18T09:43:42.393Z"
+            "studiedAt": "2026-12-18T15:40:43.797Z"
           }
         },
         "tiktok": {
@@ -142,12 +143,12 @@
       },
       "createdAt": "2026-12-17T11:30:44.196Z",
       "metrics": {
-        "views": 189,
+        "views": 185,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-18T09:43:42.393Z"
+        "studiedAt": "2026-12-18T15:40:43.797Z"
       },
-      "score": 189
+      "score": 185
     },
     {
       "id": "clearskin-ai-auto-20261217-1500",
@@ -173,7 +174,7 @@
             "views": 7,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-18T09:43:42.393Z"
+            "studiedAt": "2026-12-18T15:40:43.797Z"
           }
         },
         "tiktok": {
@@ -190,7 +191,7 @@
         "views": 7,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-18T09:43:42.393Z"
+        "studiedAt": "2026-12-18T15:40:43.797Z"
       },
       "score": 7
     },
@@ -222,7 +223,13 @@
           "published": true,
           "platformPostId": "D_iO8Z1sqVE",
           "url": "https://www.youtube.com/shorts/D_iO8Z1sqVE",
-          "reasons": []
+          "reasons": [],
+          "metrics": {
+            "views": 377,
+            "likes": 1,
+            "comments": 0,
+            "studiedAt": "2026-12-18T15:40:43.797Z"
+          }
         },
         "tiktok": {
           "published": false,
@@ -233,7 +240,14 @@
           ]
         }
       },
-      "createdAt": "2026-12-18T09:52:39.619Z"
+      "createdAt": "2026-12-18T09:52:39.619Z",
+      "metrics": {
+        "views": 377,
+        "likes": 1,
+        "comments": 0,
+        "studiedAt": "2026-12-18T15:40:43.797Z"
+      },
+      "score": 382
     }
   ],
   "days": {
@@ -399,7 +413,12 @@
           "slot": "15:00",
           "hour": 15,
           "date": "2026-12-18",
-          "status": "pending"
+          "status": "running",
+          "campaignId": "clearskin-ai-auto-20261218-1500",
+          "topicId": "skincare-myths",
+          "format": "relatable-meme",
+          "angleId": "myths-natural",
+          "startedAt": "2026-12-18T15:40:43.805Z"
         },
         {
           "slot": "21:00",
@@ -411,10 +430,11 @@
     }
   },
   "formatScores": {
-    "myth-vs-fact": 138.5,
-    "cinematic-story": 62
+    "myth-vs-fact": 138,
+    "cinematic-story": 62,
+    "relatable-meme": 382
   },
-  "lastStudiedAt": "2026-12-18T09:43:42.393Z",
+  "lastStudiedAt": "2026-12-18T15:40:43.797Z",
   "creativeMemory": {
     "campaignHistory": {
       "schemaVersion": 1,
