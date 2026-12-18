@@ -10,7 +10,8 @@
     "myth-vs-fact",
     "cinematic-story",
     "myth-vs-fact",
-    "cinematic-story"
+    "cinematic-story",
+    "relatable-meme"
   ],
   "posts": [
     {
@@ -192,6 +193,47 @@
         "studiedAt": "2026-12-18T09:43:42.393Z"
       },
       "score": 7
+    },
+    {
+      "id": "clearskin-ai-auto-20261218-0900",
+      "campaignId": "clearskin-ai-auto-20261218-0900",
+      "date": "2026-12-18",
+      "slot": "09:00",
+      "topicId": "skin-barrier",
+      "topic": "skin barrier basics",
+      "format": "relatable-meme",
+      "angleId": "skin-barrier-layers",
+      "hookText": "Me: adds three actives before bed.",
+      "structure": "Setup → punchline → self-aware fix",
+      "musicTrackId": "mixkit-1000",
+      "scriptHeadlines": [
+        "Me: adds three actives before bed.",
+        "My barrier: can we please just moisturise?",
+        "Drop to the basics. Add one step back slowly."
+      ],
+      "videoBytes": 5941134,
+      "approval": {
+        "reviewer": "Brian",
+        "approvedAt": "2026-12-18T09:52:39.619Z",
+        "scope": "autopilot"
+      },
+      "platforms": {
+        "youtube": {
+          "published": true,
+          "platformPostId": "D_iO8Z1sqVE",
+          "url": "https://www.youtube.com/shorts/D_iO8Z1sqVE",
+          "reasons": []
+        },
+        "tiktok": {
+          "published": false,
+          "platformPostId": null,
+          "url": null,
+          "reasons": [
+            "TikTok did not return an access token."
+          ]
+        }
+      },
+      "createdAt": "2026-12-18T09:52:39.619Z"
     }
   ],
   "days": {
@@ -329,12 +371,29 @@
           "slot": "09:00",
           "hour": 9,
           "date": "2026-12-18",
-          "status": "running",
+          "status": "partial",
           "campaignId": "clearskin-ai-auto-20261218-0900",
           "topicId": "skin-barrier",
           "format": "relatable-meme",
           "angleId": "skin-barrier-layers",
-          "startedAt": "2026-12-18T09:43:42.402Z"
+          "startedAt": "2026-12-18T09:43:42.402Z",
+          "published": {
+            "youtube": {
+              "published": true,
+              "platformPostId": "D_iO8Z1sqVE",
+              "url": "https://www.youtube.com/shorts/D_iO8Z1sqVE",
+              "reasons": []
+            },
+            "tiktok": {
+              "published": false,
+              "platformPostId": null,
+              "url": null,
+              "reasons": [
+                "TikTok did not return an access token."
+              ]
+            }
+          },
+          "finishedAt": "2026-12-18T09:52:39.619Z"
         },
         {
           "slot": "15:00",
@@ -355,5 +414,116 @@
     "myth-vs-fact": 138.5,
     "cinematic-story": 62
   },
-  "lastStudiedAt": "2026-12-18T09:43:42.393Z"
+  "lastStudiedAt": "2026-12-18T09:43:42.393Z",
+  "creativeMemory": {
+    "campaignHistory": {
+      "schemaVersion": 1,
+      "campaigns": [
+        {
+          "campaignId": "clearskin-ai-auto-20261218-0900",
+          "at": "2026-12-18T09:43:43.865Z",
+          "status": "approval_required",
+          "objective": "awareness",
+          "topic": "skin barrier basics",
+          "topicKey": "skin barrier basics",
+          "platforms": [
+            "shorts",
+            "tiktok"
+          ],
+          "format": "relatable-meme",
+          "conceptId": "clearskin-ai-shorts-skin-barrier-basics-2026-12-18-1",
+          "angleId": "skin-barrier-layers",
+          "structure": "Setup → punchline → self-aware fix",
+          "hookText": "Me: adds three actives before bed.",
+          "hookKey": "me adds three actives before bed",
+          "hookFamily": "me adds three actives before bed",
+          "conceptHookText": "The part of skin barrier basics nobody explains.",
+          "conceptHookKey": "the part of skin barrier basics nobody explains",
+          "scriptHeadlines": [
+            "Me: adds three actives before bed.",
+            "My barrier: can we please just moisturise?",
+            "Drop to the basics. Add one step back slowly."
+          ],
+          "scriptKeys": [
+            "me adds three actives before bed",
+            "my barrier can we please just moisturise",
+            "drop to the basics add one step back slowly"
+          ],
+          "scriptSignatures": {
+            "hookKey": "me adds three actives before bed",
+            "bodyKey": "my barrier can we please just moisturise",
+            "payoffKey": "drop to the basics add one step back slowly",
+            "fullScriptKey": "me adds three actives before bed my barrier can we please just moisturise drop to the basics add one step back slowly",
+            "structures": [
+              "relatable-meme:meme-punchline-barrier:meme-fix-basics"
+            ]
+          },
+          "scriptStructureKey": "relatable-meme:meme-punchline-barrier:meme-fix-basics",
+          "scriptClaims": {
+            "hook": "concept hook; brand-safe deterministic template",
+            "body": "editorial-humour",
+            "payoff": "editorial-cosmetic-guidance",
+            "policy": "Cosmetic, non-diagnostic guidance only. No medical claim, statistic, study result, testimonial or treatment promise is generated."
+          },
+          "assets": [
+            {
+              "filename": "Pexels-5927740.mp4",
+              "creator": "Polina ⠀",
+              "shotSignature": null
+            },
+            {
+              "filename": "Pexels-7477550.mp4",
+              "creator": "Angela Roma",
+              "shotSignature": null
+            },
+            {
+              "filename": "Pexels-9335801.mp4",
+              "creator": "olia danilevich",
+              "shotSignature": null
+            }
+          ],
+          "musicTrackIds": [
+            "mixkit-1000"
+          ],
+          "publishingEnabled": false,
+          "schedulingEnabled": false
+        }
+      ]
+    },
+    "creativeUsage": {
+      "schemaVersion": 2,
+      "entries": [
+        {
+          "schemaVersion": 1,
+          "campaignId": "clearskin-ai-auto-20261218-0900",
+          "format": "relatable-meme",
+          "at": "2026-12-18T09:43:43.865Z",
+          "assets": [
+            {
+              "filename": "Pexels-5927740.mp4",
+              "creator": "Polina ⠀",
+              "shotSignature": "polina ⠀:1080x1920:3",
+              "sourceUrl": "https://www.pexels.com/video/close-up-video-of-woman-using-gua-sha-on-her-face-5927740/"
+            },
+            {
+              "filename": "Pexels-7477550.mp4",
+              "creator": "Angela Roma",
+              "shotSignature": "angela roma:1080x1920:2",
+              "sourceUrl": "https://www.pexels.com/video/extreme-close-up-shot-of-a-person-s-skin-7477550/"
+            },
+            {
+              "filename": "Pexels-9335801.mp4",
+              "creator": "olia danilevich",
+              "shotSignature": "olia danilevich:720x1280:2",
+              "sourceUrl": "https://www.pexels.com/video/a-woman-getting-a-face-massage-from-a-therapist-9335801/"
+            }
+          ]
+        }
+      ]
+    },
+    "trendHistory": {
+      "schemaVersion": 1,
+      "snapshots": []
+    }
+  }
 }
