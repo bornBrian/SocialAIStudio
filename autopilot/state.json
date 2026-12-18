@@ -12,6 +12,7 @@
     "cinematic-story",
     "myth-vs-fact",
     "cinematic-story",
+    "relatable-meme",
     "relatable-meme"
   ],
   "posts": [
@@ -248,6 +249,47 @@
         "studiedAt": "2026-12-18T15:40:43.797Z"
       },
       "score": 382
+    },
+    {
+      "id": "clearskin-ai-auto-20261218-1500",
+      "campaignId": "clearskin-ai-auto-20261218-1500",
+      "date": "2026-12-18",
+      "slot": "15:00",
+      "topicId": "skincare-myths",
+      "topic": "common skincare myths",
+      "format": "relatable-meme",
+      "angleId": "myths-natural",
+      "hookText": "Me: sees natural on the label and relaxes.",
+      "structure": "Expectation → reality → deadpan fix",
+      "musicTrackId": "mixkit-288",
+      "scriptHeadlines": [
+        "Me: sees natural on the label and relaxes.",
+        "My skin: reminds me to patch test first.",
+        "Test anything new on a small area first."
+      ],
+      "videoBytes": 5081225,
+      "approval": {
+        "reviewer": "Brian",
+        "approvedAt": "2026-12-18T15:48:54.390Z",
+        "scope": "autopilot"
+      },
+      "platforms": {
+        "youtube": {
+          "published": true,
+          "platformPostId": "X3zjGMa-wzE",
+          "url": "https://www.youtube.com/shorts/X3zjGMa-wzE",
+          "reasons": []
+        },
+        "tiktok": {
+          "published": false,
+          "platformPostId": null,
+          "url": null,
+          "reasons": [
+            "TikTok did not return an access token."
+          ]
+        }
+      },
+      "createdAt": "2026-12-18T15:48:54.390Z"
     }
   ],
   "days": {
@@ -413,12 +455,29 @@
           "slot": "15:00",
           "hour": 15,
           "date": "2026-12-18",
-          "status": "running",
+          "status": "partial",
           "campaignId": "clearskin-ai-auto-20261218-1500",
           "topicId": "skincare-myths",
           "format": "relatable-meme",
           "angleId": "myths-natural",
-          "startedAt": "2026-12-18T15:40:43.805Z"
+          "startedAt": "2026-12-18T15:40:43.805Z",
+          "published": {
+            "youtube": {
+              "published": true,
+              "platformPostId": "X3zjGMa-wzE",
+              "url": "https://www.youtube.com/shorts/X3zjGMa-wzE",
+              "reasons": []
+            },
+            "tiktok": {
+              "published": false,
+              "platformPostId": null,
+              "url": null,
+              "reasons": [
+                "TikTok did not return an access token."
+              ]
+            }
+          },
+          "finishedAt": "2026-12-18T15:48:54.390Z"
         },
         {
           "slot": "21:00",
@@ -507,6 +566,75 @@
           ],
           "publishingEnabled": false,
           "schedulingEnabled": false
+        },
+        {
+          "campaignId": "clearskin-ai-auto-20261218-1500",
+          "at": "2026-12-18T15:40:45.544Z",
+          "status": "approval_required",
+          "objective": "awareness",
+          "topic": "common skincare myths",
+          "topicKey": "common skincare myths",
+          "platforms": [
+            "shorts",
+            "tiktok"
+          ],
+          "format": "relatable-meme",
+          "conceptId": "clearskin-ai-shorts-common-skincare-myths-2026-12-18-1",
+          "angleId": "myths-natural",
+          "structure": "Expectation → reality → deadpan fix",
+          "hookText": "Me: sees natural on the label and relaxes.",
+          "hookKey": "me sees natural on the label and relaxes",
+          "hookFamily": "me sees natural on the label and relaxes",
+          "conceptHookText": "The part of common skincare myths nobody explains.",
+          "conceptHookKey": "the part of common skincare myths nobody explains",
+          "scriptHeadlines": [
+            "Me: sees natural on the label and relaxes.",
+            "My skin: reminds me to patch test first.",
+            "Test anything new on a small area first."
+          ],
+          "scriptKeys": [
+            "me sees natural on the label and relaxes",
+            "my skin reminds me to patch test first",
+            "test anything new on a small area first"
+          ],
+          "scriptSignatures": {
+            "hookKey": "me sees natural on the label and relaxes",
+            "bodyKey": "my skin reminds me to patch test first",
+            "payoffKey": "test anything new on a small area first",
+            "fullScriptKey": "me sees natural on the label and relaxes my skin reminds me to patch test first test anything new on a small area first",
+            "structures": [
+              "relatable-meme:meme-punchline-barrier:meme-fix-one"
+            ]
+          },
+          "scriptStructureKey": "relatable-meme:meme-punchline-barrier:meme-fix-one",
+          "scriptClaims": {
+            "hook": "concept hook; brand-safe deterministic template",
+            "body": "editorial-humour",
+            "payoff": "editorial-cosmetic-guidance",
+            "policy": "Cosmetic, non-diagnostic guidance only. No medical claim, statistic, study result, testimonial or treatment promise is generated."
+          },
+          "assets": [
+            {
+              "filename": "Pexels-6446013.mp4",
+              "creator": "Pavel Danilyuk",
+              "shotSignature": null
+            },
+            {
+              "filename": "Pexels-12322699.mp4",
+              "creator": "RDNE Stock project",
+              "shotSignature": null
+            },
+            {
+              "filename": "Pexels-8131891.mp4",
+              "creator": "Ron Lach",
+              "shotSignature": null
+            }
+          ],
+          "musicTrackIds": [
+            "mixkit-288"
+          ],
+          "publishingEnabled": false,
+          "schedulingEnabled": false
         }
       ]
     },
@@ -536,6 +664,32 @@
               "creator": "olia danilevich",
               "shotSignature": "olia danilevich:720x1280:2",
               "sourceUrl": "https://www.pexels.com/video/a-woman-getting-a-face-massage-from-a-therapist-9335801/"
+            }
+          ]
+        },
+        {
+          "schemaVersion": 1,
+          "campaignId": "clearskin-ai-auto-20261218-1500",
+          "format": "relatable-meme",
+          "at": "2026-12-18T15:40:45.544Z",
+          "assets": [
+            {
+              "filename": "Pexels-6446013.mp4",
+              "creator": "Pavel Danilyuk",
+              "shotSignature": "pavel danilyuk:1080x1920:3",
+              "sourceUrl": "https://www.pexels.com/video/woman-appling-eye-mask-6446013/"
+            },
+            {
+              "filename": "Pexels-12322699.mp4",
+              "creator": "RDNE Stock project",
+              "shotSignature": "rdne stock project:1080x1920:3",
+              "sourceUrl": "https://www.pexels.com/video/a-man-washing-his-face-in-front-of-the-mirror-12322699/"
+            },
+            {
+              "filename": "Pexels-8131891.mp4",
+              "creator": "Ron Lach",
+              "shotSignature": "ron lach:720x1366:5",
+              "sourceUrl": "https://www.pexels.com/video/close-up-video-of-woman-applying-serum-on-her-face-8131891/"
             }
           ]
         }
