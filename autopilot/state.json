@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "topicScores": {
-    "daily-sunscreen": 89.5,
-    "gentle-cleansing": 116.5,
-    "hydration": 186,
+    "daily-sunscreen": 89.75,
+    "gentle-cleansing": 116.25,
+    "hydration": 187,
     "dark-spots-routine": 7,
-    "skin-barrier": 418.5,
-    "skincare-myths": 140
+    "skin-barrier": 436.75,
+    "skincare-myths": 140.5
   },
   "formatHistory": [
     "myth-vs-fact",
@@ -41,7 +41,7 @@
             "views": 90,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-19T00:12:40.952Z"
+            "studiedAt": "2026-12-19T14:55:52.638Z"
           }
         },
         "tiktok": {
@@ -58,7 +58,7 @@
         "views": 90,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-19T00:12:40.952Z"
+        "studiedAt": "2026-12-19T14:55:52.638Z"
       },
       "score": 90
     },
@@ -86,7 +86,7 @@
             "views": 116,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-19T00:12:40.952Z"
+            "studiedAt": "2026-12-19T14:55:52.638Z"
           }
         },
         "tiktok": {
@@ -103,7 +103,7 @@
         "views": 116,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-19T00:12:40.952Z"
+        "studiedAt": "2026-12-19T14:55:52.638Z"
       },
       "score": 116
     },
@@ -128,10 +128,10 @@
           "url": "https://www.youtube.com/shorts/ICQtJ5Zcx9w",
           "reasons": [],
           "metrics": {
-            "views": 185,
+            "views": 188,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-19T00:12:40.952Z"
+            "studiedAt": "2026-12-19T14:55:52.638Z"
           }
         },
         "tiktok": {
@@ -145,12 +145,12 @@
       },
       "createdAt": "2026-12-17T11:30:44.196Z",
       "metrics": {
-        "views": 185,
+        "views": 188,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-19T00:12:40.952Z"
+        "studiedAt": "2026-12-19T14:55:52.638Z"
       },
-      "score": 185
+      "score": 188
     },
     {
       "id": "clearskin-ai-auto-20261217-1500",
@@ -176,7 +176,7 @@
             "views": 7,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-19T00:12:40.952Z"
+            "studiedAt": "2026-12-19T14:55:52.638Z"
           }
         },
         "tiktok": {
@@ -193,7 +193,7 @@
         "views": 7,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-19T00:12:40.952Z"
+        "studiedAt": "2026-12-19T14:55:52.638Z"
       },
       "score": 7
     },
@@ -230,7 +230,7 @@
             "views": 455,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-19T00:12:40.952Z"
+            "studiedAt": "2026-12-19T14:55:52.638Z"
           }
         },
         "tiktok": {
@@ -247,7 +247,7 @@
         "views": 455,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-19T00:12:40.952Z"
+        "studiedAt": "2026-12-19T14:55:52.638Z"
       },
       "score": 455
     },
@@ -281,10 +281,10 @@
           "url": "https://www.youtube.com/shorts/X3zjGMa-wzE",
           "reasons": [],
           "metrics": {
-            "views": 135,
+            "views": 136,
             "likes": 1,
             "comments": 0,
-            "studiedAt": "2026-12-19T00:12:40.952Z"
+            "studiedAt": "2026-12-19T14:55:52.638Z"
           }
         },
         "tiktok": {
@@ -298,12 +298,12 @@
       },
       "createdAt": "2026-12-18T15:48:54.390Z",
       "metrics": {
-        "views": 135,
+        "views": 136,
         "likes": 1,
         "comments": 0,
-        "studiedAt": "2026-12-19T00:12:40.952Z"
+        "studiedAt": "2026-12-19T14:55:52.638Z"
       },
-      "score": 140
+      "score": 141
     }
   ],
   "days": {
@@ -507,7 +507,12 @@
           "slot": "09:00",
           "hour": 9,
           "date": "2026-12-19",
-          "status": "pending"
+          "status": "running",
+          "campaignId": "clearskin-ai-auto-20261219-0900",
+          "topicId": "daily-sunscreen",
+          "format": "relatable-meme",
+          "angleId": "sunscreen-makeup",
+          "startedAt": "2026-12-19T14:55:52.645Z"
         },
         {
           "slot": "15:00",
@@ -525,11 +530,11 @@
     }
   },
   "formatScores": {
-    "myth-vs-fact": 137.75,
-    "cinematic-story": 61.75,
-    "relatable-meme": 339.75
+    "myth-vs-fact": 138.38,
+    "cinematic-story": 61.63,
+    "relatable-meme": 318.88
   },
-  "lastStudiedAt": "2026-12-19T00:12:40.952Z",
+  "lastStudiedAt": "2026-12-19T14:55:52.638Z",
   "creativeMemory": {
     "campaignHistory": {
       "schemaVersion": 1,
