@@ -16,7 +16,8 @@
     "relatable-meme",
     "relatable-meme",
     "relatable-meme",
-    "myth-vs-fact"
+    "myth-vs-fact",
+    "cinematic-story"
   ],
   "posts": [
     {
@@ -414,6 +415,47 @@
         "studiedAt": "2026-12-19T23:47:21.579Z"
       },
       "score": 194
+    },
+    {
+      "id": "clearskin-ai-auto-20261219-2100",
+      "campaignId": "clearskin-ai-auto-20261219-2100",
+      "date": "2026-12-19",
+      "slot": "21:00",
+      "topicId": "hydration",
+      "topic": "skin hydration",
+      "format": "cinematic-story",
+      "angleId": "hydration-plump",
+      "hookText": "Skin can feel tight even when it looks fine.",
+      "structure": "Quiet observation → rupture → return to basics",
+      "musicTrackId": "mixkit-1001",
+      "scriptHeadlines": [
+        "Skin can feel tight even when it looks fine.",
+        "That tightness is a sign to add moisture.",
+        "Keep the routine simple and consistent."
+      ],
+      "videoBytes": 26387645,
+      "approval": {
+        "reviewer": "Brian",
+        "approvedAt": "2026-12-19T23:57:31.302Z",
+        "scope": "autopilot"
+      },
+      "platforms": {
+        "youtube": {
+          "published": true,
+          "platformPostId": "Wab0AXkDmCc",
+          "url": "https://www.youtube.com/shorts/Wab0AXkDmCc",
+          "reasons": []
+        },
+        "tiktok": {
+          "published": false,
+          "platformPostId": null,
+          "url": null,
+          "reasons": [
+            "TikTok did not return an access token."
+          ]
+        }
+      },
+      "createdAt": "2026-12-19T23:57:31.302Z"
     }
   ],
   "days": {
@@ -673,12 +715,29 @@
           "slot": "21:00",
           "hour": 21,
           "date": "2026-12-19",
-          "status": "running",
+          "status": "partial",
           "campaignId": "clearskin-ai-auto-20261219-2100",
           "topicId": "hydration",
           "format": "cinematic-story",
           "angleId": "hydration-plump",
-          "startedAt": "2026-12-19T23:47:21.586Z"
+          "startedAt": "2026-12-19T23:47:21.586Z",
+          "published": {
+            "youtube": {
+              "published": true,
+              "platformPostId": "Wab0AXkDmCc",
+              "url": "https://www.youtube.com/shorts/Wab0AXkDmCc",
+              "reasons": []
+            },
+            "tiktok": {
+              "published": false,
+              "platformPostId": null,
+              "url": null,
+              "reasons": [
+                "TikTok did not return an access token."
+              ]
+            }
+          },
+          "finishedAt": "2026-12-19T23:57:31.302Z"
         }
       ]
     }
@@ -968,6 +1027,75 @@
           ],
           "publishingEnabled": false,
           "schedulingEnabled": false
+        },
+        {
+          "campaignId": "clearskin-ai-auto-20261219-2100",
+          "at": "2026-12-19T23:47:23.274Z",
+          "status": "approval_required",
+          "objective": "awareness",
+          "topic": "skin hydration",
+          "topicKey": "skin hydration",
+          "platforms": [
+            "shorts",
+            "tiktok"
+          ],
+          "format": "cinematic-story",
+          "conceptId": "clearskin-ai-shorts-skin-hydration-2026-12-19-1",
+          "angleId": "hydration-plump",
+          "structure": "Quiet observation → rupture → return to basics",
+          "hookText": "Skin can feel tight even when it looks fine.",
+          "hookKey": "skin can feel tight even when it looks fine",
+          "hookFamily": "skin can feel tight even when it looks fine",
+          "conceptHookText": "The part of skin hydration nobody explains.",
+          "conceptHookKey": "the part of skin hydration nobody explains",
+          "scriptHeadlines": [
+            "Skin can feel tight even when it looks fine.",
+            "That tightness is a sign to add moisture.",
+            "Keep the routine simple and consistent."
+          ],
+          "scriptKeys": [
+            "skin can feel tight even when it looks fine",
+            "that tightness is a sign to add moisture",
+            "keep the routine simple and consistent"
+          ],
+          "scriptSignatures": {
+            "hookKey": "skin can feel tight even when it looks fine",
+            "bodyKey": "that tightness is a sign to add moisture",
+            "payoffKey": "keep the routine simple and consistent",
+            "fullScriptKey": "skin can feel tight even when it looks fine that tightness is a sign to add moisture keep the routine simple and consistent",
+            "structures": [
+              "cinematic-story:cine-rupture-explained:cine-return-basics"
+            ]
+          },
+          "scriptStructureKey": "cinematic-story:cine-rupture-explained:cine-return-basics",
+          "scriptClaims": {
+            "hook": "concept hook; brand-safe deterministic template",
+            "body": "editorial-narrative",
+            "payoff": "editorial-cosmetic-guidance",
+            "policy": "Cosmetic, non-diagnostic guidance only. No medical claim, statistic, study result, testimonial or treatment promise is generated."
+          },
+          "assets": [
+            {
+              "filename": "Pexels-7306689.mp4",
+              "creator": "kaboompics",
+              "shotSignature": null
+            },
+            {
+              "filename": "Pexels-30778753.mp4",
+              "creator": "Chapialinskaya Hanna",
+              "shotSignature": null
+            },
+            {
+              "filename": "Pexels-7531023.mp4",
+              "creator": "Mikhail Nilov",
+              "shotSignature": null
+            }
+          ],
+          "musicTrackIds": [
+            "mixkit-1001"
+          ],
+          "publishingEnabled": false,
+          "schedulingEnabled": false
         }
       ]
     },
@@ -1075,6 +1203,32 @@
               "creator": "Darina Belonogova",
               "shotSignature": "darina belonogova:1080x1920:2",
               "sourceUrl": "https://www.pexels.com/video/a-woman-doing-her-skin-care-routine-7550880/"
+            }
+          ]
+        },
+        {
+          "schemaVersion": 1,
+          "campaignId": "clearskin-ai-auto-20261219-2100",
+          "format": "cinematic-story",
+          "at": "2026-12-19T23:47:23.274Z",
+          "assets": [
+            {
+              "filename": "Pexels-7306689.mp4",
+              "creator": "kaboompics",
+              "shotSignature": "kaboompics:1080x2048:3",
+              "sourceUrl": "https://www.pexels.com/video/a-woman-massaging-her-face-7306689/"
+            },
+            {
+              "filename": "Pexels-30778753.mp4",
+              "creator": "Chapialinskaya Hanna",
+              "shotSignature": "chapialinskaya hanna:1080x1920:2",
+              "sourceUrl": "https://www.pexels.com/video/sandy-beach-day-essentials-for-relaxation-30778753/"
+            },
+            {
+              "filename": "Pexels-7531023.mp4",
+              "creator": "Mikhail Nilov",
+              "shotSignature": "mikhail nilov:1080x1920:3",
+              "sourceUrl": "https://www.pexels.com/video/person-squeezing-an-orange-7531023/"
             }
           ]
         }
