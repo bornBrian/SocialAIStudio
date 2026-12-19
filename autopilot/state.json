@@ -15,7 +15,8 @@
     "cinematic-story",
     "relatable-meme",
     "relatable-meme",
-    "relatable-meme"
+    "relatable-meme",
+    "myth-vs-fact"
   ],
   "posts": [
     {
@@ -359,6 +360,47 @@
         "studiedAt": "2026-12-19T19:02:34.140Z"
       },
       "score": 219
+    },
+    {
+      "id": "clearskin-ai-auto-20261219-1500",
+      "campaignId": "clearskin-ai-auto-20261219-1500",
+      "date": "2026-12-19",
+      "slot": "15:00",
+      "topicId": "gentle-cleansing",
+      "topic": "gentle cleansing",
+      "format": "myth-vs-fact",
+      "angleId": "cleansing-hot-water",
+      "hookText": "Hot water does not make a cleanser work better.",
+      "structure": "Myth → correction → protective takeaway",
+      "musicTrackId": "mixkit-1140",
+      "scriptHeadlines": [
+        "Hot water does not make a cleanser work better.",
+        "It can leave skin feeling tight and dry.",
+        "Turn the temperature down and use your hands."
+      ],
+      "videoBytes": 7954260,
+      "approval": {
+        "reviewer": "Brian",
+        "approvedAt": "2026-12-19T19:12:38.509Z",
+        "scope": "autopilot"
+      },
+      "platforms": {
+        "youtube": {
+          "published": true,
+          "platformPostId": "8S05btFswi4",
+          "url": "https://www.youtube.com/shorts/8S05btFswi4",
+          "reasons": []
+        },
+        "tiktok": {
+          "published": false,
+          "platformPostId": null,
+          "url": null,
+          "reasons": [
+            "TikTok did not return an access token."
+          ]
+        }
+      },
+      "createdAt": "2026-12-19T19:12:38.509Z"
     }
   ],
   "days": {
@@ -590,12 +632,29 @@
           "slot": "15:00",
           "hour": 15,
           "date": "2026-12-19",
-          "status": "running",
+          "status": "partial",
           "campaignId": "clearskin-ai-auto-20261219-1500",
           "topicId": "gentle-cleansing",
           "format": "myth-vs-fact",
           "angleId": "cleansing-hot-water",
-          "startedAt": "2026-12-19T19:02:34.147Z"
+          "startedAt": "2026-12-19T19:02:34.147Z",
+          "published": {
+            "youtube": {
+              "published": true,
+              "platformPostId": "8S05btFswi4",
+              "url": "https://www.youtube.com/shorts/8S05btFswi4",
+              "reasons": []
+            },
+            "tiktok": {
+              "published": false,
+              "platformPostId": null,
+              "url": null,
+              "reasons": [
+                "TikTok did not return an access token."
+              ]
+            }
+          },
+          "finishedAt": "2026-12-19T19:12:38.509Z"
         },
         {
           "slot": "21:00",
@@ -822,6 +881,75 @@
           ],
           "publishingEnabled": false,
           "schedulingEnabled": false
+        },
+        {
+          "campaignId": "clearskin-ai-auto-20261219-1500",
+          "at": "2026-12-19T19:02:35.952Z",
+          "status": "approval_required",
+          "objective": "awareness",
+          "topic": "gentle cleansing",
+          "topicKey": "gentle cleansing",
+          "platforms": [
+            "shorts",
+            "tiktok"
+          ],
+          "format": "myth-vs-fact",
+          "conceptId": "clearskin-ai-shorts-gentle-cleansing-2026-12-19-1",
+          "angleId": "cleansing-hot-water",
+          "structure": "Myth → correction → protective takeaway",
+          "hookText": "Hot water does not make a cleanser work better.",
+          "hookKey": "hot water does not make a cleanser work better",
+          "hookFamily": "hot water does not make a cleanser work better",
+          "conceptHookText": "The part of gentle cleansing nobody explains.",
+          "conceptHookKey": "the part of gentle cleansing nobody explains",
+          "scriptHeadlines": [
+            "Hot water does not make a cleanser work better.",
+            "It can leave skin feeling tight and dry.",
+            "Turn the temperature down and use your hands."
+          ],
+          "scriptKeys": [
+            "hot water does not make a cleanser work better",
+            "it can leave skin feeling tight and dry",
+            "turn the temperature down and use your hands"
+          ],
+          "scriptSignatures": {
+            "hookKey": "hot water does not make a cleanser work better",
+            "bodyKey": "it can leave skin feeling tight and dry",
+            "payoffKey": "turn the temperature down and use your hands",
+            "fullScriptKey": "hot water does not make a cleanser work better it can leave skin feeling tight and dry turn the temperature down and use your hands",
+            "structures": [
+              "myth-vs-fact:myth-fact-cause:myth-takeaway-later"
+            ]
+          },
+          "scriptStructureKey": "myth-vs-fact:myth-fact-cause:myth-takeaway-later",
+          "scriptClaims": {
+            "hook": "concept hook; brand-safe deterministic template",
+            "body": "editorial-cosmetic-guidance",
+            "payoff": "editorial-cosmetic-guidance",
+            "policy": "Cosmetic, non-diagnostic guidance only. No medical claim, statistic, study result, testimonial or treatment promise is generated."
+          },
+          "assets": [
+            {
+              "filename": "Pexels-34464037.mp4",
+              "creator": "Emir Reinado",
+              "shotSignature": null
+            },
+            {
+              "filename": "Pexels-36044316.mp4",
+              "creator": "Gizem Gökce",
+              "shotSignature": null
+            },
+            {
+              "filename": "Pexels-7550880.mp4",
+              "creator": "Darina Belonogova",
+              "shotSignature": null
+            }
+          ],
+          "musicTrackIds": [
+            "mixkit-1140"
+          ],
+          "publishingEnabled": false,
+          "schedulingEnabled": false
         }
       ]
     },
@@ -903,6 +1031,32 @@
               "creator": "Monstera Production",
               "shotSignature": "monstera production:1080x1920:3",
               "sourceUrl": "https://www.pexels.com/video/a-small-white-bowl-with-smoke-coming-out-of-it-20409092/"
+            }
+          ]
+        },
+        {
+          "schemaVersion": 1,
+          "campaignId": "clearskin-ai-auto-20261219-1500",
+          "format": "myth-vs-fact",
+          "at": "2026-12-19T19:02:35.952Z",
+          "assets": [
+            {
+              "filename": "Pexels-34464037.mp4",
+              "creator": "Emir Reinado",
+              "shotSignature": "emir reinado:1080x1920:4",
+              "sourceUrl": "https://www.pexels.com/video/relaxing-facial-massage-therapy-session-34464037/"
+            },
+            {
+              "filename": "Pexels-36044316.mp4",
+              "creator": "Gizem Gökce",
+              "shotSignature": "gizem gökce:1080x1920:3",
+              "sourceUrl": "https://www.pexels.com/video/crystal-clear-water-pour-into-glass-36044316/"
+            },
+            {
+              "filename": "Pexels-7550880.mp4",
+              "creator": "Darina Belonogova",
+              "shotSignature": "darina belonogova:1080x1920:2",
+              "sourceUrl": "https://www.pexels.com/video/a-woman-doing-her-skin-care-routine-7550880/"
             }
           ]
         }
