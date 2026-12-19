@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "topicScores": {
-    "daily-sunscreen": 89.75,
-    "gentle-cleansing": 116.25,
-    "hydration": 187,
+    "daily-sunscreen": 122.13,
+    "gentle-cleansing": 116.13,
+    "hydration": 187.5,
     "dark-spots-routine": 7,
-    "skin-barrier": 436.75,
-    "skincare-myths": 140.5
+    "skin-barrier": 445.88,
+    "skincare-myths": 140.25
   },
   "formatHistory": [
     "myth-vs-fact",
@@ -42,7 +42,7 @@
             "views": 90,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-19T14:55:52.638Z"
+            "studiedAt": "2026-12-19T19:02:34.140Z"
           }
         },
         "tiktok": {
@@ -59,7 +59,7 @@
         "views": 90,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-19T14:55:52.638Z"
+        "studiedAt": "2026-12-19T19:02:34.140Z"
       },
       "score": 90
     },
@@ -87,7 +87,7 @@
             "views": 116,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-19T14:55:52.638Z"
+            "studiedAt": "2026-12-19T19:02:34.140Z"
           }
         },
         "tiktok": {
@@ -104,7 +104,7 @@
         "views": 116,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-19T14:55:52.638Z"
+        "studiedAt": "2026-12-19T19:02:34.140Z"
       },
       "score": 116
     },
@@ -132,7 +132,7 @@
             "views": 188,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-19T14:55:52.638Z"
+            "studiedAt": "2026-12-19T19:02:34.140Z"
           }
         },
         "tiktok": {
@@ -149,7 +149,7 @@
         "views": 188,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-19T14:55:52.638Z"
+        "studiedAt": "2026-12-19T19:02:34.140Z"
       },
       "score": 188
     },
@@ -177,7 +177,7 @@
             "views": 7,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-19T14:55:52.638Z"
+            "studiedAt": "2026-12-19T19:02:34.140Z"
           }
         },
         "tiktok": {
@@ -194,7 +194,7 @@
         "views": 7,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-19T14:55:52.638Z"
+        "studiedAt": "2026-12-19T19:02:34.140Z"
       },
       "score": 7
     },
@@ -231,7 +231,7 @@
             "views": 455,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-19T14:55:52.638Z"
+            "studiedAt": "2026-12-19T19:02:34.140Z"
           }
         },
         "tiktok": {
@@ -248,7 +248,7 @@
         "views": 455,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-19T14:55:52.638Z"
+        "studiedAt": "2026-12-19T19:02:34.140Z"
       },
       "score": 455
     },
@@ -282,10 +282,10 @@
           "url": "https://www.youtube.com/shorts/X3zjGMa-wzE",
           "reasons": [],
           "metrics": {
-            "views": 136,
+            "views": 135,
             "likes": 1,
             "comments": 0,
-            "studiedAt": "2026-12-19T14:55:52.638Z"
+            "studiedAt": "2026-12-19T19:02:34.140Z"
           }
         },
         "tiktok": {
@@ -299,12 +299,12 @@
       },
       "createdAt": "2026-12-18T15:48:54.390Z",
       "metrics": {
-        "views": 136,
+        "views": 135,
         "likes": 1,
         "comments": 0,
-        "studiedAt": "2026-12-19T14:55:52.638Z"
+        "studiedAt": "2026-12-19T19:02:34.140Z"
       },
-      "score": 141
+      "score": 140
     },
     {
       "id": "clearskin-ai-auto-20261219-0900",
@@ -334,7 +334,13 @@
           "published": true,
           "platformPostId": "ouBgsGNnNHo",
           "url": "https://www.youtube.com/shorts/ouBgsGNnNHo",
-          "reasons": []
+          "reasons": [],
+          "metrics": {
+            "views": 219,
+            "likes": 0,
+            "comments": 0,
+            "studiedAt": "2026-12-19T19:02:34.140Z"
+          }
         },
         "tiktok": {
           "published": false,
@@ -345,7 +351,14 @@
           ]
         }
       },
-      "createdAt": "2026-12-19T15:05:12.383Z"
+      "createdAt": "2026-12-19T15:05:12.383Z",
+      "metrics": {
+        "views": 219,
+        "likes": 0,
+        "comments": 0,
+        "studiedAt": "2026-12-19T19:02:34.140Z"
+      },
+      "score": 219
     }
   ],
   "days": {
@@ -577,7 +590,12 @@
           "slot": "15:00",
           "hour": 15,
           "date": "2026-12-19",
-          "status": "pending"
+          "status": "running",
+          "campaignId": "clearskin-ai-auto-20261219-1500",
+          "topicId": "gentle-cleansing",
+          "format": "myth-vs-fact",
+          "angleId": "cleansing-hot-water",
+          "startedAt": "2026-12-19T19:02:34.147Z"
         },
         {
           "slot": "21:00",
@@ -589,11 +607,11 @@
     }
   },
   "formatScores": {
-    "myth-vs-fact": 138.38,
-    "cinematic-story": 61.63,
-    "relatable-meme": 318.88
+    "myth-vs-fact": 138.69,
+    "cinematic-story": 61.57,
+    "relatable-meme": 295.11
   },
-  "lastStudiedAt": "2026-12-19T14:55:52.638Z",
+  "lastStudiedAt": "2026-12-19T19:02:34.140Z",
   "creativeMemory": {
     "campaignHistory": {
       "schemaVersion": 1,
