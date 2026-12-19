@@ -14,6 +14,7 @@
     "myth-vs-fact",
     "cinematic-story",
     "relatable-meme",
+    "relatable-meme",
     "relatable-meme"
   ],
   "posts": [
@@ -304,6 +305,47 @@
         "studiedAt": "2026-12-19T14:55:52.638Z"
       },
       "score": 141
+    },
+    {
+      "id": "clearskin-ai-auto-20261219-0900",
+      "campaignId": "clearskin-ai-auto-20261219-0900",
+      "date": "2026-12-19",
+      "slot": "09:00",
+      "topicId": "daily-sunscreen",
+      "topic": "daily sunscreen",
+      "format": "relatable-meme",
+      "angleId": "sunscreen-makeup",
+      "hookText": "SPF in your foundation: nice bonus.",
+      "structure": "Setup → punchline → self-aware fix",
+      "musicTrackId": "mixkit-349",
+      "scriptHeadlines": [
+        "SPF in your foundation: nice bonus.",
+        "It is not a full sunscreen layer.",
+        "Use a separate sunscreen first, then makeup."
+      ],
+      "videoBytes": 5788994,
+      "approval": {
+        "reviewer": "Brian",
+        "approvedAt": "2026-12-19T15:05:12.382Z",
+        "scope": "autopilot"
+      },
+      "platforms": {
+        "youtube": {
+          "published": true,
+          "platformPostId": "ouBgsGNnNHo",
+          "url": "https://www.youtube.com/shorts/ouBgsGNnNHo",
+          "reasons": []
+        },
+        "tiktok": {
+          "published": false,
+          "platformPostId": null,
+          "url": null,
+          "reasons": [
+            "TikTok did not return an access token."
+          ]
+        }
+      },
+      "createdAt": "2026-12-19T15:05:12.383Z"
     }
   ],
   "days": {
@@ -507,12 +549,29 @@
           "slot": "09:00",
           "hour": 9,
           "date": "2026-12-19",
-          "status": "running",
+          "status": "partial",
           "campaignId": "clearskin-ai-auto-20261219-0900",
           "topicId": "daily-sunscreen",
           "format": "relatable-meme",
           "angleId": "sunscreen-makeup",
-          "startedAt": "2026-12-19T14:55:52.645Z"
+          "startedAt": "2026-12-19T14:55:52.645Z",
+          "published": {
+            "youtube": {
+              "published": true,
+              "platformPostId": "ouBgsGNnNHo",
+              "url": "https://www.youtube.com/shorts/ouBgsGNnNHo",
+              "reasons": []
+            },
+            "tiktok": {
+              "published": false,
+              "platformPostId": null,
+              "url": null,
+              "reasons": [
+                "TikTok did not return an access token."
+              ]
+            }
+          },
+          "finishedAt": "2026-12-19T15:05:12.383Z"
         },
         {
           "slot": "15:00",
@@ -676,6 +735,75 @@
           ],
           "publishingEnabled": false,
           "schedulingEnabled": false
+        },
+        {
+          "campaignId": "clearskin-ai-auto-20261219-0900",
+          "at": "2026-12-19T14:55:54.314Z",
+          "status": "approval_required",
+          "objective": "awareness",
+          "topic": "daily sunscreen",
+          "topicKey": "daily sunscreen",
+          "platforms": [
+            "shorts",
+            "tiktok"
+          ],
+          "format": "relatable-meme",
+          "conceptId": "clearskin-ai-shorts-daily-sunscreen-2026-12-19-1",
+          "angleId": "sunscreen-makeup",
+          "structure": "Setup → punchline → self-aware fix",
+          "hookText": "SPF in your foundation: nice bonus.",
+          "hookKey": "spf in your foundation nice bonus",
+          "hookFamily": "spf in your foundation nice bonus",
+          "conceptHookText": "The part of daily sunscreen nobody explains.",
+          "conceptHookKey": "the part of daily sunscreen nobody explains",
+          "scriptHeadlines": [
+            "SPF in your foundation: nice bonus.",
+            "It is not a full sunscreen layer.",
+            "Use a separate sunscreen first, then makeup."
+          ],
+          "scriptKeys": [
+            "spf in your foundation nice bonus",
+            "it is not a full sunscreen layer",
+            "use a separate sunscreen first then makeup"
+          ],
+          "scriptSignatures": {
+            "hookKey": "spf in your foundation nice bonus",
+            "bodyKey": "it is not a full sunscreen layer",
+            "payoffKey": "use a separate sunscreen first then makeup",
+            "fullScriptKey": "spf in your foundation nice bonus it is not a full sunscreen layer use a separate sunscreen first then makeup",
+            "structures": [
+              "relatable-meme:meme-punchline-barrier:meme-fix-stop"
+            ]
+          },
+          "scriptStructureKey": "relatable-meme:meme-punchline-barrier:meme-fix-stop",
+          "scriptClaims": {
+            "hook": "concept hook; brand-safe deterministic template",
+            "body": "editorial-humour",
+            "payoff": "non-diagnostic-guidance",
+            "policy": "Cosmetic, non-diagnostic guidance only. No medical claim, statistic, study result, testimonial or treatment promise is generated."
+          },
+          "assets": [
+            {
+              "filename": "Pexels-6278848.mp4",
+              "creator": "ShotPot",
+              "shotSignature": null
+            },
+            {
+              "filename": "Pexels-7597224.mp4",
+              "creator": "Miriam Alonso",
+              "shotSignature": null
+            },
+            {
+              "filename": "Pexels-20409092.mp4",
+              "creator": "Monstera Production",
+              "shotSignature": null
+            }
+          ],
+          "musicTrackIds": [
+            "mixkit-349"
+          ],
+          "publishingEnabled": false,
+          "schedulingEnabled": false
         }
       ]
     },
@@ -731,6 +859,32 @@
               "creator": "Ron Lach",
               "shotSignature": "ron lach:720x1366:5",
               "sourceUrl": "https://www.pexels.com/video/close-up-video-of-woman-applying-serum-on-her-face-8131891/"
+            }
+          ]
+        },
+        {
+          "schemaVersion": 1,
+          "campaignId": "clearskin-ai-auto-20261219-0900",
+          "format": "relatable-meme",
+          "at": "2026-12-19T14:55:54.314Z",
+          "assets": [
+            {
+              "filename": "Pexels-6278848.mp4",
+              "creator": "ShotPot",
+              "shotSignature": "shotpot:1080x1920:3",
+              "sourceUrl": "https://www.pexels.com/video/woman-touching-face-6278848/"
+            },
+            {
+              "filename": "Pexels-7597224.mp4",
+              "creator": "Miriam Alonso",
+              "shotSignature": "miriam alonso:1080x1920:2",
+              "sourceUrl": "https://www.pexels.com/video/a-woman-applying-face-mask-on-her-face-7597224/"
+            },
+            {
+              "filename": "Pexels-20409092.mp4",
+              "creator": "Monstera Production",
+              "shotSignature": "monstera production:1080x1920:3",
+              "sourceUrl": "https://www.pexels.com/video/a-small-white-bowl-with-smoke-coming-out-of-it-20409092/"
             }
           ]
         }
