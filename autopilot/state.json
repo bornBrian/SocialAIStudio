@@ -17,7 +17,8 @@
     "relatable-meme",
     "relatable-meme",
     "myth-vs-fact",
-    "cinematic-story"
+    "cinematic-story",
+    "relatable-meme"
   ],
   "posts": [
     {
@@ -469,6 +470,47 @@
         "studiedAt": "2026-12-20T15:09:05.259Z"
       },
       "score": 51
+    },
+    {
+      "id": "clearskin-ai-auto-20261220-1500",
+      "campaignId": "clearskin-ai-auto-20261220-1500",
+      "date": "2026-12-20",
+      "slot": "15:00",
+      "topicId": "dark-spots-routine",
+      "topic": "a simple routine for dark spots",
+      "format": "relatable-meme",
+      "angleId": "spots-meme",
+      "hookText": "Me: buys a new dark spot serum every week.",
+      "structure": "Expectation → reality → deadpan fix",
+      "musicTrackId": "mixkit-935",
+      "scriptHeadlines": [
+        "Me: buys a new dark spot serum every week.",
+        "My dark spots: we are still here.",
+        "Stick to one routine and stay consistent."
+      ],
+      "videoBytes": 5387565,
+      "approval": {
+        "reviewer": "Brian",
+        "approvedAt": "2026-12-20T15:21:10.113Z",
+        "scope": "autopilot"
+      },
+      "platforms": {
+        "youtube": {
+          "published": true,
+          "platformPostId": "bpF0aEo0voo",
+          "url": "https://www.youtube.com/shorts/bpF0aEo0voo",
+          "reasons": []
+        },
+        "tiktok": {
+          "published": false,
+          "platformPostId": null,
+          "url": null,
+          "reasons": [
+            "TikTok did not return an access token."
+          ]
+        }
+      },
+      "createdAt": "2026-12-20T15:21:10.113Z"
     }
   ],
   "days": {
@@ -766,12 +808,29 @@
           "slot": "15:00",
           "hour": 15,
           "date": "2026-12-20",
-          "status": "running",
+          "status": "partial",
           "campaignId": "clearskin-ai-auto-20261220-1500",
           "topicId": "dark-spots-routine",
           "format": "relatable-meme",
           "angleId": "spots-meme",
-          "startedAt": "2026-12-20T15:09:05.267Z"
+          "startedAt": "2026-12-20T15:09:05.267Z",
+          "published": {
+            "youtube": {
+              "published": true,
+              "platformPostId": "bpF0aEo0voo",
+              "url": "https://www.youtube.com/shorts/bpF0aEo0voo",
+              "reasons": []
+            },
+            "tiktok": {
+              "published": false,
+              "platformPostId": null,
+              "url": null,
+              "reasons": [
+                "TikTok did not return an access token."
+              ]
+            }
+          },
+          "finishedAt": "2026-12-20T15:21:10.113Z"
         },
         {
           "slot": "21:00",
@@ -1136,6 +1195,75 @@
           ],
           "publishingEnabled": false,
           "schedulingEnabled": false
+        },
+        {
+          "campaignId": "clearskin-ai-auto-20261220-1500",
+          "at": "2026-12-20T15:09:07.274Z",
+          "status": "approval_required",
+          "objective": "awareness",
+          "topic": "a simple routine for dark spots",
+          "topicKey": "a simple routine for dark spots",
+          "platforms": [
+            "shorts",
+            "tiktok"
+          ],
+          "format": "relatable-meme",
+          "conceptId": "clearskin-ai-shorts-a-simple-routine-for-dark-spots-2026-12-20-1",
+          "angleId": "spots-meme",
+          "structure": "Expectation → reality → deadpan fix",
+          "hookText": "Me: buys a new dark spot serum every week.",
+          "hookKey": "me buys a new dark spot serum every week",
+          "hookFamily": "me buys a new dark spot serum every week",
+          "conceptHookText": "The part of a simple routine for dark spots nobody explains.",
+          "conceptHookKey": "the part of a simple routine for dark spots nobody explains",
+          "scriptHeadlines": [
+            "Me: buys a new dark spot serum every week.",
+            "My dark spots: we are still here.",
+            "Stick to one routine and stay consistent."
+          ],
+          "scriptKeys": [
+            "me buys a new dark spot serum every week",
+            "my dark spots we are still here",
+            "stick to one routine and stay consistent"
+          ],
+          "scriptSignatures": {
+            "hookKey": "me buys a new dark spot serum every week",
+            "bodyKey": "my dark spots we are still here",
+            "payoffKey": "stick to one routine and stay consistent",
+            "fullScriptKey": "me buys a new dark spot serum every week my dark spots we are still here stick to one routine and stay consistent",
+            "structures": [
+              "relatable-meme:meme-punchline-barrier:meme-fix-week"
+            ]
+          },
+          "scriptStructureKey": "relatable-meme:meme-punchline-barrier:meme-fix-week",
+          "scriptClaims": {
+            "hook": "concept hook; brand-safe deterministic template",
+            "body": "editorial-humour",
+            "payoff": "editorial-cosmetic-guidance",
+            "policy": "Cosmetic, non-diagnostic guidance only. No medical claim, statistic, study result, testimonial or treatment promise is generated."
+          },
+          "assets": [
+            {
+              "filename": "Pexels-37116402.mp4",
+              "creator": "Jakub Zerdzicki",
+              "shotSignature": null
+            },
+            {
+              "filename": "Pexels-7213850.mp4",
+              "creator": "Hanna Pad",
+              "shotSignature": null
+            },
+            {
+              "filename": "Pexels-30365273.mp4",
+              "creator": "Luisa Steffens",
+              "shotSignature": null
+            }
+          ],
+          "musicTrackIds": [
+            "mixkit-935"
+          ],
+          "publishingEnabled": false,
+          "schedulingEnabled": false
         }
       ]
     },
@@ -1269,6 +1397,32 @@
               "creator": "Mikhail Nilov",
               "shotSignature": "mikhail nilov:1080x1920:3",
               "sourceUrl": "https://www.pexels.com/video/person-squeezing-an-orange-7531023/"
+            }
+          ]
+        },
+        {
+          "schemaVersion": 1,
+          "campaignId": "clearskin-ai-auto-20261220-1500",
+          "format": "relatable-meme",
+          "at": "2026-12-20T15:09:07.274Z",
+          "assets": [
+            {
+              "filename": "Pexels-37116402.mp4",
+              "creator": "Jakub Zerdzicki",
+              "shotSignature": "jakub zerdzicki:1080x1920:3",
+              "sourceUrl": "https://www.pexels.com/video/organized-productivity-with-checklist-completion-37116402/"
+            },
+            {
+              "filename": "Pexels-7213850.mp4",
+              "creator": "Hanna Pad",
+              "shotSignature": "hanna pad:1080x1920:3",
+              "sourceUrl": "https://www.pexels.com/video/blueberries-in-a-drinking-glass-7213850/"
+            },
+            {
+              "filename": "Pexels-30365273.mp4",
+              "creator": "Luisa Steffens",
+              "shotSignature": "luisa steffens:1080x1920:2",
+              "sourceUrl": "https://www.pexels.com/video/dental-hygienist-performing-routine-checkup-30365273/"
             }
           ]
         }
