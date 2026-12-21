@@ -1,0 +1,86 @@
+name: Drift Into Nature - daily 4K marketing (learn trends, plan the day)
+
+# Runs fully online (no PC needed), every day at 03:30 UTC (06:30 East Africa
+# Time), 30 minutes before the new 4K film is made at 04:00 UTC.
+#
+# What it does:
+#   1. Reads the channel's own videos (views, likes, comments, best title).
+#   2. Scans current top 4K nature videos on YouTube for winning title words.
+#   3. Saves the learning history to data/nature/marketing/learnings.json.
+#   4. Writes data/nature/marketing/plan.json: the best honest keywords for
+#      today. The film pipeline reads the plan the same morning and puts the
+#      keywords into the new film's tags and description. The live workflow
+#      uses the new film title for the live stream title.
+#   5. Saves a short daily report to data/nature/marketing/reports/.
+#
+# Zero cost. Uses only the free YouTube Data API and the NATURE_YOUTUBE_* keys.
+
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nature-marketing
+  cancel-in-progress: false
+
+jobs:
+  marketing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      NATURE_YOUTUBE_CLIENT_ID: ${{ secrets.NATURE_YOUTUBE_CLIENT_ID }}
+      NATURE_YOUTUBE_CLIENT_SECRET: ${{ secrets.NATURE_YOUTUBE_CLIENT_SECRET }}
+      NATURE_YOUTUBE_REFRESH_TOKEN: ${{ secrets.NATURE_YOUTUBE_REFRESH_TOKEN }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Learn the market and write today's plan
+        run: node deploy/nature-marketing.mjs 2>&1 | tee marketing-run.log
+
+      - name: Save the learning history and plan to the repository
+        run: |
+          set -euo pipefail
+          git config user.name "Drift Into Nature Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/nature/marketing
+          if git diff --cached --quiet; then
+            echo "Marketing files unchanged."
+            exit 0
+          fi
+          git commit -m "chore(nature): daily marketing learning [skip ci]"
+          for attempt in 1 2 3; do
+            if git pull --rebase --autostash origin main && git push origin HEAD:main; then
+              echo "Marketing learning saved."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Could not push the marketing update."
+          exit 1
+
+      - name: Upload marketing report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: nature-marketing-${{ github.run_number }}-${{ github.run_attempt }}
+          path: |
+            marketing-run.log
+            exports/marketing/*.json
+            data/nature/marketing/reports/*.md
+          if-no-files-found: ignore
+          retention-days: 14

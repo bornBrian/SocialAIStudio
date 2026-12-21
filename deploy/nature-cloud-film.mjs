@@ -30,6 +30,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REGISTRY_FILE = path.join(ROOT, "data", "nature", "registry.json");
+const MARKETING_PLAN_FILE = path.join(ROOT, "data", "nature", "marketing", "plan.json");
+const MARKETING_MAX_AGE_DAYS = 5;
 const LIB_DIR = path.join(ROOT, "assets", "footage", "nature-4k");
 const LIB_SOURCES = path.join(LIB_DIR, "sources.json");
 const SFX_DIR = path.join(ROOT, "assets", "sfx", "nature");
@@ -325,19 +327,38 @@ function sceneKeywords(shots) {
   return out;
 }
 
-function buildPackaging({ slug, shots, filmNumber }) {
+function freshMarketingPlan(plan) {
+  if (!plan || typeof plan !== "object") return null;
+  const stamp = Date.parse(plan.generatedAt ?? plan.date ?? "");
+  if (!Number.isFinite(stamp)) return null;
+  if (Date.now() - stamp > MARKETING_MAX_AGE_DAYS * 86400_000) return null;
+  return plan;
+}
+
+function buildPackaging({ slug, shots, filmNumber, plan = null }) {
   const keywords = sceneKeywords(shots);
   const list = keywords.length >= 2 ? `${keywords.slice(0, -1).join(", ")} & ${keywords[keywords.length - 1]}` : keywords[0] ?? "Calm Nature";
   const uploadTitle = `4K Nature Film | ${list} in Ultra HD — Relaxing Scenery, No Talk`.slice(0, 100);
   const titles = [...new Set(shots.map((s) => s.title))];
   const sceneList = titles.map((t) => t.charAt(0).toLowerCase() + t.slice(1)).join(", ");
+  const trendTags = Array.isArray(plan?.tagsToAdd) ? plan.tagsToAdd.map(String).filter(Boolean).slice(0, 4) : [];
+  const trendHashtags = Array.isArray(plan?.hashtagsToAdd) ? plan.hashtagsToAdd.map(String).filter((h) => /^#[a-z0-9]+$/i.test(h)).slice(0, 2) : [];
+  const descLine = typeof plan?.descriptionLine === "string" && plan.descriptionLine.trim() ? plan.descriptionLine.trim() : "";
   const description = [
     `Calm 4K nature film for 4K TVs, OLED screens and quiet evenings. This volume shows ${sceneList}. Slow, smooth camera motion with vivid colour and a soft ambient score. No talking, no distractions.`,
     "Presented in real 4K UHD (3840x2160), 30 fps, SDR. Use it to relax, to work in the background, or to check colour and contrast on a new 4K screen.",
+    ...(descLine ? [descLine] : []),
     "Every scene is licensed stock footage edited, colour graded and scored for Drift Into Nature. Footage is stock, not filmed on location. Credits and licences are below.",
     "If you enjoy this film, subscribe for new 4K nature films.",
   ].join("\n\n");
   const picks = [1, Math.min(3, shots.length), Math.min(5, shots.length)].filter((v, i, a) => a.indexOf(v) === i);
+  const tags = [
+    "4k nature film", "4k uhd", "4k video", "nature film", "relaxing nature 4k", "nature relaxation",
+    "calm nature film", "4k oled test", "4k tv screen test", "drift into nature",
+    ...keywords.map((k) => `${k.toLowerCase()} 4k`),
+    ...trendTags,
+  ];
+  const hashtags = ["#4k", "#naturefilm", "#relaxing", "#ultrahd", "#oled", ...trendHashtags];
   return {
     slug,
     chapter: filmNumber,
@@ -348,12 +369,9 @@ function buildPackaging({ slug, shots, filmNumber }) {
     uploadTitle,
     headline2: "4K ULTRA HD",
     description,
-    tags: [
-      "4k nature film", "4k uhd", "4k video", "nature film", "relaxing nature 4k", "nature relaxation",
-      "calm nature film", "4k oled test", "4k tv screen test", "drift into nature",
-      ...keywords.map((k) => `${k.toLowerCase()} 4k`),
-    ].filter((v, i, a) => a.indexOf(v) === i).slice(0, 15),
-    hashtags: ["#4k", "#naturefilm", "#relaxing", "#ultrahd", "#oled"],
+    tags: tags.filter((v, i, a) => a.indexOf(v) === i).slice(0, 15),
+    hashtags: hashtags.filter((v, i, a) => a.indexOf(v) === i).slice(0, 6),
+    marketing: plan ? { planDate: plan.date ?? null, trendKeywords: plan.trendKeywords ?? [] } : null,
     categoryId: "15",
     transition: { type: "fade", seconds: 1 },
     openingTitle: { line1: "DRIFT INTO NATURE", line2: "NATURE IN 4K ULTRA HD", seconds: 5 },
@@ -461,7 +479,9 @@ async function main(argv) {
   const transition = 1;
   const totalSeconds = Math.round((shots.reduce((sum, s) => sum + s.duration, 0) - transition * (shots.length - 1)) * 10) / 10;
   const slug = nextSlug(registry, options.slug);
-  const packaging = buildPackaging({ slug, shots, filmNumber: registry.films.length + 1 });
+  const plan = freshMarketingPlan(await readJson(MARKETING_PLAN_FILE, null));
+  const packaging = buildPackaging({ slug, shots, filmNumber: registry.films.length + 1, plan });
+  if (plan) console.log(`Marketing plan ${plan.date} applied: ${(plan.tagsToAdd ?? []).join(", ") || "no extra tags"}`);
 
   // 3. Music + ambience.
   let music = null;

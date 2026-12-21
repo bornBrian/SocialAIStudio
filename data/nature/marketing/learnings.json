@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "runs": 4,
+  "updatedAt": "2026-12-21T16:12:46.312Z",
+  "keywordScores": {
+    "hdr": 76.3,
+    "amp": 73.12,
+    "oled": 70.51,
+    "dolby": 58.79,
+    "vision": 58.79,
+    "relaxing": 58.19,
+    "16k": 49.2,
+    "120fps": 48.71,
+    "music": 43.44,
+    "test": 42.84,
+    "sounds": 40.56,
+    "tvs": 37.7,
+    "nature": 32.83,
+    "sleep": 29.7,
+    "winter": 28.38,
+    "relaxation": 23.75,
+    "60fps": 21.7,
+    "display": 21.21,
+    "forest": 19.99,
+    "piano": 19.87,
+    "demo": 17.72,
+    "most": 16.77,
+    "experience": 15.95,
+    "deep": 15.87,
+    "meditation": 15.41,
+    "waterfall": 15.41,
+    "stress": 14.83,
+    "relief": 14.83,
+    "animals": 14.68,
+    "world": 14.58,
+    "autumn": 14.29,
+    "beautiful": 13.25,
+    "realistic": 11.34,
+    "satisfying": 11.13,
+    "will": 10.66,
+    "walk": 10.44,
+    "wildlife": 10.39,
+    "stunning": 10.29,
+    "inner": 10.29,
+    "peace": 10.29,
+    "visual": 10.28,
+    "eyes": 10.28,
+    "quiet": 9.6,
+    "fireplace": 9.58,
+    "real": 9.42,
+    "ambience": 8.66,
+    "life": 8.53,
+    "underwater": 8.53,
+    "bright": 6,
+    "color": 6,
+    "fine": 6,
+    "detail": 6,
+    "unbeatable": 5.88,
+    "clarity": 5.88,
+    "premium": 5.88,
+    "colors": 5.84,
+    "blow": 5.84,
+    "mind": 5.84,
+    "cat": 5.79,
+    "indoor": 5.79
+  },
+  "history": [
+    {
+      "date": "2026-12-21",
+      "scannedVideos": 45,
+      "topKeywords": [
+        "hdr",
+        "amp",
+        "oled",
+        "dolby",
+        "vision",
+        "relaxing",
+        "16k",
+        "120fps",
+        "music",
+        "test"
+      ],
+      "rising": [
+        "hdr",
+        "amp",
+        "oled",
+        "dolby",
+        "vision",
+        "relaxing"
+      ],
+      "channel": {
+        "subscribers": 564,
+        "totalViews": 140,
+        "videoCount": 5,
+        "topVideo": {
+          "title": "Discover Yourself  Nature's Tranquil Secrets Revealed",
+          "views": 133
+        }
+      },
+      "errors": []
+    },
+    {
+      "date": "2026-12-21",
+      "scannedVideos": 45,
+      "topKeywords": [
+        "hdr",
+        "amp",
+        "oled",
+        "dolby",
+        "vision",
+        "relaxing",
+        "16k",
+        "120fps",
+        "music",
+        "test"
+      ],
+      "rising": [
+        "saayavanam",
+        "tamil",
+        "thriller",
+        "eng",
+        "subs",
+        "devananda"
+      ],
+      "channel": {
+        "subscribers": 564,
+        "totalViews": 140,
+        "videoCount": 5,
+        "topVideo": {
+          "title": "Discover Yourself  Nature's Tranquil Secrets Revealed",
+          "views": 133
+        }
+      },
+      "errors": []
+    },
+    {
+      "date": "2026-12-21",
+      "scannedVideos": 34,
+      "topKeywords": [
+        "hdr",
+        "amp",
+        "oled",
+        "dolby",
+        "vision",
+        "relaxing",
+        "16k",
+        "120fps",
+        "music",
+        "test"
+      ],
+      "rising": [
+        "bright",
+        "color",
+        "fine",
+        "detail",
+        "unbeatable",
+        "clarity"
+      ],
+      "channel": {
+        "subscribers": 564,
+        "totalViews": 140,
+        "videoCount": 5,
+        "topVideo": {
+          "title": "Discover Yourself  Nature's Tranquil Secrets Revealed",
+          "views": 133
+        }
+      },
+      "errors": []
+    },
+    {
+      "date": "2026-12-21",
+      "scannedVideos": 34,
+      "topKeywords": [
+        "hdr",
+        "amp",
+        "oled",
+        "dolby",
+        "vision",
+        "relaxing",
+        "16k",
+        "120fps",
+        "music",
+        "test"
+      ],
+      "rising": [],
+      "channel": {
+        "subscribers": 564,
+        "totalViews": 140,
+        "videoCount": 5,
+        "topVideo": {
+          "title": "Discover Yourself  Nature's Tranquil Secrets Revealed",
+          "views": 133
+        }
+      },
+      "errors": []
+    }
+  ],
+  "notes": [
+    "Best video so far: \"Discover Yourself  Nature's Tranquil Secrets Revealed\" (133 views). Keep this title pattern.",
+    "Weakest recent video: \"This River Ends in the Sky #Shorts\" (0 views). Avoid this title pattern.",
+    "Highest like and comment rate: \"1 Hour Deep Meditation & Chanting for Relaxation\" (100%).",
+    "Rising search words: hdr, amp, oled, dolby, vision, relaxing. Add them to tags and live titles today.",
+    "Post the new film and start the live streams in the evening (East Africa Time) when viewers are awake.",
+    "Rising search words: saayavanam, tamil, thriller, eng, subs, devananda. Add them to tags and live titles today.",
+    "Weakest recent video: \"The Most Extraordinary Places on Earth You Have to See This\" (1 views). Avoid this title pattern.",
+    "Rising search words: bright, color, fine, detail, unbeatable, clarity. Add them to tags and live titles today."
+  ]
+}

@@ -4,6 +4,10 @@ name: Drift Into Nature - cloud 4K film (create + upload)
 #   1. Finds NEW real 4K Mixkit nature clips that are not in data/nature/registry.json
 #   2. Downloads unused music + ambience, renders a 4K film, uploads it to YouTube
 #   3. Saves the used scenes to the registry and keeps the film for the live stream workflow
+#   4. Deletes older film caches, so only today's new film stays in the cache
+#
+# Every day at 04:00 UTC (07:00 East Africa Time) a fresh film is made. The live
+# streams at 16:00 UTC (19:00 EAT) and 22:00 UTC (01:00 EAT) play that new film.
 #
 # Live upload needs BOTH: the NATURE_CLOUD_LIVE repository variable = true (schedule)
 # or the manual "publish" input = true, AND the NATURE_YOUTUBE_* repository secrets.
@@ -11,8 +15,8 @@ name: Drift Into Nature - cloud 4K film (create + upload)
 
 on:
   schedule:
-    # Two new films per week: Tuesday and Friday at 05:00 UTC.
-    - cron: "0 5 * * 2,5"
+    # One new film every day at 04:00 UTC (07:00 East Africa Time), hours before live.
+    - cron: "0 4 * * *"
   workflow_dispatch:
     inputs:
       publish:
@@ -28,6 +32,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: nature-cloud-film
@@ -112,6 +117,20 @@ jobs:
         with:
           path: cache/live-films
           key: nature-live-films-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Delete older live film caches (keep only today's film)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEEP_KEY: nature-live-films-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/actions/caches?per_page=100" --paginate \
+            --jq '.actions_caches[] | select(.key | startswith("nature-live-films-")) | .key' \
+            | sort -u | while read -r key; do
+                if [ -z "$key" ] || [ "$key" = "$KEEP_KEY" ]; then continue; fi
+                echo "Deleting old film cache: $key"
+                gh cache delete "$key" --confirm || true
+              done
 
       - name: Save the scene and music registry to the repository
         run: |
