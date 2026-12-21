@@ -18,7 +18,8 @@
     "relatable-meme",
     "myth-vs-fact",
     "cinematic-story",
-    "relatable-meme"
+    "relatable-meme",
+    "myth-vs-fact"
   ],
   "posts": [
     {
@@ -524,6 +525,47 @@
         "studiedAt": "2026-12-21T18:45:24.673Z"
       },
       "score": 142
+    },
+    {
+      "id": "clearskin-ai-auto-20261221-1500",
+      "campaignId": "clearskin-ai-auto-20261221-1500",
+      "date": "2026-12-21",
+      "slot": "15:00",
+      "topicId": "skin-barrier",
+      "topic": "skin barrier basics",
+      "format": "myth-vs-fact",
+      "angleId": "skin-barrier-tight",
+      "hookText": "Tight skin after washing is not clean skin.",
+      "structure": "Claim → check → usable rule",
+      "musicTrackId": "mixkit-1147",
+      "scriptHeadlines": [
+        "Tight skin after washing is not clean skin.",
+        "It can mean your cleanser took too much away.",
+        "Use lukewarm water and a simple moisturiser."
+      ],
+      "videoBytes": 8085789,
+      "approval": {
+        "reviewer": "Brian",
+        "approvedAt": "2026-12-21T18:55:28.572Z",
+        "scope": "autopilot"
+      },
+      "platforms": {
+        "youtube": {
+          "published": true,
+          "platformPostId": "Emnngo89iAA",
+          "url": "https://www.youtube.com/shorts/Emnngo89iAA",
+          "reasons": []
+        },
+        "tiktok": {
+          "published": false,
+          "platformPostId": null,
+          "url": null,
+          "reasons": [
+            "TikTok did not return an access token."
+          ]
+        }
+      },
+      "createdAt": "2026-12-21T18:55:28.572Z"
     }
   ],
   "days": {
@@ -865,12 +907,29 @@
           "slot": "15:00",
           "hour": 15,
           "date": "2026-12-21",
-          "status": "running",
+          "status": "partial",
           "campaignId": "clearskin-ai-auto-20261221-1500",
           "topicId": "skin-barrier",
           "format": "myth-vs-fact",
           "angleId": "skin-barrier-tight",
-          "startedAt": "2026-12-21T18:45:24.683Z"
+          "startedAt": "2026-12-21T18:45:24.683Z",
+          "published": {
+            "youtube": {
+              "published": true,
+              "platformPostId": "Emnngo89iAA",
+              "url": "https://www.youtube.com/shorts/Emnngo89iAA",
+              "reasons": []
+            },
+            "tiktok": {
+              "published": false,
+              "platformPostId": null,
+              "url": null,
+              "reasons": [
+                "TikTok did not return an access token."
+              ]
+            }
+          },
+          "finishedAt": "2026-12-21T18:55:28.572Z"
         },
         {
           "slot": "21:00",
@@ -1304,6 +1363,75 @@
           ],
           "publishingEnabled": false,
           "schedulingEnabled": false
+        },
+        {
+          "campaignId": "clearskin-ai-auto-20261221-1500",
+          "at": "2026-12-21T18:45:26.367Z",
+          "status": "approval_required",
+          "objective": "awareness",
+          "topic": "skin barrier basics",
+          "topicKey": "skin barrier basics",
+          "platforms": [
+            "shorts",
+            "tiktok"
+          ],
+          "format": "myth-vs-fact",
+          "conceptId": "clearskin-ai-shorts-skin-barrier-basics-2026-12-21-5",
+          "angleId": "skin-barrier-tight",
+          "structure": "Claim → check → usable rule",
+          "hookText": "Tight skin after washing is not clean skin.",
+          "hookKey": "tight skin after washing is not clean skin",
+          "hookFamily": "tight skin after washing is not clean skin",
+          "conceptHookText": "Where skin barrier basics can go wrong.",
+          "conceptHookKey": "where skin barrier basics can go wrong",
+          "scriptHeadlines": [
+            "Tight skin after washing is not clean skin.",
+            "It can mean your cleanser took too much away.",
+            "Use lukewarm water and a simple moisturiser."
+          ],
+          "scriptKeys": [
+            "tight skin after washing is not clean skin",
+            "it can mean your cleanser took too much away",
+            "use lukewarm water and a simple moisturiser"
+          ],
+          "scriptSignatures": {
+            "hookKey": "tight skin after washing is not clean skin",
+            "bodyKey": "it can mean your cleanser took too much away",
+            "payoffKey": "use lukewarm water and a simple moisturiser",
+            "fullScriptKey": "tight skin after washing is not clean skin it can mean your cleanser took too much away use lukewarm water and a simple moisturiser",
+            "structures": [
+              "myth-vs-fact:myth-fact-irritation:myth-takeaway-later"
+            ]
+          },
+          "scriptStructureKey": "myth-vs-fact:myth-fact-irritation:myth-takeaway-later",
+          "scriptClaims": {
+            "hook": "concept hook; brand-safe deterministic template",
+            "body": "general-cosmetic-guidance-not-diagnosis",
+            "payoff": "editorial-cosmetic-guidance",
+            "policy": "Cosmetic, non-diagnostic guidance only. No medical claim, statistic, study result, testimonial or treatment promise is generated."
+          },
+          "assets": [
+            {
+              "filename": "Pexels-5927936.mp4",
+              "creator": "Polina ⠀",
+              "shotSignature": null
+            },
+            {
+              "filename": "Pexels-7947684.mp4",
+              "creator": "Los Muertos Crew",
+              "shotSignature": null
+            },
+            {
+              "filename": "Pexels-6664006.mp4",
+              "creator": "ROMAN ODINTSOV",
+              "shotSignature": null
+            }
+          ],
+          "musicTrackIds": [
+            "mixkit-1147"
+          ],
+          "publishingEnabled": false,
+          "schedulingEnabled": false
         }
       ]
     },
@@ -1463,6 +1591,32 @@
               "creator": "Luisa Steffens",
               "shotSignature": "luisa steffens:1080x1920:2",
               "sourceUrl": "https://www.pexels.com/video/dental-hygienist-performing-routine-checkup-30365273/"
+            }
+          ]
+        },
+        {
+          "schemaVersion": 1,
+          "campaignId": "clearskin-ai-auto-20261221-1500",
+          "format": "myth-vs-fact",
+          "at": "2026-12-21T18:45:26.367Z",
+          "assets": [
+            {
+              "filename": "Pexels-5927936.mp4",
+              "creator": "Polina ⠀",
+              "shotSignature": "polina ⠀:1080x1920:5",
+              "sourceUrl": "https://www.pexels.com/video/close-up-video-of-woman-applying-cream-on-her-face-5927936/"
+            },
+            {
+              "filename": "Pexels-7947684.mp4",
+              "creator": "Los Muertos Crew",
+              "shotSignature": "los muertos crew:1080x1920:2",
+              "sourceUrl": "https://www.pexels.com/video/burning-incense-7947684/"
+            },
+            {
+              "filename": "Pexels-6664006.mp4",
+              "creator": "ROMAN ODINTSOV",
+              "shotSignature": "roman odintsov:1080x1872:4",
+              "sourceUrl": "https://www.pexels.com/video/a-woman-applying-foundation-on-her-face-6664006/"
             }
           ]
         }
