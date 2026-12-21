@@ -4,9 +4,12 @@ name: Drift Into Nature - cloud 4K live stream
 # No PC is involved: the film comes from the Actions cache, FFmpeg pushes it to
 # YouTube over RTMP, and the broadcast is closed cleanly when the window ends.
 #
-# Windows (UTC) chosen for the big YouTube markets at sleep and evening hours:
-#   16:00 UTC - 21:30 UTC  Europe evening + US afternoon
-#   22:00 UTC - 03:30 UTC  US evening / night + Europe night
+# Windows (UTC):
+#   16:00 UTC - 21:30 UTC  = 19:00 EAT - 00:30 EAT  (Europe evening + US afternoon)
+#   22:00 UTC - 03:30 UTC  = 01:00 EAT - 06:30 EAT  (US evening / night + Europe night)
+#
+# The film cache holds only the newest film made that morning (04:00 UTC).
+# So every day the live streams play a NEW film, never yesterday's.
 #
 # Live streaming needs BOTH: the NATURE_LIVE_STREAM repository variable = true
 # (schedule) or the manual "go_live" input = true, AND the channel enabled for
@@ -52,7 +55,8 @@ jobs:
       NATURE_YOUTUBE_CLIENT_SECRET: ${{ secrets.NATURE_YOUTUBE_CLIENT_SECRET }}
       NATURE_YOUTUBE_REFRESH_TOKEN: ${{ secrets.NATURE_YOUTUBE_REFRESH_TOKEN }}
       HOURS: ${{ github.event_name == 'workflow_dispatch' && inputs.hours || '5.5' }}
-      TITLE: ${{ github.event_name == 'workflow_dispatch' && inputs.title || '4K Nature Live | Calm Waterfalls, Forests & Ocean — Relaxing Scenery' }}
+      TITLE_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.title || '' }}
+      TITLE_FALLBACK: "4K Nature Live | Calm Waterfalls, Forests & Ocean — Relaxing Scenery"
 
     steps:
       - name: Check out repository
@@ -102,6 +106,18 @@ jobs:
             exit 0
           fi
           node deploy/nature-live-stream.mjs --check
+
+      - name: Choose today's live title
+        run: |
+          set -euo pipefail
+          if [ -n "$TITLE_INPUT" ]; then
+            echo "TITLE=$TITLE_INPUT" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          title=$(node -e 'const fs=require("fs");try{const r=JSON.parse(fs.readFileSync("data/nature/registry.json","utf8"));const f=[...(r.films||[])].reverse().find(x=>x.title);if(f){const s=" | LIVE 4K "+new Date().toISOString().slice(0,10);const base=String(f.title).split(" — ")[0].trim();console.log(base.slice(0,100-s.length)+s);}}catch{}')
+          if [ -z "$title" ]; then title="$TITLE_FALLBACK"; fi
+          echo "Live title: $title"
+          echo "TITLE=$title" >> "$GITHUB_ENV"
 
       - name: Stream to YouTube Live
         run: |
