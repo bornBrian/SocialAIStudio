@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "note": "Global scene and music memory for Drift Into Nature 4K films. A clip, music track or ambience file is never used in a second film. The cloud pipeline reads this file before every film and writes to it after every upload.",
+  "usedClips": [
+    { "kind": "mixkit", "id": "51689", "usedIn": "nature-4k-vol-1" },
+    { "kind": "mixkit", "id": "2186", "usedIn": "nature-4k-vol-1" },
+    { "kind": "mixkit", "id": "4119", "usedIn": "nature-4k-vol-1" },
+    { "kind": "mixkit", "id": "5009", "usedIn": "nature-4k-vol-1" },
+    { "kind": "mixkit", "id": "28342", "usedIn": "nature-4k-vol-2" },
+    { "kind": "mixkit", "id": "2213", "usedIn": "nature-4k-vol-2" },
+    { "kind": "mixkit", "id": "3396", "usedIn": "nature-4k-vol-2" },
+    { "kind": "mixkit", "id": "22729", "usedIn": "nature-4k-vol-2" },
+    { "kind": "mixkit", "id": "4881", "usedIn": "nature-4k-vol-2" },
+    { "kind": "mixkit", "id": "3358", "usedIn": "nature-4k-vol-2" },
+    { "kind": "mixkit", "id": "4357", "usedIn": "nature-4k-vol-2" },
+    { "kind": "mixkit", "id": "1610", "usedIn": "nature-4k-vol-2" },
+    { "kind": "mixkit", "id": "50267", "usedIn": "nature-4k-vol-2" },
+    { "kind": "mixkit", "id": "5016", "usedIn": "nature-4k-vol-2" },
+    { "kind": "mixkit", "id": "51445", "usedIn": "nature-4k-vol-2" },
+    { "kind": "mixkit", "id": "26108", "usedIn": "nature-4k-vol-2" }
+  ],
+  "usedMusic": [
+    { "trackId": "mixkit-571", "title": "Voxscape", "usedIn": "nature-4k-vol-1" },
+    { "trackId": "mixkit-184", "title": "Vastness", "usedIn": "nature-4k-vol-2" }
+  ],
+  "usedSfx": [
+    { "id": "mixkit-sfx-1185", "usedIn": "nature-4k-vol-1" },
+    { "id": "mixkit-sfx-1210", "usedIn": "nature-4k-vol-1" },
+    { "id": "mixkit-sfx-2454", "usedIn": "nature-4k-vol-1" },
+    { "id": "mixkit-sfx-2390", "usedIn": "nature-4k-vol-2" },
+    { "id": "mixkit-sfx-2485", "usedIn": "nature-4k-vol-2" },
+    { "id": "mixkit-sfx-2513", "usedIn": "nature-4k-vol-2" }
+  ],
+  "films": [
+    {
+      "slug": "nature-4k-vol-1",
+      "title": "4K UHD Nature Film for OLED & 4K TVs | Amazing Animals & Wild Places (Ultra HD)",
+      "videoId": "v2eSNAYdRMY",
+      "url": "https://www.youtube.com/watch?v=v2eSNAYdRMY",
+      "publishedAt": "2026-12-21T11:28:49.256Z"
+    },
+    {
+      "slug": "nature-4k-vol-2",
+      "title": "4K Nature Film | Waterfalls, Forests & Ocean in Ultra HD — Relaxing Scenery, No Talk",
+      "videoId": "56vHJnubnzc",
+      "url": "https://www.youtube.com/watch?v=56vHJnubnzc",
+      "publishedAt": "2026-12-21T13:23:47.964Z"
+    }
+  ]
+}

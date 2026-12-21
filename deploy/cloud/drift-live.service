@@ -1,0 +1,22 @@
+# systemd unit for the always-on cloud live loop (free Linux VM).
+# Install:
+#   sudo cp deploy/cloud/drift-live.service /etc/systemd/system/drift-live.service
+#   sudo nano /etc/systemd/system/drift-live.service   # set User and WorkingDirectory
+#   sudo systemctl daemon-reload && sudo systemctl enable --now drift-live
+# Logs: journalctl -u drift-live -f
+[Unit]
+Description=Drift Into Nature 4K live stream loop
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/drift
+ExecStart=/usr/bin/env bash deploy/cloud/drift-live.sh
+Restart=always
+RestartSec=30
+Environment=LIVE_HOURS=8
+
+[Install]
+WantedBy=multi-user.target

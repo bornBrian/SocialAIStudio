@@ -52,7 +52,7 @@ export function createYouTubeClient({ accessToken, fetchImpl = globalThis.fetch 
       return { accountId: channel.id, displayName: channel.snippet?.title ?? null };
     },
 
-    async startResumableUpload({ bytes, mimeType = "video/mp4", title, description = "", tags = [], privacyStatus = "private", categoryId = "22", madeForKids = false }) {
+    async startResumableUpload({ bytes, mimeType = "video/mp4", title, description = "", tags = [], privacyStatus = "private", categoryId = "22", madeForKids = false, publishAt = null }) {
       const metadata = {
         snippet: {
           title: String(title ?? "").slice(0, 100),
@@ -63,6 +63,7 @@ export function createYouTubeClient({ accessToken, fetchImpl = globalThis.fetch 
         status: {
           privacyStatus,
           selfDeclaredMadeForKids: Boolean(madeForKids),
+          ...(publishAt ? { publishAt } : {}),
         },
       };
 
@@ -152,6 +153,7 @@ export function createYouTubeClient({ accessToken, fetchImpl = globalThis.fetch 
       privacyStatus = "private",
       categoryId = "22",
       madeForKids = false,
+      publishAt = null,
       chunkSize = 8 * 1024 * 1024,
       onProgress = null,
       signal = null,
@@ -169,6 +171,7 @@ export function createYouTubeClient({ accessToken, fetchImpl = globalThis.fetch 
         privacyStatus,
         categoryId,
         madeForKids,
+        publishAt,
       });
 
       let offset = 0;

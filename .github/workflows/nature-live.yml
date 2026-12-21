@@ -1,0 +1,134 @@
+name: Drift Into Nature - cloud 4K live stream
+
+# Streams the newest 4K film(s) to YouTube Live from a GitHub Actions runner.
+# No PC is involved: the film comes from the Actions cache, FFmpeg pushes it to
+# YouTube over RTMP, and the broadcast is closed cleanly when the window ends.
+#
+# Windows (UTC) chosen for the big YouTube markets at sleep and evening hours:
+#   16:00 UTC - 21:30 UTC  Europe evening + US afternoon
+#   22:00 UTC - 03:30 UTC  US evening / night + Europe night
+#
+# Live streaming needs BOTH: the NATURE_LIVE_STREAM repository variable = true
+# (schedule) or the manual "go_live" input = true, AND the channel enabled for
+# YouTube live streaming, AND the NATURE_YOUTUBE_* repository secrets.
+
+on:
+  schedule:
+    - cron: "0 16 * * *"
+    - cron: "0 22 * * *"
+  workflow_dispatch:
+    inputs:
+      go_live:
+        description: "Start a real live broadcast (needs the NATURE_LIVE_STREAM variable or this input)"
+        required: true
+        default: false
+        type: boolean
+      hours:
+        description: "Stream length in hours (0.1-5.5)"
+        required: true
+        default: "5.5"
+        type: string
+      title:
+        description: "Optional live title (blank = default)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nature-live-stream
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+
+    env:
+      NATURE_LIVE: ${{ ((github.event_name == 'workflow_dispatch' && inputs.go_live == true) || (github.event_name == 'schedule' && vars.NATURE_LIVE_STREAM == 'true')) && 'true' || 'false' }}
+      NATURE_YOUTUBE_CLIENT_ID: ${{ secrets.NATURE_YOUTUBE_CLIENT_ID }}
+      NATURE_YOUTUBE_CLIENT_SECRET: ${{ secrets.NATURE_YOUTUBE_CLIENT_SECRET }}
+      NATURE_YOUTUBE_REFRESH_TOKEN: ${{ secrets.NATURE_YOUTUBE_REFRESH_TOKEN }}
+      HOURS: ${{ github.event_name == 'workflow_dispatch' && inputs.hours || '5.5' }}
+      TITLE: ${{ github.event_name == 'workflow_dispatch' && inputs.title || '4K Nature Live | Calm Waterfalls, Forests & Ocean — Relaxing Scenery' }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install FFmpeg
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: Restore the live film cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/live-films
+          key: nature-live-films-${{ github.run_id }}
+          restore-keys: |
+            nature-live-films-
+
+      - name: Build the live playlist
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          films=(cache/live-films/*.mp4)
+          if [ ${#films[@]} -eq 0 ]; then
+            echo "::error::No rendered film in the cache yet. Run the 'cloud 4K film' workflow first."
+            exit 1
+          fi
+          : > live-films.txt
+          for f in "${films[@]}"; do
+            echo "$f" >> live-films.txt
+          done
+          cat live-films.txt
+          echo "Live gate: $NATURE_LIVE"
+
+      - name: Check YouTube Live readiness
+        run: |
+          set -euo pipefail
+          if [ "$NATURE_LIVE" != "true" ]; then
+            echo "Live gate is off: printing the stream plan only."
+            exit 0
+          fi
+          node deploy/nature-live-stream.mjs --check
+
+      - name: Stream to YouTube Live
+        run: |
+          set -euo pipefail
+          node deploy/nature-live-stream.mjs --live --playlist live-films.txt --hours "$HOURS" --title "$TITLE" 2>&1 | tee live-run.log
+
+      - name: Save the reusable stream id
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "Drift Into Nature Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/nature/live-state.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "chore(nature): save live stream id [skip ci]"
+          git pull --rebase --autostash origin main || true
+          git push origin HEAD:main || true
+
+      - name: Upload live report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: nature-live-${{ github.run_number }}-${{ github.run_attempt }}
+          path: |
+            live-run.log
+            exports/live/*.json
+          if-no-files-found: ignore
+          retention-days: 7

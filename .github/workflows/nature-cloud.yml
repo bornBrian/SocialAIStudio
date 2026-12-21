@@ -1,0 +1,149 @@
+name: Drift Into Nature - cloud 4K film (create + upload)
+
+# Runs fully online on GitHub Actions (no PC needed).
+#   1. Finds NEW real 4K Mixkit nature clips that are not in data/nature/registry.json
+#   2. Downloads unused music + ambience, renders a 4K film, uploads it to YouTube
+#   3. Saves the used scenes to the registry and keeps the film for the live stream workflow
+#
+# Live upload needs BOTH: the NATURE_CLOUD_LIVE repository variable = true (schedule)
+# or the manual "publish" input = true, AND the NATURE_YOUTUBE_* repository secrets.
+# Without them the film is rendered but not uploaded, and the registry is unchanged.
+
+on:
+  schedule:
+    # Two new films per week: Tuesday and Friday at 05:00 UTC.
+    - cron: "0 5 * * 2,5"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Upload the finished film to YouTube"
+        required: true
+        default: false
+        type: boolean
+      clips:
+        description: "Number of new 4K clips in the film (5-20)"
+        required: true
+        default: "12"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nature-cloud-film
+  cancel-in-progress: false
+
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+
+    env:
+      NATURE_LIVE: ${{ ((github.event_name == 'workflow_dispatch' && inputs.publish == true) || (github.event_name == 'schedule' && vars.NATURE_CLOUD_LIVE == 'true')) && 'true' || 'false' }}
+      NATURE_YOUTUBE_CLIENT_ID: ${{ secrets.NATURE_YOUTUBE_CLIENT_ID }}
+      NATURE_YOUTUBE_CLIENT_SECRET: ${{ secrets.NATURE_YOUTUBE_CLIENT_SECRET }}
+      NATURE_YOUTUBE_REFRESH_TOKEN: ${{ secrets.NATURE_YOUTUBE_REFRESH_TOKEN }}
+      PREMIUM_ENCODER: libx264
+      PREMIUM_X264_PRESET: veryfast
+      PREMIUM_X264_CRF: "20"
+      PREMIUM_TITLE_FONT: /usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf
+      PREMIUM_SUB_FONT: /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+      CLIPS: ${{ github.event_name == 'workflow_dispatch' && inputs.clips || '12' }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install system dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+
+      - name: Install Pillow
+        run: python -m pip install --disable-pip-version-check --no-cache-dir "Pillow==11.0.0"
+
+      - name: Check tools
+        run: |
+          set -euo pipefail
+          node --version
+          ffmpeg -version | head -n 1
+          python -c "import PIL; print('Pillow', PIL.__version__)"
+          test -s deploy/nature-cloud-film.mjs
+          test -s deploy/premium-film.mjs
+          test -s deploy/publish-premium.mjs
+          test -s data/nature/registry.json
+          echo "Live upload gate: $NATURE_LIVE"
+          if [ "$NATURE_LIVE" = "true" ] && [ -z "${NATURE_YOUTUBE_REFRESH_TOKEN:-}" ]; then
+            echo "::error::NATURE_LIVE is true but NATURE_YOUTUBE_* secrets are not set."
+            exit 1
+          fi
+
+      - name: Make the next 4K film (fresh scenes, unused music, render, upload)
+        run: |
+          set -euo pipefail
+          node deploy/nature-cloud-film.mjs --auto --publish --clips "$CLIPS" 2>&1 | tee film-run.log
+
+      - name: Keep the new film for the live stream workflow
+        run: |
+          set -euo pipefail
+          mkdir -p cache/live-films
+          for f in exports/nature-4k/*/*-2160p.mp4; do
+            [ -s "$f" ] || continue
+            cp "$f" "cache/live-films/$(basename "$f")"
+          done
+          ls -lh cache/live-films
+
+      - name: Save the live film cache
+        uses: actions/cache/save@v4
+        with:
+          path: cache/live-films
+          key: nature-live-films-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Save the scene and music registry to the repository
+        run: |
+          set -euo pipefail
+          git config user.name "Drift Into Nature Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/nature/registry.json config/premium
+          if git diff --cached --quiet; then
+            echo "Registry unchanged (no upload in this run)."
+            exit 0
+          fi
+          git commit -m "chore(nature): record cloud 4K film [skip ci]"
+          for attempt in 1 2 3; do
+            if git pull --rebase --autostash origin main && git push origin HEAD:main; then
+              echo "Registry saved."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Could not push the registry update."
+          exit 1
+
+      - name: Upload film report and credits
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: nature-cloud-film-${{ github.run_number }}-${{ github.run_attempt }}
+          path: |
+            film-run.log
+            exports/cloud-film/*.report.json
+            exports/nature-4k/*/provenance.json
+            exports/nature-4k/*/publish-report.json
+            exports/nature-4k/*/*-thumb-*.jpg
+          if-no-files-found: ignore
+          retention-days: 7

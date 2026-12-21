@@ -1,0 +1,347 @@
+"""Premium YouTube thumbnail maker (1280x720), built from market data.
+
+Mined winners (PureScape 8K, Scenic Relaxation, Relaxation Film) share one
+recipe: a vivid full-bleed frame, one huge single-word topic name, a small
+quality tag, and a small channel line. This tool makes that recipe cleanly.
+
+Styles:
+  center  big serif title centered, small subtitle, optional tag bottom-left
+          and channel line bottom-center (default, matches niche leaders)
+  left    editorial left-aligned title with a dark left gradient
+  minimal clean cinematic card like nature-ambient leaders: thin white serif
+          title with wide tracking, soft shadow, small gold 4K tag, no clutter
+
+Do not set a quality tag (4K/8K) unless the uploaded file really has that
+resolution. Pillow only; no paid AI service.
+
+Usage:
+  python deploy/make-thumbnail.py --video clip.mp4 --at 3 --title "RIVERS" \
+      --subtitle "How Water Shapes the Land" --tag "4K" \
+      --channel "DRIFT INTO NATURE" --out exports/nature/slug/slug-thumb
+"""
+import argparse
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
+
+W, H = 1280, 720
+
+
+def find_font(candidates):
+    for name in candidates:
+        for folder in [Path("C:/Windows/Fonts"), Path("/usr/share/fonts/truetype"), Path("/usr/share/fonts")]:
+            if not folder.exists():
+                continue
+            for path in folder.rglob(name):
+                return str(path)
+    return None
+
+
+SERIF_BOLD = ["georgiab.ttf", "DejaVuSerif-Bold.ttf", "LiberationSerif-Bold.ttf"]
+SERIF_REG = ["georgia.ttf", "DejaVuSerif.ttf", "LiberationSerif-Regular.ttf"]
+SANS_BOLD = ["bahnschrift.ttf", "segoeuib.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf"]
+SANS_REG = ["segoeui.ttf", "arial.ttf", "DejaVuSans.ttf"]
+
+
+def font(kind, size):
+    table = {"serif": SERIF_BOLD, "serifreg": SERIF_REG, "bold": SANS_BOLD, "regular": SANS_REG}
+    path = find_font(table[kind])
+    if not path:
+        return ImageFont.load_default()
+    return ImageFont.truetype(path, size)
+
+
+def extract_frame(video, at_seconds, out_path):
+    cmd = [
+        "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+        "-ss", f"{max(0.0, at_seconds):.2f}", "-i", str(video),
+        "-frames:v", "1", "-q:v", "2", str(out_path),
+    ]
+    subprocess.run(cmd, check=True)
+
+
+def cover_crop(image, width, height):
+    ratio = max(width / image.width, height / image.height)
+    resized = image.resize((round(image.width * ratio), round(image.height * ratio)), Image.LANCZOS)
+    left = (resized.width - width) // 2
+    top = (resized.height - height) // 2
+    return resized.crop((left, top, left + width, top + height))
+
+
+def grade(image):
+    """Vivid, clear grade like the niche leaders, without clipping colours."""
+    image = ImageEnhance.Contrast(image).enhance(1.10)
+    image = ImageEnhance.Color(image).enhance(1.22)
+    image = ImageEnhance.Sharpness(image).enhance(1.40)
+    return image
+
+
+def vignette(image, strength=0.22):
+    mask = Image.new("L", (W, H), 0)
+    draw = ImageDraw.Draw(mask)
+    draw.ellipse((-W * 0.22, -H * 0.32, W * 1.22, H * 1.32), fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(150))
+    dark = Image.new("RGB", (W, H), (3, 7, 11))
+    blended = Image.composite(image, dark, mask)
+    return Image.blend(image, blended, strength * 4 if strength < 0.25 else 1.0)
+
+
+def bottom_shade(image):
+    """Soft dark band at the bottom for the small tag/brand line."""
+    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    px = overlay.load()
+    for y in range(int(H * 0.70), H):
+        t = max(0.0, (y - H * 0.70) / (H * 0.30))
+        alpha = int(120 * (t ** 1.5))
+        for x in range(W):
+            px[x, y] = (3, 8, 12, alpha)
+    return Image.alpha_composite(image.convert("RGBA"), overlay).convert("RGB")
+
+
+def left_gradient(image):
+    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    px = overlay.load()
+    for x in range(W):
+        strength = max(0.0, 1.0 - x / (W * 0.62))
+        alpha = int(190 * (strength ** 1.35))
+        for y in range(H):
+            px[x, y] = (3, 9, 14, alpha)
+    return Image.alpha_composite(image.convert("RGBA"), overlay).convert("RGB")
+
+
+def wrap(draw, text, font_obj, max_width):
+    words = text.split()
+    lines, current = [], ""
+    for word in words:
+        test = f"{current} {word}".strip()
+        if draw.textlength(test, font=font_obj) <= max_width or not current:
+            current = test
+        else:
+            lines.append(current)
+            current = word
+    if current:
+        lines.append(current)
+    return lines
+
+
+def fit_font(kind, draw, text, max_width, max_height, start, minimum, max_lines=2):
+    size = start
+    while size >= minimum:
+        f = font(kind, size)
+        lines = wrap(draw, text, f, max_width)
+        line_height = round(size * 1.06)
+        if len(lines) <= max_lines and line_height * len(lines) <= max_height:
+            return f, lines, line_height, size
+        size -= 4
+    f = font(kind, minimum)
+    lines = wrap(draw, text, f, max_width)[:max_lines]
+    return f, lines, round(minimum * 1.06), minimum
+
+
+def shadow_text(base, xy, text, font_obj, fill, offset=4, blur=7):
+    """Draw text with a soft drop shadow for strong small-size legibility."""
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shadow)
+    sd.text((xy[0] + offset, xy[1] + offset), text, font=font_obj, fill=(0, 0, 0, 220))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(blur))
+    base.alpha_composite(shadow)
+    draw = ImageDraw.Draw(base)
+    draw.text(xy, text, font=font_obj, fill=fill)
+
+
+def tracked_text(draw, xy, text, font_obj, fill, tracking=6):
+    x, y = xy
+    for char in text:
+        draw.text((x, y), char, font=font_obj, fill=fill)
+        x += draw.textlength(char, font=font_obj) + tracking
+    return x
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--video", required=True)
+    parser.add_argument("--at", type=float, default=3.0)
+    parser.add_argument("--title", required=True)
+    parser.add_argument("--subtitle", default="")
+    parser.add_argument("--tag", default="")
+    parser.add_argument("--channel", default="")
+    parser.add_argument("--style", choices=["center", "left", "minimal"], default="center")
+    parser.add_argument("--out", required=True, help="Output path without extension")
+    args = parser.parse_args()
+
+    out_base = Path(args.out)
+    out_base.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        frame_path = Path(tmp) / "frame.jpg"
+        try:
+            extract_frame(args.video, args.at, frame_path)
+        except Exception:
+            extract_frame(args.video, 0, frame_path)
+        frame = Image.open(frame_path).convert("RGB")
+    image = grade(cover_crop(frame, W, H))
+    if args.style == "minimal":
+        image = ImageEnhance.Color(image).enhance(1.04)
+        image = vignette(image, 0.12)
+    else:
+        image = vignette(image, 0.20)
+        if args.style == "left":
+            image = left_gradient(image)
+        else:
+            image = bottom_shade(image)
+    base = image.convert("RGBA")
+
+    ivory = (250, 247, 240, 255)
+    gold = (230, 195, 132, 255)
+    soft = (238, 240, 242, 255)
+    margin = 62
+
+    if args.style == "minimal":
+        def tracked_width(d, text, fnt, tr):
+            return sum(d.textlength(c, font=fnt) + tr for c in text) - tr if text else 0
+
+        def wrap_tracked(d, text, fnt, tr, max_w):
+            lines, cur = [], ""
+            for word in text.split():
+                test = f"{cur} {word}".strip()
+                if tracked_width(d, test, fnt, tr) <= max_w or not cur:
+                    cur = test
+                else:
+                    lines.append(cur)
+                    cur = word
+            if cur:
+                lines.append(cur)
+            return lines
+
+        def draw_tracked(x, y, text, fnt, fill, tr, offset=4, blur=8):
+            layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            ld = ImageDraw.Draw(layer)
+            cx = x + offset
+            for ch in text:
+                ld.text((cx, y + offset), ch, font=fnt, fill=(0, 0, 0, 210))
+                cx += ld.textlength(ch, font=fnt) + tr
+            layer = layer.filter(ImageFilter.GaussianBlur(blur))
+            base.alpha_composite(layer)
+            d = ImageDraw.Draw(base)
+            cx = x
+            for ch in text:
+                d.text((cx, y), ch, font=fnt, fill=fill)
+                cx += d.textlength(ch, font=fnt) + tr
+
+        probe_draw = ImageDraw.Draw(base)
+        title_text = args.title.upper()
+        max_w = int(W * 0.86)
+        size = 146
+        while size > 56:
+            tf = font("serifreg", size)
+            tr = max(4, size // 16)
+            lines = wrap_tracked(probe_draw, title_text, tf, tr, max_w)
+            if len(lines) <= 3 and max(tracked_width(probe_draw, ln, tf, tr) for ln in lines) <= max_w:
+                break
+            size -= 6
+        tf = font("serifreg", size)
+        tr = max(4, size // 16)
+        lines = wrap_tracked(probe_draw, title_text, tf, tr, max_w)
+        line_height = int(size * 1.12)
+        total = line_height * len(lines)
+        sub_h = 62 if args.subtitle else 0
+        y = int(H * 0.46 - (total + sub_h) / 2)
+        for line in lines:
+            width = tracked_width(probe_draw, line, tf, tr)
+            draw_tracked((W - width) / 2, y, line, tf, ivory, tr, offset=4, blur=9)
+            y += line_height
+        if args.subtitle:
+            sub_font = font("regular", 30)
+            sub_tr = 2
+            y += 6
+            for line in wrap(probe_draw, args.subtitle, sub_font, int(W * 0.80))[:2]:
+                width = tracked_width(probe_draw, line, sub_font, sub_tr)
+                draw_tracked((W - width) / 2, y, line, sub_font, soft, sub_tr, offset=3, blur=5)
+                y += 40
+        if args.tag:
+            tag_font = font("serifreg", 58)
+            tag = args.tag.upper()
+            tag_tr = 2
+            width = tracked_width(probe_draw, tag, tag_font, tag_tr)
+            draw_tracked(W - margin - width, H - 104, tag, tag_font, gold, tag_tr, offset=3, blur=7)
+        if args.channel:
+            brand_font = font("regular", 19)
+            brand = args.channel.upper()
+            brand_tr = 5
+            draw_tracked(margin, H - 50, brand, brand_font, ivory, brand_tr, offset=2, blur=4)
+    elif args.style == "center":
+        max_width = int(W * 0.88)
+        title_font, lines, line_height, size = fit_font("serif", ImageDraw.Draw(base), args.title, max_width, 330, 210, 96, max_lines=2)
+        total_height = line_height * len(lines)
+        sub_height = 54 if args.subtitle else 0
+        top = int(H * 0.45 - (total_height + sub_height) / 2)
+        y = top
+        for line in lines:
+            width = ImageDraw.Draw(base).textlength(line, font=title_font)
+            shadow_text(base, ((W - width) / 2, y), line, title_font, ivory, offset=5, blur=9)
+            y += line_height
+        if args.subtitle:
+            sub_font = font("regular", 30)
+            sub_lines = wrap(ImageDraw.Draw(base), args.subtitle, sub_font, int(W * 0.80))[:2]
+            y += 8
+            for line in sub_lines:
+                width = ImageDraw.Draw(base).textlength(line, font=sub_font)
+                shadow_text(base, ((W - width) / 2, y), line, sub_font, soft, offset=3, blur=5)
+                y += 38
+        draw = ImageDraw.Draw(base)
+        if args.tag:
+            tag_font = font("bold", 46)
+            tracked_text(draw, (margin, H - 86), args.tag.upper(), tag_font, ivory, tracking=2)
+            small_font = font("bold", 17)
+            tracked_text(draw, (margin + 2, H - 32), "ULTRA HD" if args.tag.upper() == "4K" else "", small_font, ivory, tracking=4)
+        if args.channel:
+            brand_font = font("serif", 24)
+            brand = args.channel.upper()
+            width = sum(draw.textlength(c, font=brand_font) + 2 for c in brand) - 2
+            x = (W - width) / 2
+            tracked_text(draw, (x, H - 55), brand, brand_font, ivory, tracking=2)
+    else:
+        draw = ImageDraw.Draw(base)
+        if args.channel:
+            channel_font = font("bold", 22)
+            tracked_text(draw, (margin, 52), args.channel.upper(), channel_font, gold, tracking=5)
+            draw.rectangle((margin, 90, margin + 56, 93), fill=gold)
+        title_font, lines, line_height, _ = fit_font("serif", draw, args.title, int(W * 0.56), 300, 150, 70, max_lines=3)
+        y = 138
+        for line in lines:
+            shadow_text(base, (margin, y), line, title_font, ivory, offset=4, blur=7)
+            y += line_height
+        if args.subtitle:
+            sub_font = font("regular", 30)
+            y += 6
+            for line in wrap(ImageDraw.Draw(base), args.subtitle, sub_font, int(W * 0.56))[:2]:
+                shadow_text(base, (margin + 2, y), line, sub_font, soft, offset=3, blur=5)
+                y += 38
+        draw = ImageDraw.Draw(base)
+        if args.tag:
+            tag_font = font("bold", 24)
+            tag_text = args.tag.upper()
+            tw = draw.textlength(tag_text, font=tag_font) + 34
+            x1 = W - margin
+            x0 = x1 - tw
+            draw.rounded_rectangle((x0, 52, x1, 96), radius=8, fill=(10, 16, 22), outline=gold, width=2)
+            draw.text((x0 + 17, 60), tag_text, font=tag_font, fill=ivory)
+
+    image = base.convert("RGB")
+    png_path = out_base.with_suffix(".png")
+    jpg_path = out_base.with_suffix(".jpg")
+    image.save(png_path, "PNG", optimize=True)
+    image.save(jpg_path, "JPEG", quality=93, optimize=True, subsampling=0)
+    print(f"Thumbnail: {png_path} ({W}x{H}) and {jpg_path}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as error:
+        import traceback
+        traceback.print_exc()
+        print(f"Thumbnail failed: {error}", file=sys.stderr)
+        sys.exit(1)
