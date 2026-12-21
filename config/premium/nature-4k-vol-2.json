@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "slug": "nature-4k-vol-2",
+  "channel": {
+    "slug": "into-nature",
+    "handle": "@Into_Nature12",
+    "name": "Drift Into Nature"
+  },
+  "channelName": "DRIFT INTO NATURE",
+  "headline": "DRIFT INTO NATURE",
+  "tagline": "NATURE 4K — ULTRA HD RELAXING FILM",
+  "uploadTitle": "4K Nature Film | Waterfalls, Forests & Ocean in Ultra HD — Relaxing Scenery, No Talk",
+  "headline2": "4K ULTRA HD",
+  "description": "Calm 4K nature film for 4K TVs, OLED screens and quiet evenings. Misty forest, a tall waterfall, an alpine lake at sunset, rainy woods, a sunlit sunflower field, snowy pines in Canada, a night mountain under stars, the Milky Way, a road through open land at sunset, ocean waves and sunlit clouds. Slow, smooth camera motion with vivid colour and a soft ambient score. No talking, no distractions.\n\nPresented in real 4K UHD (3840x2160), 30 fps, SDR. Use it to relax, to work in the background, or to check colour and contrast on a new 4K screen.\n\nEvery scene is licensed stock footage edited, colour graded and scored for Drift Into Nature. Footage is stock, not filmed on location. Credits and licences are below.\n\nIf you enjoy this film, subscribe for new 4K nature films.",
+  "tags": [
+    "4k nature film",
+    "4k uhd",
+    "4k video",
+    "nature film",
+    "relaxing nature 4k",
+    "waterfall 4k",
+    "forest 4k",
+    "ocean waves 4k",
+    "sunflower field 4k",
+    "milky way 4k",
+    "nature relaxation",
+    "calm nature film",
+    "4k oled test",
+    "4k tv screen test",
+    "drift into nature"
+  ],
+  "hashtags": [
+    "#4k",
+    "#naturefilm",
+    "#relaxing",
+    "#ultrahd",
+    "#oled"
+  ],
+  "categoryId": "15",
+  "transition": {
+    "type": "fade",
+    "seconds": 1
+  },
+  "openingTitle": {
+    "line1": "DRIFT INTO NATURE",
+    "line2": "NATURE IN 4K ULTRA HD",
+    "seconds": 5
+  },
+  "slowmo": {
+    "mode": "blend"
+  },
+  "music": {
+    "trackIds": [
+      "mixkit-184",
+      "mixkit-607",
+      "mixkit-594"
+    ],
+    "volume": 0.6
+  },
+  "ambience": {
+    "clips": [
+      "Mixkit-SFX-2390.mp3",
+      "Mixkit-SFX-2485.mp3",
+      "Mixkit-SFX-2513.mp3"
+    ],
+    "volume": 0.1
+  },
+  "sfx": {
+    "swell": "assets/sfx/finance/whoosh.wav",
+    "volume": 0.015
+  },
+  "grade": {
+    "useLut": false,
+    "lut": "assets/lut/nature-punch.cube",
+    "contrast": 1.09,
+    "saturation": 1.26,
+    "gamma": 0.98
+  },
+  "thumbnail": {
+    "headline": "NATURE 4K",
+    "subline": "ULTRA HD RELAXING FILM",
+    "tag": "",
+    "picks": [
+      5,
+      2,
+      3
+    ]
+  },
+  "output": {
+    "width": 3840,
+    "height": 2160,
+    "fps": 30,
+    "videoBitrate": "18M"
+  },
+  "preferClips": [],
+  "sourceDir": "assets/footage/nature-4k",
+  "shots": [
+    {
+      "clip": "Mixkit-28342-4k.mp4",
+      "at": 0.5,
+      "speed": 0.52,
+      "duration": 28,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Mixkit-2213-4k.mp4",
+      "at": 0.5,
+      "speed": 0.52,
+      "duration": 27.2,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Mixkit-3396-4k.mp4",
+      "at": 0.5,
+      "speed": 0.52,
+      "duration": 27.6,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Mixkit-22729-4k.mp4",
+      "at": 0.5,
+      "speed": 0.52,
+      "duration": 20.1,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Mixkit-4881-4k.mp4",
+      "at": 0.5,
+      "speed": 0.52,
+      "duration": 40,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Mixkit-3358-4k.mp4",
+      "at": 0.5,
+      "speed": 0.52,
+      "duration": 18,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Mixkit-4357-4k.mp4",
+      "at": 0.5,
+      "speed": 0.52,
+      "duration": 8.6,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Mixkit-1610-4k.mp4",
+      "at": 0.5,
+      "speed": 0.52,
+      "duration": 50,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Mixkit-50267-4k.mp4",
+      "at": 0.5,
+      "speed": 0.52,
+      "duration": 34.7,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Mixkit-5016-4k.mp4",
+      "at": 0.5,
+      "speed": 0.52,
+      "duration": 15.7,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Mixkit-51445-4k.mp4",
+      "at": 0.5,
+      "speed": 0.52,
+      "duration": 38,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Mixkit-26108-4k.mp4",
+      "at": 0.5,
+      "speed": 0.52,
+      "duration": 15.5,
+      "motion": "pan_left"
+    }
+  ]
+}

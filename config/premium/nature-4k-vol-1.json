@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "slug": "nature-4k-vol-1",
+  "channel": {
+    "slug": "into-nature",
+    "handle": "@Into_Nature12",
+    "name": "Drift Into Nature"
+  },
+  "channelName": "DRIFT INTO NATURE",
+  "headline": "DRIFT INTO NATURE",
+  "tagline": "4K ULTRA HD NATURE FILM",
+  "uploadTitle": "4K UHD Nature Film for OLED & 4K TVs | Amazing Animals & Wild Places (Ultra HD)",
+  "headline2": "4K ULTRA HD",
+  "description": "Calm 4K nature film for 4K TVs, OLED screens and quiet evenings. Close-up eagles and birds of prey, waterfalls, wild rivers, mountain ridges, sunlit bays and open sea — with slow camera motion, vivid colour and a soft ambient score. No talking, no distractions.\n\nPresented in 4K UHD (3840x2160), 30 fps, SDR. Use it to relax, to work in the background, or to check colour and contrast on a new 4K screen.\n\nEvery scene is licensed stock footage edited, colour graded and scored for Drift Into Nature. Footage is stock, not filmed on location. Credits and licences are in every description.\n\nIf you enjoy this film, subscribe for new 4K nature films every week.",
+  "tags": [
+    "4k nature film",
+    "4k uhd",
+    "4k video",
+    "nature film",
+    "relaxing nature",
+    "wildlife 4k",
+    "eagle close up",
+    "waterfall 4k",
+    "mountain 4k",
+    "4k oled test",
+    "4k tv screen test",
+    "calm nature",
+    "nature ambience",
+    "scenic relaxation",
+    "drift into nature"
+  ],
+  "hashtags": [
+    "#4k",
+    "#naturefilm",
+    "#relaxing",
+    "#wildlife",
+    "#oled"
+  ],
+  "categoryId": "15",
+  "transition": {
+    "type": "fade",
+    "seconds": 1
+  },
+  "openingTitle": {
+    "line1": "DRIFT INTO NATURE",
+    "line2": "4K ULTRA HD NATURE FILM",
+    "seconds": 5
+  },
+  "music": {
+    "trackIds": [
+      "mixkit-571",
+      "mixkit-593",
+      "mixkit-598"
+    ],
+    "volume": 0.62
+  },
+  "ambience": {
+    "clips": [
+      "Mixkit-SFX-1185.mp3",
+      "Mixkit-SFX-1210.mp3",
+      "Mixkit-SFX-2454.mp3"
+    ],
+    "volume": 0.12
+  },
+  "sfx": {
+    "swell": "assets/sfx/finance/whoosh.wav",
+    "volume": 0.14
+  },
+  "grade": {
+    "useLut": false,
+    "lut": "assets/lut/nature-punch.cube",
+    "contrast": 1.09,
+    "saturation": 1.28,
+    "gamma": 0.98
+  },
+  "thumbnail": {
+    "headline": "4K ULTRA HD",
+    "subline": "Nature Film for OLED & 4K TVs",
+    "tag": "",
+    "picks": [
+      1,
+      2,
+      3
+    ]
+  },
+  "output": {
+    "width": 3840,
+    "height": 2160,
+    "fps": 30,
+    "videoBitrate": "18M"
+  },
+  "preferClips": [],
+  "sourceDir": "assets/footage/nature-4k",
+  "shots": [
+    {
+      "clip": "Pexels-15505119.mp4",
+      "at": 0.5,
+      "speed": 0.5,
+      "duration": 24,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Mixkit-51689-4k.mp4",
+      "at": 0.3,
+      "speed": 0.5,
+      "duration": 22,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-38964880.mp4",
+      "at": 0.4,
+      "speed": 0.5,
+      "duration": 21,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Mixkit-2186-4k.mp4",
+      "at": 0.2,
+      "speed": 0.5,
+      "duration": 10.8,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-38491322.mp4",
+      "at": 0.4,
+      "speed": 0.5,
+      "duration": 17.8,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Mixkit-4119-4k.mp4",
+      "at": 0.2,
+      "speed": 0.5,
+      "duration": 10.8,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-38558006.mp4",
+      "at": 0.4,
+      "speed": 0.5,
+      "duration": 15.2,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Mixkit-5009-4k.mp4",
+      "at": 0.2,
+      "speed": 0.5,
+      "duration": 10.8,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-7668745.mp4",
+      "at": 0.2,
+      "speed": 0.5,
+      "duration": 16,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-16852309.mp4",
+      "at": 0.2,
+      "speed": 0.5,
+      "duration": 10.8,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-18335308.mp4",
+      "at": 0.2,
+      "speed": 0.5,
+      "duration": 10.8,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-5854702.mp4",
+      "at": 0.2,
+      "speed": 0.5,
+      "duration": 10.8,
+      "motion": "pan_left"
+    }
+  ]
+}
