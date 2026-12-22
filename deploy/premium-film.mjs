@@ -438,6 +438,7 @@ async function main(argv) {
         "--tag", String(thumb.tag ?? "4K ULTRA HD"),
         "--channel", String(brief.channelName ?? "DRIFT INTO NATURE"),
         "--style", "center",
+        "--mood", String(thumb.mood ?? "vivid"),
         "--out", base,
       ]);
       if (thumbRun.code === 0) {

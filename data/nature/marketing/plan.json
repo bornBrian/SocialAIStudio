@@ -1,42 +1,270 @@
 {
   "schemaVersion": 1,
-  "date": "2026-12-21",
-  "generatedAt": "2026-12-21T16:13:55.227Z",
+  "date": "2026-12-22",
+  "generatedAt": "2026-12-22T06:56:29.242Z",
   "queries": [
     "4k nature film",
-    "4k nature relaxing",
-    "nature sounds 4k",
-    "relaxing nature 4k tv"
+    "nature relaxation films 4k",
+    "rain sounds for sleeping",
+    "night rain sounds",
+    "4k nature video ultra hd",
+    "forest rain sounds"
   ],
   "trendKeywords": [
+    "sleep",
     "oled",
     "music",
-    "sleep",
-    "piano",
-    "stress",
+    "asmr",
+    "peaceful",
     "relief"
   ],
   "risingKeywords": [
-    "peaceful",
-    "soothing"
+    "relief"
   ],
   "tagsToAdd": [
+    "sleep 4k",
     "oled 4k",
     "music 4k",
-    "sleep 4k",
-    "piano 4k"
+    "asmr 4k"
   ],
   "hashtagsToAdd": [
-    "#sleep",
-    "#stress"
+    "#sleep"
   ],
-  "descriptionLine": "Popular right now: 4K OLED screens, calm music and sleep. This film has real 4K nature scenes, soft music and no talking.",
+  "descriptionLine": "Popular right now: sleep, 4K OLED screens and calm music. This film has real 4K nature scenes, soft music and no talking.",
+  "titlePlan": {
+    "formula": "{Hook} • {Scenes} in 4K | {Searched phrase} (No Talking)",
+    "hook": "Deep Sleep",
+    "secondHook": "Stress Relief",
+    "hooks": [
+      "Deep Sleep",
+      "Stress Relief",
+      "Study & Focus"
+    ],
+    "searchPhrase": "nature relaxation",
+    "searchPhrases": [
+      "rain sounds for sleeping",
+      "rain sounds",
+      "night rain",
+      "sleep sounds",
+      "ocean waves 4k",
+      "waterfall 4k",
+      "nature asmr",
+      "4k nature",
+      "forest rain",
+      "cozy rain",
+      "nature relaxation",
+      "rain sounds for sleeping thunder",
+      "4k nature video",
+      "nature relaxation films",
+      "nature asmr sleep",
+      "ocean waves 4k video ultra hd",
+      "cozy rainy day",
+      "waterfall 4k background",
+      "ocean waves 4k video",
+      "sleep sounds rain"
+    ],
+    "scenePhraseIdeas": [
+      "rain sounds for sleeping",
+      "rain sounds",
+      "night rain",
+      "ocean waves 4k",
+      "waterfall 4k",
+      "forest rain",
+      "cozy rain",
+      "rain sounds for sleeping thunder",
+      "ocean waves 4k video ultra hd",
+      "cozy rainy day"
+    ],
+    "winningTitles": [
+      "1990s Rainy Day In Indian Village 🌧️| Cooking Trational Ghee Pongal &amp; Sambhar, Vada| Ghibli ASMR — 12341331 views (Miss Those Days  Ghibli Tales )",
+      "Heavy Rain Camping with My Dog &amp; Cat in a Hot Inflatable Tent ASMR — 1792848 views (RYUCAMP)",
+      "The OLED Test for Bright Color and Fine Detail | 16K HDR 120fps Dolby Vision Demo (8K/4K Video TV) — 999923 views (8K Earth)",
+      "Best OLED TEST 120fps HDR Video | 16K Dolby Vision for 8K Video • 4K Video Ultra HD TVs — 783869 views (8K Earth)",
+      "OLED TEST Dolby Vision HDR Video | 16K 120fps for 8K Video • 4K Video Ultra HD TVs — 773101 views (8K Earth)",
+      "Unbeatable HDR Clarity | Premium OLED Display Demo for 4K HDR &amp; 8K Video Ultra HD TVs — 763291 views (8K Earth)",
+      "Ghibli Inspired Rainy Mountain Café | Cozy Rain Ambiance — 720412 views (Araphen)",
+      "Coziest HEAVY RAIN Camping 🌧️ in a GIANT Inflatable Tent | Relaxing fireplace in a hot tent ASMR — 720337 views (Go4x4)"
+    ]
+  },
+  "hooks": [
+    {
+      "label": "Soft Rain",
+      "usable": false,
+      "score": 137.65,
+      "videos": 26
+    },
+    {
+      "label": "Thunderstorm",
+      "usable": false,
+      "score": 58.23,
+      "videos": 11
+    },
+    {
+      "label": "Cozy Cabin",
+      "usable": false,
+      "score": 53.08,
+      "videos": 10
+    },
+    {
+      "label": "Deep Sleep",
+      "usable": true,
+      "score": 47.67,
+      "videos": 9
+    },
+    {
+      "label": "No Ads",
+      "usable": false,
+      "score": 36.52,
+      "videos": 7
+    },
+    {
+      "label": "Stress Relief",
+      "usable": true,
+      "score": 10.81,
+      "videos": 2
+    },
+    {
+      "label": "Study & Focus",
+      "usable": true,
+      "score": 10.42,
+      "videos": 2
+    },
+    {
+      "label": "Ocean Waves",
+      "usable": false,
+      "score": 3.89,
+      "videos": 1
+    }
+  ],
+  "searchDemand": [
+    {
+      "phrase": "rain sounds for sleeping",
+      "regions": 8,
+      "bestRank": 1,
+      "score": 11.33
+    },
+    {
+      "phrase": "rain sounds",
+      "regions": 8,
+      "bestRank": 1,
+      "score": 8
+    },
+    {
+      "phrase": "night rain",
+      "regions": 8,
+      "bestRank": 1,
+      "score": 8
+    },
+    {
+      "phrase": "sleep sounds",
+      "regions": 8,
+      "bestRank": 1,
+      "score": 8
+    },
+    {
+      "phrase": "ocean waves 4k",
+      "regions": 8,
+      "bestRank": 1,
+      "score": 8
+    },
+    {
+      "phrase": "waterfall 4k",
+      "regions": 8,
+      "bestRank": 1,
+      "score": 8
+    },
+    {
+      "phrase": "nature asmr",
+      "regions": 8,
+      "bestRank": 1,
+      "score": 8
+    },
+    {
+      "phrase": "4k nature",
+      "regions": 8,
+      "bestRank": 1,
+      "score": 7.5
+    },
+    {
+      "phrase": "forest rain",
+      "regions": 8,
+      "bestRank": 1,
+      "score": 7.5
+    },
+    {
+      "phrase": "cozy rain",
+      "regions": 8,
+      "bestRank": 1,
+      "score": 6.83
+    },
+    {
+      "phrase": "nature relaxation",
+      "regions": 8,
+      "bestRank": 1,
+      "score": 6.5
+    },
+    {
+      "phrase": "rain sounds for sleeping thunder",
+      "regions": 8,
+      "bestRank": 1,
+      "score": 5.67
+    },
+    {
+      "phrase": "4k nature video",
+      "regions": 8,
+      "bestRank": 1,
+      "score": 4.08
+    },
+    {
+      "phrase": "nature relaxation films",
+      "regions": 8,
+      "bestRank": 1,
+      "score": 4.03
+    },
+    {
+      "phrase": "nature asmr sleep",
+      "regions": 8,
+      "bestRank": 2,
+      "score": 4
+    },
+    {
+      "phrase": "ocean waves 4k video ultra hd",
+      "regions": 8,
+      "bestRank": 2,
+      "score": 3.83
+    },
+    {
+      "phrase": "cozy rainy day",
+      "regions": 8,
+      "bestRank": 1,
+      "score": 2.89
+    },
+    {
+      "phrase": "waterfall 4k background",
+      "regions": 8,
+      "bestRank": 2,
+      "score": 2.62
+    },
+    {
+      "phrase": "ocean waves 4k video",
+      "regions": 8,
+      "bestRank": 3,
+      "score": 2.5
+    },
+    {
+      "phrase": "sleep sounds rain",
+      "regions": 8,
+      "bestRank": 3,
+      "score": 2.1
+    }
+  ],
   "tips": [
     "Best video so far: \"Discover Yourself  Nature's Tranquil Secrets Revealed\" (133 views). Keep this title pattern.",
     "Weakest recent video: \"The Most Extraordinary Places on Earth You Have to See This\" (1 views). Avoid this title pattern.",
-    "Highest like and comment rate: \"1 Hour Deep Meditation & Chanting for Relaxation\" (100%).",
-    "Rising search words: peaceful, soothing. Add them to tags and live titles today.",
-    "Post the new film and start the live streams in the evening (East Africa Time) when viewers are awake."
+    "Highest like and comment rate: \"The Most Extraordinary Places on Earth You Have to See This\" (200%).",
+    "Rising search words: relief. Add them to tags and live titles today.",
+    "Post the new film and start the live streams in the evening (East Africa Time) when viewers are awake.",
+    "Title hook today: \"Deep Sleep\" with the searched phrase \"nature relaxation\"."
   ],
   "usedFallback": false
 }
