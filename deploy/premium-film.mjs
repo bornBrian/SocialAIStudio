@@ -362,8 +362,8 @@ async function main(argv) {
         console.log(`  group ${g + 1}/${groupShots.length} combined (${duration.toFixed(1)}s, ${done}/${groupShots.length} done)`);
       });
       const listFile = path.join(workDir, "groups.txt");
-      await writeFile(listFile, groupFiles.map((f) => `file '${path.basename(f)}'`).join("\n") + "\n", "utf8");
-      const concat = await run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", listFile, "-c", "copy", titleFile], { cwd: groupDir });
+      await writeFile(listFile, groupFiles.map((f) => `file '${f}'`).join("\n") + "\n", "utf8");
+      const concat = await run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", listFile, "-c", "copy", titleFile]);
       if (concat.code !== 0) throw new Error(`Group concat failed: ${concat.stderr.slice(-400)}`);
     }
     finalVideo = titleFile;
