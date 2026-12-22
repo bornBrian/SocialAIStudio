@@ -71,8 +71,15 @@ def cover_crop(image, width, height):
     return resized.crop((left, top, left + width, top + height))
 
 
-def grade(image):
+def grade(image, mood="vivid"):
     """Vivid, clear grade like the niche leaders, without clipping colours."""
+    if mood == "dark":
+        # Dim, deep look: night calm-rain leaders use low light and warm highlights.
+        image = ImageEnhance.Brightness(image).enhance(0.80)
+        image = ImageEnhance.Contrast(image).enhance(1.18)
+        image = ImageEnhance.Color(image).enhance(1.08)
+        image = ImageEnhance.Sharpness(image).enhance(1.35)
+        return image
     image = ImageEnhance.Contrast(image).enhance(1.10)
     image = ImageEnhance.Color(image).enhance(1.22)
     image = ImageEnhance.Sharpness(image).enhance(1.40)
@@ -169,6 +176,7 @@ def main():
     parser.add_argument("--tag", default="")
     parser.add_argument("--channel", default="")
     parser.add_argument("--style", choices=["center", "left", "minimal"], default="center")
+    parser.add_argument("--mood", choices=["vivid", "dark"], default="vivid")
     parser.add_argument("--out", required=True, help="Output path without extension")
     args = parser.parse_args()
 
@@ -181,7 +189,7 @@ def main():
         except Exception:
             extract_frame(args.video, 0, frame_path)
         frame = Image.open(frame_path).convert("RGB")
-    image = grade(cover_crop(frame, W, H))
+    image = grade(cover_crop(frame, W, H), args.mood)
     if args.style == "minimal":
         image = ImageEnhance.Color(image).enhance(1.04)
         image = vignette(image, 0.12)

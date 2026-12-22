@@ -87,7 +87,25 @@ So a private repository cannot run daily live streams. Options:
 - **B. Make the repository public.** Actions minutes become unlimited, so the
   GitHub live workflow can run every day. Never commit `.env*` files or media.
 
-## 4. Honest limits
+## 4. Title and thumbnail research (daily, in the cloud)
+
+The marketing workflow learns the real market every day before the film:
+- **Search demand:** it reads YouTube autocomplete in 8 countries (US, GB,
+  CA, AU, IN, KE, DE, ZA) for 12 nature, rain and sleep seeds. Each phrase
+  gets a score from the country count and the rank (rank 1 = most searched).
+- **Winning hooks:** it scans recent top-viewed videos in the niche and
+  scores the hook words their titles use (Deep Sleep, Stress Relief, Rain,
+  No Ads...). Only honest hooks go into our titles.
+- **Title plan:** `data/nature/marketing/plan.json` stores `titlePlan`
+  (hook, searched phrase, formula) and the top rival titles.
+
+The film script builds a unique title from today's real clips, the hook and
+one searched phrase, for example:
+`Deep Sleep • Waterfall In Forest & River Rapids in 4K | Nature Relaxation (No Talking)`.
+The thumbnail uses a dim, dark look, the big scene word (for example
+`WATERFALLS`) and a short promise line (`Deep Sleep • No Talking`).
+
+## 5. Honest limits
 
 - Real 4K only: the renderer refuses any clip under 3840x2160.
 - Real music only: Mixkit Free License tracks from the catalogue; credits are

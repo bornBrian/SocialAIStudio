@@ -129,7 +129,7 @@ jobs:
             echo "TITLE=$TITLE_INPUT" >> "$GITHUB_ENV"
             exit 0
           fi
-          title=$(node -e 'const fs=require("fs");try{const r=JSON.parse(fs.readFileSync("data/nature/registry.json","utf8"));const f=[...(r.films||[])].reverse().find(x=>x.title);if(f){const s=" | LIVE 4K "+new Date().toISOString().slice(0,10);const base=String(f.title).split(" — ")[0].trim();console.log(base.slice(0,100-s.length)+s);}}catch{}')
+          title=$(node -e 'const fs=require("fs");try{const r=JSON.parse(fs.readFileSync("data/nature/registry.json","utf8"));const f=[...(r.films||[])].reverse().find(x=>x.title);if(f){const s=" | LIVE 4K "+new Date().toISOString().slice(0,10);const base=String(f.title).split(" — ")[0].replace(/\s*\(No Talking\)\s*$/i,"").trim();console.log(base.slice(0,100-s.length)+s);}}catch{}')
           if [ -z "$title" ]; then title="$TITLE_FALLBACK"; fi
           echo "Live title: $title"
           echo "TITLE=$title" >> "$GITHUB_ENV"

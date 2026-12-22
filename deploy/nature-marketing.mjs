@@ -37,10 +37,34 @@ const API = "https://www.googleapis.com/youtube/v3";
 
 const DEFAULT_QUERIES = [
   "4k nature film",
-  "4k nature relaxing",
-  "nature sounds 4k",
-  "relaxing nature 4k tv",
+  "nature relaxation films 4k",
+  "rain sounds for sleeping",
+  "night rain sounds",
+  "4k nature video ultra hd",
+  "forest rain sounds",
 ];
+// Real search demand: YouTube/Google autocomplete per country (no key needed).
+// The order of the suggestions shows what people search most right now.
+const AUTOCOMPLETE_SEEDS = [
+  "4k nature", "nature relaxation", "rain sounds", "rain sounds for sleeping", "night rain",
+  "sleep sounds", "forest rain", "ocean waves 4k", "waterfall 4k", "4k screensaver", "nature asmr", "cozy rain",
+];
+const AUTOCOMPLETE_REGIONS = ["US", "GB", "CA", "AU", "IN", "KE", "DE", "ZA"];
+const AUTOCOMPLETE_SKIP = /\b(anime|space|fire|car|baby|babies|kids|toddler|song|songs|shark|slime|mouth|tapping|cooking|halloween|cyberpunk|fish|orange|bubbles|mac|pc|wallpaper|human nature)\b/i;
+// Hooks that win views in the niche. Only honest hooks are put into our titles.
+// "rain" words need real rain in the film; those are added by the film script.
+const HOOK_RULES = [
+  { label: "Deep Sleep", re: /deep sleep|fall asleep|asleep fast|sleep fast|insomnia|sleep in \d+ min/i, usable: true },
+  { label: "Stress Relief", re: /stress|anxiety|cortisol|calm mind|healing/i, usable: true },
+  { label: "Study & Focus", re: /study|focus|concentration|deep work/i, usable: true },
+  { label: "No Talking", re: /no talking|no talk/i, usable: true },
+  { label: "Soft Rain", re: /soft rain|rain sounds|heavy rain|rain\b/i, usable: false, scene: "rain" },
+  { label: "Thunderstorm", re: /thunder|storm/i, usable: false, scene: "rain" },
+  { label: "Cozy Cabin", re: /cozy|cabin|fireplace|campfire/i, usable: false, scene: "cozy" },
+  { label: "Ocean Waves", re: /ocean|waves/i, usable: false, scene: "ocean" },
+  { label: "No Ads", re: /no ads|no mid ads|no midroll/i, usable: false },
+];
+const SCENE_PHRASE_RE = /(rain|thunder|ocean|wave|waterfall|forest|winter|snow|christmas|fireplace|cabin|campfire)/i;
 const STOPWORDS = new Set(
   (
     "a an and are as at be been but by for from has have in into is it its of on or that the their this to was were with your you our we " +
@@ -285,6 +309,91 @@ function buildDescriptionLine(keywords) {
   return `Popular right now: ${list}. This film has real 4K nature scenes, soft music and no talking.`;
 }
 
+async function autocomplete(query, gl) {
+  try {
+    const url = `https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&hl=en&gl=${encodeURIComponent(gl)}&q=${encodeURIComponent(query)}`;
+    const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return [];
+    const data = JSON.parse(await res.text());
+    return Array.isArray(data?.[1]) ? data[1].map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Harvest real autocomplete search phrases in many countries and rank them. */
+async function searchDemand(seeds, regions) {
+  const found = new Map();
+  for (const seed of seeds) {
+    await Promise.all(
+      regions.map(async (gl) => {
+        const list = await autocomplete(seed, gl);
+        list.slice(0, 10).forEach((raw, index) => {
+          const phrase = String(raw).toLowerCase().replace(/\s+/g, " ").trim();
+          if (phrase.length < 4 || phrase.length > 48) return;
+          if (!NICHE_HINT.test(phrase) || OFF_NICHE.test(phrase) || AUTOCOMPLETE_SKIP.test(phrase)) return;
+          const cur = found.get(phrase) ?? { phrase, regions: new Set(), bestRank: 99, score: 0 };
+          cur.regions.add(gl);
+          cur.bestRank = Math.min(cur.bestRank, index + 1);
+          cur.score += 1 / (index + 1);
+          found.set(phrase, cur);
+        });
+      }),
+    );
+  }
+  return [...found.values()]
+    .map((c) => ({ phrase: c.phrase, regions: c.regions.size, bestRank: c.bestRank, score: round(c.score) }))
+    .sort((a, b) => b.regions - a.regions || b.score - a.score)
+    .slice(0, 30);
+}
+
+/** Score the hook words that top-viewed rival titles use. */
+function hookScores(rows) {
+  return HOOK_RULES.map((rule) => {
+    let score = 0;
+    let count = 0;
+    for (const row of rows) {
+      if (!rule.re.test(row.title ?? "")) continue;
+      score += Math.log10((row.views ?? 0) + 10);
+      count += 1;
+    }
+    return { label: rule.label, usable: Boolean(rule.usable), score: round(score), videos: count };
+  })
+    .filter((h) => h.videos > 0)
+    .sort((a, b) => b.score - a.score);
+}
+
+/** Build the title plan used by the film script for today's new film. */
+function buildTitlePlan(phrases, hooks, rows) {
+  const safeHooks = hooks.filter((h) => h.usable).map((h) => h.label);
+  const hook = safeHooks[0] ?? "Deep Sleep";
+  const secondHook = safeHooks.find((h) => h !== hook) ?? "";
+  // A searched phrase we can put in a calm, no-talk nature film title as-is.
+  // Skip short seed-only phrases ("4k nature") and scene phrases ("rain sounds"):
+  // the title already says "in 4K" and must stay honest about today's real scenes.
+  const honestRank = (p) => {
+    let rank = 0;
+    if (/relax|film|calm/i.test(p.phrase)) rank += 3;
+    if (/asmr|sleep/i.test(p.phrase)) rank += 2;
+    if (/4k/i.test(p.phrase)) rank += 1;
+    if (p.phrase.length >= 14 && p.phrase.length <= 32) rank += 2;
+    return rank + p.regions;
+  };
+  const honest = phrases
+    .filter((p) => /nature|relax|sleep|calm|ambient/i.test(p.phrase) && !SCENE_PHRASE_RE.test(p.phrase) && p.phrase.length >= 10 && p.phrase.length <= 34)
+    .sort((a, b) => honestRank(b) - honestRank(a) || b.score - a.score);
+  return {
+    formula: "{Hook} • {Scenes} in 4K | {Searched phrase} (No Talking)",
+    hook,
+    secondHook,
+    hooks: safeHooks.slice(0, 6),
+    searchPhrase: honest[0]?.phrase ?? "nature relaxation films",
+    searchPhrases: phrases.slice(0, 20).map((p) => p.phrase),
+    scenePhraseIdeas: phrases.filter((p) => SCENE_PHRASE_RE.test(p.phrase)).slice(0, 10).map((p) => p.phrase),
+    winningTitles: rows.slice(0, 8).map((r) => `${r.title} — ${r.views} views (${r.channelTitle})`),
+  };
+}
+
 function buildTips(channel, rising) {
   const tips = [];
   if (channel?.topVideo) {
@@ -322,7 +431,7 @@ async function main(argv) {
   const creds = readCreds();
   const { accessToken } = await refreshYouTubeAccessToken(creds);
 
-  const [channel, scan] = await Promise.all([
+  const [channel, scan, demand] = await Promise.all([
     channelSnapshot(accessToken).catch((error) => {
       console.log(`warning: channel snapshot failed: ${String(error.message).slice(0, 140)}`);
       return null;
@@ -330,6 +439,10 @@ async function main(argv) {
     trendScan(accessToken, options.queries).catch((error) => {
       console.log(`warning: trend scan failed: ${String(error.message).slice(0, 140)}`);
       return { rows: [], errors: [String(error.message).slice(0, 140)] };
+    }),
+    searchDemand(AUTOCOMPLETE_SEEDS, AUTOCOMPLETE_REGIONS).catch((error) => {
+      console.log(`warning: search demand failed: ${String(error.message).slice(0, 140)}`);
+      return [];
     }),
   ]);
   if (!channel && !scan.rows.length) throw new Error("Both the channel snapshot and the trend scan failed. Nothing learned today.");
@@ -359,7 +472,10 @@ async function main(argv) {
     // #relaxing and #calm are already in the base hashtags of every film.
   }
   const descriptionLine = buildDescriptionLine(keywords);
+  const hooks = hookScores(scan.rows);
+  const titlePlan = buildTitlePlan(demand, hooks, scan.rows);
   const tips = buildTips(channel, rising);
+  if (titlePlan.hook) tips.push(`Title hook today: "${titlePlan.hook}" with the searched phrase "${titlePlan.searchPhrase}".`);
 
   const plan = {
     schemaVersion: 1,
@@ -371,6 +487,9 @@ async function main(argv) {
     tagsToAdd,
     hashtagsToAdd: hashtagsToAdd.filter((h) => !["#relaxing", "#calm", "#4k", "#naturefilm", "#ultrahd", "#oled"].includes(h)),
     descriptionLine,
+    titlePlan,
+    hooks,
+    searchDemand: demand.slice(0, 20),
     tips,
     usedFallback,
   };
@@ -414,6 +533,15 @@ async function main(argv) {
     `Rising words: ${plan.risingKeywords.join(", ") || "none yet"}.`,
     `Tags added to the next film: ${plan.tagsToAdd.join(", ") || "none"}.`,
     "",
+    `## Today's title plan`,
+    `- Hook: ${titlePlan.hook}${titlePlan.secondHook ? ` / ${titlePlan.secondHook}` : ""}`,
+    `- Searched phrase: ${titlePlan.searchPhrase}`,
+    `- Formula: ${titlePlan.formula}`,
+    `- Winning hooks: ${hooks.map((h) => `${h.label}${h.usable ? "" : " (needs matching scene)"} (${h.videos})`).join(", ") || "none"}`,
+    "",
+    "## Real searches people type (YouTube autocomplete, 8 countries)",
+    ...demand.slice(0, 15).map((p, i) => `${i + 1}. ${p.phrase} — in ${p.regions} countries, best rank ${p.bestRank}`),
+    "",
     "## Top recent 4K nature videos on YouTube",
     ...topTitles.map((v, i) => `${i + 1}. ${v.title} — ${v.views} views (${v.channelTitle})`),
     "",
@@ -438,6 +566,8 @@ async function main(argv) {
         mode: "marketing",
         date: day,
         scannedVideos: scan.rows.length,
+        searchPhrases: demand.length,
+        titlePlan: { hook: titlePlan.hook, searchPhrase: titlePlan.searchPhrase },
         trendKeywords: keywords,
         risingKeywords: plan.risingKeywords,
         tagsToAdd: plan.tagsToAdd,

@@ -335,17 +335,74 @@ function freshMarketingPlan(plan) {
   return plan;
 }
 
+function cleanSceneTitle(title) {
+  return String(title ?? "")
+    .replace(/\b(4k|8k|uhd|ultra hd|ultra|hd|stock|footage|video|clip|free|no copyright|copyright|vertical|aerial|drone|slow motion|timelapse|time lapse)\b/gi, " ")
+    .replace(/[^a-zA-Z0-9' -]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function trimWords(text, maxLen) {
+  if (text.length <= maxLen) return text;
+  const words = text.split(" ").filter(Boolean);
+  while (words.length && words.join(" ").length > maxLen) words.pop();
+  while (words.length && /^[&,\-]+$/.test(words[words.length - 1])) words.pop();
+  return words.join(" ");
+}
+
+/** Specific scene phrase from the real clips of today's film. */
+function scenePhrase(shots) {
+  const cap = (s) => s.replace(/\b[a-z]/g, (c) => c.toUpperCase());
+  const picked = [];
+  for (const shot of shots) {
+    const t = cleanSceneTitle(shot.title);
+    if (t.length < 4 || t.length > 30) continue;
+    const low = t.toLowerCase();
+    if (picked.some((p) => p.toLowerCase().includes(low) || low.includes(p.toLowerCase()))) continue;
+    picked.push(t);
+    if (picked.length >= 2) break;
+  }
+  if (picked.length === 2) return `${cap(picked[0])} & ${cap(picked[1])}`;
+  if (picked.length === 1) {
+    const kw = sceneKeywords(shots);
+    return kw.length ? `${cap(picked[0])} & ${kw[0]}` : cap(picked[0]);
+  }
+  return sceneKeywords(shots).slice(0, 2).join(" & ") || "Calm Nature";
+}
+
+/** Title = honest hook + today's real scenes + a real searched phrase. */
+function buildTitle({ scenes, plan }) {
+  const tp = plan?.titlePlan ?? {};
+  const hook = String(tp.hook ?? "Deep Sleep");
+  const searched = String(tp.searchPhrase ?? "nature relaxation films");
+  const titleCase = (s) => s.replace(/\b[a-z]/g, (c) => c.toUpperCase());
+  for (const phrase of [titleCase(searched), "Nature Relaxation Film"]) {
+    const suffix = ` | ${phrase} (No Talking)`;
+    const room = 100 - hook.length - 3 - " in 4K".length - suffix.length;
+    if (room >= 10) {
+      const cut = trimWords(scenes, room);
+      if (cut) return `${hook} • ${cut} in 4K${suffix}`.slice(0, 100);
+      return `${hook} in 4K${suffix}`.slice(0, 100);
+    }
+  }
+  return `${hook} • ${trimWords(scenes, 40)} in 4K`.slice(0, 100);
+}
+
 function buildPackaging({ slug, shots, filmNumber, plan = null }) {
   const keywords = sceneKeywords(shots);
-  const list = keywords.length >= 2 ? `${keywords.slice(0, -1).join(", ")} & ${keywords[keywords.length - 1]}` : keywords[0] ?? "Calm Nature";
-  const uploadTitle = `4K Nature Film | ${list} in Ultra HD — Relaxing Scenery, No Talk`.slice(0, 100);
+  const scenes = scenePhrase(shots);
+  const uploadTitle = buildTitle({ scenes, plan });
+  const hook = String(plan?.titlePlan?.hook ?? "Deep Sleep");
+  const secondHook = String(plan?.titlePlan?.secondHook ?? "");
   const titles = [...new Set(shots.map((s) => s.title))];
   const sceneList = titles.map((t) => t.charAt(0).toLowerCase() + t.slice(1)).join(", ");
   const trendTags = Array.isArray(plan?.tagsToAdd) ? plan.tagsToAdd.map(String).filter(Boolean).slice(0, 4) : [];
   const trendHashtags = Array.isArray(plan?.hashtagsToAdd) ? plan.hashtagsToAdd.map(String).filter((h) => /^#[a-z0-9]+$/i.test(h)).slice(0, 2) : [];
   const descLine = typeof plan?.descriptionLine === "string" && plan.descriptionLine.trim() ? plan.descriptionLine.trim() : "";
   const description = [
-    `Calm 4K nature film for 4K TVs, OLED screens and quiet evenings. This volume shows ${sceneList}. Slow, smooth camera motion with vivid colour and a soft ambient score. No talking, no distractions.`,
+    `${hook}${secondHook ? ` and ${secondHook.toLowerCase()}` : ""}: calm 4K nature scenes with a soft ambient score. No talking, no distractions.`,
+    `Calm 4K nature film for 4K TVs, OLED screens and quiet evenings. This volume shows ${sceneList}. Slow, smooth camera motion with vivid colour.`,
     "Presented in real 4K UHD (3840x2160), 30 fps, SDR. Use it to relax, to work in the background, or to check colour and contrast on a new 4K screen.",
     ...(descLine ? [descLine] : []),
     "Every scene is licensed stock footage edited, colour graded and scored for Drift Into Nature. Footage is stock, not filmed on location. Credits and licences are below.",
@@ -356,9 +413,12 @@ function buildPackaging({ slug, shots, filmNumber, plan = null }) {
     "4k nature film", "4k uhd", "4k video", "nature film", "relaxing nature 4k", "nature relaxation",
     "calm nature film", "4k oled test", "4k tv screen test", "drift into nature",
     ...keywords.map((k) => `${k.toLowerCase()} 4k`),
+    `${hook.toLowerCase()} nature`, `${hook.toLowerCase()} 4k`,
     ...trendTags,
   ];
   const hashtags = ["#4k", "#naturefilm", "#relaxing", "#ultrahd", "#oled", ...trendHashtags];
+  const thumbWord = (keywords[0] ?? "Nature").toUpperCase();
+  const thumbSub = [hook, secondHook, "No Talking"].filter(Boolean).join(" • ");
   return {
     slug,
     chapter: filmNumber,
@@ -371,12 +431,12 @@ function buildPackaging({ slug, shots, filmNumber, plan = null }) {
     description,
     tags: tags.filter((v, i, a) => a.indexOf(v) === i).slice(0, 15),
     hashtags: hashtags.filter((v, i, a) => a.indexOf(v) === i).slice(0, 6),
-    marketing: plan ? { planDate: plan.date ?? null, trendKeywords: plan.trendKeywords ?? [] } : null,
+    marketing: plan ? { planDate: plan.date ?? null, trendKeywords: plan.trendKeywords ?? [], titlePlan: plan.titlePlan ?? null } : null,
     categoryId: "15",
     transition: { type: "fade", seconds: 1 },
     openingTitle: { line1: "DRIFT INTO NATURE", line2: "NATURE IN 4K ULTRA HD", seconds: 5 },
     slowmo: { mode: "blend" },
-    thumbnail: { headline: "NATURE 4K", subline: "ULTRA HD RELAXING FILM", tag: "", picks },
+    thumbnail: { headline: thumbWord, subline: thumbSub, tag: "4K", mood: "dark", picks },
     output: { width: 3840, height: 2160, fps: 30, videoBitrate: "18M" },
     preferClips: [],
   };
