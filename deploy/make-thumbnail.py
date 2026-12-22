@@ -55,6 +55,9 @@ def font(kind, size):
 
 
 def extract_frame(video, at_seconds, out_path):
+    if Path(video).suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}:
+        Image.open(video).convert("RGB").save(out_path, "JPEG", quality=95)
+        return
     cmd = [
         "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
         "-ss", f"{max(0.0, at_seconds):.2f}", "-i", str(video),
