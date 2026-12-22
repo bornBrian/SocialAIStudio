@@ -12,28 +12,39 @@ Script: `deploy/nature-cloud-film.mjs`
 Each run:
 1. Reads `data/nature/registry.json` (every clip, music track and ambience file
    used in any earlier film).
-2. Finds NEW real 3840x2160 clips on Mixkit, works down the categories, checks
-   each file is true 4K with ffprobe, and skips every used clip ID. A clip is
-   never used in a second film.
-3. Picks an unused music track (Mixkit Free License) and unused ambience files.
-4. Renders with `deploy/premium-film.mjs`: slow motion (blend), soft pans,
-   1 s dissolves, title, -15 LUFS sound, 3 thumbnails.
-5. Uploads with `deploy/publish-premium.mjs` (title, description, credits,
+2. Picks the next country: the country with the fewest films so far (Norway,
+   Switzerland, Iceland, New Zealand, Scotland, Austria, Italy, Canada, Japan).
+3. Searches Pexels for that country (10 queries, 3 pages each) and keeps only
+   real 3840x2160 landscape clips that were never used in an earlier film
+   (Pexels ids in the registry). Clips come from all queries in turn, so one
+   film mixes many places. If a country has too few fresh 4K clips for the
+   target length, the run checks the next country.
+4. Builds a shot list until the film reaches the target length (default 24
+   min): each clip is one calm 0.45x slow shot of 8-60 s with a soft pan or
+   drift. A clip is never used in a second film.
+5. Picks an unused music track (Mixkit Free License) and unused ambience files.
+6. Renders with `deploy/premium-film.mjs` at 24 fps: shots render in a small
+   parallel pool, shots cross-dissolve in groups of 8, and groups join with a
+   stream copy (short fade at each group edge). This keeps a 24+ minute 4K film
+   inside one cloud job. Output is 3840x2160, -15 LUFS sound, 3 thumbnails.
+7. Uploads with `deploy/publish-premium.mjs` (title, description, credits,
    thumbnail). Only after a good upload are the scenes and track written to the
    registry and committed back to `main`.
-6. Copies the film into the Actions cache so the live workflow can stream it.
+8. Moves the film into the Actions cache so the live workflow can stream it.
 
-Schedule: Tuesday and Friday 05:00 UTC (about 1-2 hours per film on the runner).
+Schedule: every day at 04:00 UTC (07:00 EAT), hours before the 16:00 UTC live.
+A 24+ minute film takes about 2-4 hours on the 4-core runner.
 
 Required repository secrets (Settings > Secrets and variables > Actions):
 `NATURE_YOUTUBE_CLIENT_ID`, `NATURE_YOUTUBE_CLIENT_SECRET`,
-`NATURE_YOUTUBE_REFRESH_TOKEN`.
+`NATURE_YOUTUBE_REFRESH_TOKEN`, `PEXELS_API_KEY` (optional: a free Pexels key;
+without it the script uses the public Pexels web key).
 
 Required repository variable to turn on scheduled uploads:
 `NATURE_CLOUD_LIVE = true`.
 
 Manual run: Actions > "Drift Into Nature - cloud 4K film" > Run workflow >
-`publish = true`.
+`publish = true` > `minutes = 24` (5-40).
 
 ## 2. Cloud live stream (GitHub Actions)
 
@@ -99,11 +110,15 @@ The marketing workflow learns the real market every day before the film:
 - **Title plan:** `data/nature/marketing/plan.json` stores `titlePlan`
   (hook, searched phrase, formula) and the top rival titles.
 
-The film script builds a unique title from today's real clips, the hook and
-one searched phrase, for example:
-`Deep Sleep • Waterfall In Forest & River Rapids in 4K | Nature Relaxation (No Talking)`.
-The thumbnail uses a dim, dark look, the big scene word (for example
-`WATERFALLS`) and a short promise line (`Deep Sleep • No Talking`).
+The film script builds a unique country title from today's real clips, the
+hook and one searched phrase. It rotates five title patterns and the honest
+hooks day by day, for example:
+`Norway 4K • Fjords, Mountains & Lofoten | Deep Sleep Nature Film (No Talking)`
+`Deep Sleep Norway 4K — Fjords & Waterfalls | Nature Relaxation (No Talking)`.
+The thumbnail uses a dim, dark look. The big word is the country (for example
+`NORWAY`) or the top place word (for example `FJORDS`), with a short promise
+line (`Fjords • Waterfalls • Deep Sleep`). It rotates three layouts (center,
+left, minimal) and picks the most scenic shots.
 
 ## 5. Honest limits
 
@@ -111,7 +126,14 @@ The thumbnail uses a dim, dark look, the big scene word (for example
 - Real music only: Mixkit Free License tracks from the catalogue; credits are
   in every description.
 - The runner has no GPU. Cloud renders use x264 (`PREMIUM_X264_PRESET=veryfast`,
-  CRF 20), so the bitrate and file size differ a little from the PC NVENC films.
+  CRF 22) at 24 fps, so the bitrate and file size differ a little from the PC
+  NVENC films.
+- Pexels clips come from search results for the country name. They are real
+  stock 4K clips, but we do not film them and cannot prove the exact place.
+  Country titles describe the theme of the film; descriptions say the footage
+  is stock.
+- Shots join in groups of 8 with a short fade to black between groups; inside a
+  group they cross-dissolve.
 - YouTube schedules and runner start times can be a minute or two late.
 - The YouTube reused-content rule still applies: the films are edited, graded
   and scored stock compilations, not other creators' YouTube videos.

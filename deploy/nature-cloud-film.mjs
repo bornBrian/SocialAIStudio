@@ -22,7 +22,7 @@
  *   NATURE_LIVE=true node deploy/nature-cloud-film.mjs --auto --publish
  *   node deploy/nature-cloud-film.mjs --auto --clips 12 --slug nature-4k-vol-3
  */
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, stat, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -43,10 +43,63 @@ const CATEGORIES = ["nature", "waterfall", "mountain", "forest", "lake", "ocean"
 // Mixkit files some indoor or city clips under "nature". Skip those for a pure nature channel.
 const OFF_TOPIC = /window|curtain|room|office|computer|laptop|phone|desk|street|traffic|city|cities|building|skyscraper|people|person|woman|man\b|girl|boy|family|car\b|truck|train|food|coffee|kitchen|bedroom|indoor|mall|shop/i;
 const CALM_MUSIC = ["mixkit-593", "mixkit-584", "mixkit-594", "mixkit-607", "mixkit-606", "mixkit-183", "mixkit-185", "mixkit-188", "mixkit-571"];
-const SPEED = 0.52;
-const MAX_SHOT = 50;
-const MIN_SHOT = 7;
-const MAX_CLIP_MB = 220;
+const SPEED = 0.45;
+const MAX_SHOT = 60;
+const MIN_SHOT = 8;
+const MAX_CLIP_MB = 450;
+const MAX_CLIPS_PER_FILM = 80;
+const COUNTRY_DIR = path.join(ROOT, "assets", "footage", "nature-country");
+const COUNTRY_SOURCES = path.join(COUNTRY_DIR, "sources.json");
+const PEXELS_WEB_KEY = "H2jk9uKnhRmL6WPwh89zBezWvr";
+
+// One country per film. The next country is the one with the fewest films so far.
+const COUNTRY_THEMES = [
+  {
+    key: "norway", name: "Norway",
+    queries: ["norway fjord", "lofoten norway", "geiranger", "trolltunga", "norway waterfall", "norway aerial", "norway mountain road", "norway coast", "senja norway", "reine lofoten"],
+    labels: [[/fjord/i, "Fjords"], [/lofoten/i, "Lofoten"], [/waterfall|falls/i, "Waterfalls"], [/aurora|northern lights/i, "Northern Lights"], [/snow|winter|ice/i, "Snow"], [/coast|sea|ocean|beach|shore/i, "Coast"], [/mountain|peak|alps|cliff/i, "Mountains"], [/lake/i, "Lakes"], [/road|bridge|drive/i, "Scenic Roads"], [/forest|tree|wood/i, "Forests"], [/sunset|sunrise|sun light|golden/i, "Sunsets"], [/valley|meadow|green/i, "Valleys"]],
+  },
+  {
+    key: "switzerland", name: "Switzerland",
+    queries: ["switzerland alps", "swiss mountain lake", "lauterbrunnen", "zermatt matterhorn", "grindelwald", "interlaken", "swiss waterfall", "switzerland aerial", "swiss valley", "lake lucerne"],
+    labels: [[/waterfall|falls/i, "Waterfalls"], [/matterhorn|peak|summit/i, "Alpine Peaks"], [/alps|mountain/i, "Alps"], [/lake/i, "Lakes"], [/village|chalet|cabin|church|town/i, "Alpine Villages"], [/valley|meadow/i, "Valleys"], [/train|rail|bridge/i, "Scenic Trains"], [/snow|winter|ice|glacier/i, "Snow"], [/forest|tree|wood/i, "Forests"], [/sunset|sunrise|golden/i, "Sunsets"]],
+  },
+  {
+    key: "iceland", name: "Iceland",
+    queries: ["iceland waterfall", "iceland aerial", "iceland black sand beach", "iceland glacier", "iceland volcano", "iceland northern lights", "iceland coast", "iceland mountain", "iceland road"],
+    labels: [[/waterfall|falls/i, "Waterfalls"], [/glacier|ice cave|iceberg/i, "Glaciers"], [/volcano|lava|crater/i, "Volcanoes"], [/aurora|northern lights/i, "Northern Lights"], [/black sand|beach|coast|shore/i, "Black Beaches"], [/mountain|peak|cliff/i, "Mountains"], [/river|canyon|fissure/i, "Canyons"], [/snow|winter/i, "Snow"], [/road|bridge/i, "Scenic Roads"], [/sunset|sunrise|golden/i, "Sunsets"]],
+  },
+  {
+    key: "new-zealand", name: "New Zealand",
+    queries: ["new zealand landscape", "milford sound", "queenstown new zealand", "new zealand waterfall", "new zealand aerial", "mount cook", "new zealand coast", "fiordland", "wanaka"],
+    labels: [[/fjord|fiord|milford|sound/i, "Fiords"], [/waterfall|falls/i, "Waterfalls"], [/mountain|peak|alps|mount cook/i, "Mountains"], [/lake/i, "Lakes"], [/beach|coast|shore/i, "Coast"], [/valley|meadow|hill/i, "Valleys"], [/forest|tree|wood/i, "Forests"], [/snow|winter/i, "Snow"], [/sunset|sunrise|golden/i, "Sunsets"]],
+  },
+  {
+    key: "scotland", name: "Scotland",
+    queries: ["scottish highlands", "isle of skye", "scotland waterfall", "scotland loch", "scotland aerial", "glenfinnan", "scotland coast", "scotland mountains"],
+    labels: [[/highland|glen|moor/i, "Highlands"], [/waterfall|falls/i, "Waterfalls"], [/loch|lake/i, "Lochs"], [/castle|bridge|viaduct/i, "Castles"], [/mountain|peak|cliff|ben/i, "Mountains"], [/coast|sea|beach|shore/i, "Coast"], [/forest|tree|wood/i, "Forests"], [/mist|fog|cloud/i, "Mist"], [/sunset|sunrise|golden/i, "Sunsets"]],
+  },
+  {
+    key: "austria", name: "Austria",
+    queries: ["austrian alps", "hallstatt", "austria mountain lake", "tyrol austria", "austria waterfall", "austria aerial", "austria valley", "salzburg alps"],
+    labels: [[/waterfall|falls/i, "Waterfalls"], [/alps|mountain|peak/i, "Alps"], [/lake/i, "Lakes"], [/village|chalet|cabin|church|town/i, "Alpine Villages"], [/valley|meadow/i, "Valleys"], [/forest|tree|wood/i, "Forests"], [/snow|winter|glacier/i, "Snow"], [/sunset|sunrise|golden/i, "Sunsets"]],
+  },
+  {
+    key: "italy", name: "Italy",
+    queries: ["dolomites italy", "lake como", "italian alps", "tuscany landscape", "amalfi coast", "italy waterfall", "dolomites aerial"],
+    labels: [[/dolomite|peak|mountain|alps/i, "Dolomites"], [/lake|como/i, "Lakes"], [/coast|sea|beach|amalfi|shore/i, "Coast"], [/tuscany|hill|valley|field|cypress/i, "Tuscany"], [/waterfall|falls/i, "Waterfalls"], [/village|town|church/i, "Villages"], [/forest|tree|wood/i, "Forests"], [/sunset|sunrise|golden/i, "Sunsets"]],
+  },
+  {
+    key: "canada", name: "Canada",
+    queries: ["banff national park", "canadian rockies", "moraine lake", "lake louise", "canada waterfall", "canada aerial forest", "niagara falls", "canada lake"],
+    labels: [[/waterfall|falls|niagara/i, "Waterfalls"], [/rockies|mountain|peak/i, "Rocky Mountains"], [/lake|moraine|louise/i, "Lakes"], [/forest|tree|wood/i, "Forests"], [/river|creek/i, "Rivers"], [/snow|winter|glacier/i, "Snow"], [/coast|sea|shore/i, "Coast"], [/sunset|sunrise|golden/i, "Sunsets"]],
+  },
+  {
+    key: "japan", name: "Japan",
+    queries: ["mount fuji", "japan nature", "japan forest", "japan waterfall", "japan autumn", "japan alps", "okinawa beach", "japan lake"],
+    labels: [[/fuji/i, "Mount Fuji"], [/autumn|maple|leaf|leaves/i, "Autumn Leaves"], [/waterfall|falls/i, "Waterfalls"], [/forest|bamboo|tree|wood/i, "Forests"], [/mountain|peak|alps/i, "Mountains"], [/lake/i, "Lakes"], [/beach|coast|sea|shore/i, "Coast"], [/village|temple|shrine|pagoda/i, "Villages"], [/snow|winter/i, "Snow"], [/sunset|sunrise|golden/i, "Sunsets"]],
+  },
+];
 const SFX_TOPICS = ["river", "forest", "ocean", "waterfall", "rain"];
 const TITLE_WORDS = [
   [/waterfalls?|falls/i, "Waterfalls"], [/rainforest|jungle/i, "Rainforest"], [/forest|woods|trees?/i, "Forests"],
@@ -58,13 +111,14 @@ const TITLE_WORDS = [
 ];
 
 function parseArgs(argv) {
-  const options = { plan: false, auto: false, publish: false, clips: 12, slug: null, work: path.join("tmp", "premium") };
+  const options = { plan: false, auto: false, publish: false, clips: 12, minutes: 24, slug: null, work: path.join("tmp", "premium") };
   for (let i = 2; i < argv.length; i += 1) {
     const key = argv[i];
     if (key === "--plan") options.plan = true;
     else if (key === "--auto") options.auto = true;
     else if (key === "--publish") options.publish = true;
     else if (key === "--clips") options.clips = Math.max(5, Math.min(20, Number(argv[++i]) || 12));
+    else if (key === "--minutes") options.minutes = Math.max(5, Math.min(40, Number(argv[++i]) || 24));
     else if (key === "--slug") options.slug = String(argv[++i] ?? "").trim();
     else if (key === "--work") options.work = String(argv[++i]);
   }
@@ -80,9 +134,9 @@ async function exists(file) {
   }
 }
 
-function run(command, args, { cwd = ROOT, env = process.env } = {}) {
+function run(command, args, { cwd = ROOT, env = process.env, quiet = false } = {}) {
   return new Promise((resolve) => {
-    const child = spawn(command, args, { cwd, env, windowsHide: true, stdio: "inherit" });
+    const child = spawn(command, args, { cwd, env, windowsHide: true, stdio: quiet ? "ignore" : "inherit" });
     child.on("error", (error) => resolve({ code: 1, error: error.message }));
     child.on("close", (code) => resolve({ code: code ?? 1 }));
   });
@@ -306,14 +360,251 @@ async function fetchAmbience(registry, wanted, log = console.log) {
   return picked;
 }
 
-function nextSlug(registry, requested) {
+async function pool(items, concurrency, worker) {
+  let next = 0;
+  async function runner() {
+    while (next < items.length) {
+      const index = next++;
+      await worker(items[index], index);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(concurrency, items.length)) }, runner));
+}
+
+function nextSlug(registry, requested, countryKey = null) {
   if (requested) return requested;
   let max = 0;
   for (const film of registry.films) {
-    const match = String(film.slug ?? "").match(/nature-4k-vol-(\d+)$/);
+    const match = String(film.slug ?? "").match(/nature-4k-vol-(\d+)/);
     if (match) max = Math.max(max, Number(match[1]));
   }
-  return `nature-4k-vol-${max + 1}`;
+  return `nature-4k-vol-${max + 1}${countryKey ? `-${countryKey}` : ""}`;
+}
+
+/** Pexels search API (same free public web key as deploy/fetch-pexels-footage.mjs). */
+async function pexelsSearch(query, page) {
+  const url = `https://www.pexels.com/en-us/api/v3/search/videos?query=${encodeURIComponent(query)}&orientation=landscape&size=medium&per_page=24&page=${page}`;
+  const key = process.env.PEXELS_API_KEY || PEXELS_WEB_KEY;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const res = await fetch(url, {
+        headers: { "User-Agent": UA, Accept: "application/json", "Secret-Key": key },
+        signal: AbortSignal.timeout(25_000),
+      });
+      if (!res.ok) {
+        await sleep(800);
+        continue;
+      }
+      const json = await res.json();
+      return json.data ?? [];
+    } catch {
+      await sleep(800);
+    }
+  }
+  // curl fallback: Node fetch sometimes resets on this host.
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const text = execFileSync("curl", ["-sS", "-m", "25", "-A", UA, "-H", "Accept: application/json", "-H", `Secret-Key: ${key}`, url], { encoding: "utf8", maxBuffer: 30e6, timeout: 30_000 });
+      const json = JSON.parse(text);
+      return json.data ?? [];
+    } catch {
+      await sleep(900);
+    }
+  }
+  return [];
+}
+
+function pexelsUhdFile(attributes) {
+  const files = attributes?.video?.video_files ?? attributes?.video_files ?? attributes?.video?.files ?? [];
+  const uhd = files.filter((f) => (f.file_type || "video/mp4").includes("mp4") && f.link && Number(f.width) > Number(f.height) && Number(f.width) >= 3840 && Number(f.height) >= 2160);
+  return uhd.sort((a, b) => Number(a.width) - Number(b.width) || Number(a.height) - Number(b.height))[0] ?? null;
+}
+
+/** Slow-shot seconds that one source clip gives us. */
+function shotSecondsFor(duration) {
+  const out = Math.min(MAX_SHOT, (Number(duration) - 0.4 - 0.35) / SPEED);
+  return out >= MIN_SHOT ? Math.round(out * 10) / 10 : 0;
+}
+
+/** Find fresh real 4K Pexels clips for one country; mix queries so places vary. */
+async function discoverCountryClips({ theme, skipIds, targetSeconds, log = console.log }) {
+  const perQuery = [];
+  for (const query of theme.queries) {
+    const list = [];
+    for (let page = 1; page <= 3; page += 1) {
+      const items = await pexelsSearch(query, page);
+      if (!items.length) break;
+      let fresh = 0;
+      for (const item of items) {
+        const a = item.attributes ?? item;
+        const id = String(a.id ?? item.id ?? "");
+        if (!id || skipIds.has(id) || list.some((c) => c.id === id)) continue;
+        const file = pexelsUhdFile(a);
+        if (!file) continue;
+        const duration = Number(a.duration) || 0;
+        if (duration < MIN_SHOT * SPEED + 1) continue;
+        if (duration > 180) continue;
+        const title = String(a.title || a.description || `Pexels clip ${id}`).replace(/\s+/g, " ").trim().slice(0, 110);
+        if (OFF_TOPIC.test(title)) continue;
+        if (!shotSecondsFor(duration)) continue;
+        const user = a.user ?? {};
+        list.push({
+          id, query, title, duration,
+          downloadUrl: file.link, width: Number(file.width), height: Number(file.height),
+          sourcePage: `https://www.pexels.com/video/${a.slug ?? "video"}-${id}/`,
+          author: [user.first_name, user.last_name].filter(Boolean).join(" ") || user.username || "Pexels creator",
+        });
+        fresh += 1;
+      }
+      if (!fresh) break;
+      await sleep(350);
+    }
+    perQuery.push(list);
+    log(`  ${theme.name}: "${query}" -> ${list.length} new 4K clips`);
+  }
+  // Round-robin across queries so the film mixes places, not one search result.
+  const picked = [];
+  const seen = new Set();
+  let added = true;
+  while (added && picked.length < MAX_CLIPS_PER_FILM) {
+    added = false;
+    for (const list of perQuery) {
+      const next = list.find((c) => !seen.has(c.id));
+      if (!next) continue;
+      seen.add(next.id);
+      picked.push(next);
+      added = true;
+      if (picked.length >= MAX_CLIPS_PER_FILM) break;
+    }
+  }
+  // Cut the list once the plan covers the target minutes.
+  let planned = 0;
+  const chosen = [];
+  for (const clip of picked) {
+    chosen.push(clip);
+    planned += shotSecondsFor(clip.duration);
+    if (planned - (chosen.length - 1) >= targetSeconds + 45) break;
+  }
+  return { clips: chosen, potentialSeconds: Math.round((planned - Math.max(0, chosen.length - 1)) * 10) / 10 };
+}
+
+async function downloadClip(clip, file) {
+  const result = await run("curl", ["-sS", "-L", "--fail", "--max-time", "1800", "--max-filesize", String(MAX_CLIP_MB * 1024 * 1024), "-A", UA, "-o", file, clip.downloadUrl], { quiet: true });
+  if (result.code !== 0) throw new Error(`curl failed (${String(result.error ?? "network").slice(0, 60)})`);
+}
+
+/** Place and scene words that really occur in today's clip titles. */
+function countryLabels(shots, theme) {
+  const counts = [];
+  for (const [pattern, label] of theme.labels) {
+    const re = new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`);
+    let hits = 0;
+    for (const shot of shots) hits += (String(shot.title ?? "").match(re) ?? []).length;
+    if (hits > 0 && !counts.some((c) => c.label === label)) counts.push({ label, hits });
+  }
+  counts.sort((a, b) => b.hits - a.hits);
+  const labels = counts.map((c) => c.label);
+  for (const fallback of ["Landscapes", "Scenery", "Nature"]) {
+    if (labels.length >= 3) break;
+    if (!labels.includes(fallback)) labels.push(fallback);
+  }
+  return labels;
+}
+
+function hookPair(plan, filmNumber) {
+  const usable = (plan?.hooks ?? []).filter((h) => h.usable && h.label).map((h) => h.label);
+  const hooks = usable.length ? usable : ["Deep Sleep", "Stress Relief", "Study & Focus"];
+  return { hook: hooks[filmNumber % hooks.length], second: hooks[(filmNumber + 1) % hooks.length] };
+}
+
+function buildCountryTitle({ theme, labels, plan, filmNumber, existingTitles = [] }) {
+  const titleCase = (s) => s.replace(/\b[a-z]/g, (c) => c.toUpperCase());
+  const { hook, second } = hookPair(plan, filmNumber);
+  const [p1, p2, p3] = labels;
+  const three = p3 ? `${p1}, ${p2} & ${p3}` : `${p1} & ${p2}`;
+  const searched = titleCase(String(plan?.titlePlan?.searchPhrase ?? "nature relaxation films"));
+  const c = theme.name;
+  const candidates = [
+    `${c} 4K • ${three} | ${hook} Nature Film (No Talking)`,
+    `${hook} ${c} 4K — ${p1} & ${p2} | ${searched} (No Talking)`,
+    `${c} in 4K | ${three} — ${hook} Scenery (No Talking)`,
+    `${p1} & ${p2} in 4K • ${c} | ${hook} & ${second} (No Talking)`,
+    `${c} 4K Nature Film — ${three} | ${hook} Scenery (No Talking)`,
+  ];
+  const taken = new Set(existingTitles.map((t) => String(t ?? "").slice(0, 100)));
+  for (let i = 0; i < candidates.length * 2; i += 1) {
+    const pick = candidates[(filmNumber + i) % candidates.length];
+    if (pick.length > 100 || taken.has(pick)) continue;
+    return pick;
+  }
+  return `${c} 4K | ${trimWords(three, 28)} (No Talking)`.slice(0, 100);
+}
+
+/** Country packaging: honest country title, country thumbnail, country description. */
+function buildCountryPackaging({ slug, shots, theme, filmNumber, plan = null, totalSeconds = 0, existingTitles = [] }) {
+  const labels = countryLabels(shots, theme);
+  const [p1, p2, p3] = labels;
+  const { hook, second } = hookPair(plan, filmNumber);
+  const uploadTitle = buildCountryTitle({ theme, labels, plan, filmNumber, existingTitles });
+  const titles = [...new Set(shots.map((s) => s.title))];
+  const sceneList = titles.slice(0, 45).map((t) => t.charAt(0).toLowerCase() + t.slice(1)).join(", ");
+  const minutes = Math.max(1, Math.round(totalSeconds / 60));
+  const trendTags = Array.isArray(plan?.tagsToAdd) ? plan.tagsToAdd.map(String).filter(Boolean).slice(0, 2) : [];
+  const trendHashtags = Array.isArray(plan?.hashtagsToAdd) ? plan.hashtagsToAdd.map(String).filter((h) => /^#[a-z0-9]+$/i.test(h)).slice(0, 2) : [];
+  const descLine = typeof plan?.descriptionLine === "string" && plan.descriptionLine.trim() ? plan.descriptionLine.trim() : "";
+  const placeList = [p1, p2, p3].filter(Boolean).join(", ");
+  const description = [
+    `${hook} in ${theme.name}: calm 4K scenes of ${placeList} with a soft ambient score. No talking, no distractions.`,
+    `A ${minutes}-minute ${theme.name} nature film for 4K TVs, OLED screens and quiet evenings. This volume shows ${sceneList}. Slow, smooth camera motion and vivid colour.`,
+    `Presented in real 4K UHD (3840x2160), 24 fps, SDR. Use it to relax, to work in the background, or to check colour and contrast on a new 4K screen.`,
+    ...(descLine ? [descLine] : []),
+    "Every scene is licensed stock footage edited, colour graded and scored for Drift Into Nature. Footage is stock, not filmed on location. Credits and licences are below.",
+    "If you enjoy this film, subscribe for new 4K nature films.",
+  ].join("\n\n");
+  // Thumbnail picks: the most scenic shots (water, peaks, light), in different spots.
+  const strong = /waterfall|fjord|fiord|mountain|peak|alps|cliff|lake|sunset|sunrise|aurora|glacier|volcano|coast|valley|river|snow|mist|cloud/i;
+  const scenic = [];
+  shots.forEach((s, i) => {
+    if (strong.test(s.title)) scenic.push(i + 1);
+  });
+  const rawPicks = [scenic[0], scenic[Math.floor(scenic.length / 2)], scenic[scenic.length - 1], 1, 3, 6];
+  const picks = [...new Set(rawPicks.filter((v) => Number.isInteger(v) && v >= 1 && v <= shots.length))].slice(0, 3);
+  if (!picks.length) picks.push(1);
+  const style = ["center", "left", "minimal"][filmNumber % 3];
+  const headline = filmNumber % 2 === 0 ? theme.name.toUpperCase() : p1.toUpperCase();
+  const sublineParts = headline === p1.toUpperCase() ? [p2, p3].filter(Boolean) : [p1, p2];
+  const subline = `${sublineParts.join(" • ")} • ${hook}`;
+  const country = theme.name.toLowerCase();
+  const tags = [
+    `${country} 4k`, `${country} nature`, `${country} relaxation`, `${country} 4k video`,
+    `${country} nature film`, "4k nature film", "4k uhd", "nature relaxation", "relaxing nature 4k",
+    "4k oled test", "4k tv screen test", "drift into nature",
+    ...labels.map((l) => `${l.toLowerCase()} 4k`),
+    `${hook.toLowerCase()} nature`,
+    ...trendTags,
+  ];
+  const hashtags = ["#4k", `#${theme.key.replace(/-/g, "")}`, "#naturefilm", "#relaxing", "#ultrahd", ...trendHashtags];
+  return {
+    slug,
+    chapter: filmNumber,
+    channel: { slug: "into-nature", handle: "@Into_Nature12", name: "Drift Into Nature" },
+    channelName: "DRIFT INTO NATURE",
+    headline: "DRIFT INTO NATURE",
+    tagline: `${theme.name.toUpperCase()} 4K — ULTRA HD RELAXING FILM`,
+    uploadTitle,
+    headline2: "4K ULTRA HD",
+    description,
+    tags: tags.filter((v, i, a) => a.indexOf(v) === i).slice(0, 15),
+    hashtags: hashtags.filter((v, i, a) => a.indexOf(v) === i).slice(0, 6),
+    marketing: plan ? { planDate: plan.date ?? null, trendKeywords: plan.trendKeywords ?? [], titlePlan: plan.titlePlan ?? null, hook, secondHook: second } : null,
+    categoryId: "15",
+    transition: { type: "fade", seconds: 1 },
+    openingTitle: { line1: "DRIFT INTO NATURE", line2: `${theme.name.toUpperCase()} IN 4K ULTRA HD`, seconds: 5 },
+    slowmo: { mode: "blend" },
+    thumbnail: { headline, subline, tag: "4K", style, mood: "dark", picks },
+    output: { width: 3840, height: 2160, fps: 24, videoBitrate: "18M", groupSize: 8 },
+    preferClips: [],
+  };
 }
 
 function sceneKeywords(shots) {
@@ -451,14 +742,35 @@ async function main(argv) {
   const musicCandidates = pickMusic(registry, catalogue);
   if (!musicCandidates.length) throw new Error("No unused music track left in the catalogue. Add new Mixkit tracks to music-catalog.json.");
 
+  const filmNumber = registry.films.length + 1;
+  const targetSeconds = options.minutes * 60;
+  // Next country = the one with the fewest films so far. Try it; if it has too
+  // few fresh 4K clips for a full film, check the next country.
+  async function chooseCountry() {
+    const countryUse = new Map();
+    for (const film of registry.films) if (film.country) countryUse.set(film.country, (countryUse.get(film.country) ?? 0) + 1);
+    const ranked = [...COUNTRY_THEMES].sort((a, b) => (countryUse.get(a.key) ?? 0) - (countryUse.get(b.key) ?? 0) || COUNTRY_THEMES.indexOf(a) - COUNTRY_THEMES.indexOf(b));
+    let best = null;
+    for (const theme of ranked) {
+      console.log(`Checking ${theme.name} for ${Math.round(targetSeconds / 60)} minutes of fresh 4K clips ...`);
+      const found = await discoverCountryClips({ theme, skipIds, targetSeconds });
+      if (!best || found.potentialSeconds > best.found.potentialSeconds) best = { theme, found };
+      if (found.potentialSeconds >= targetSeconds) return { theme, found };
+      console.log(`  ${theme.name} covers only ${(found.potentialSeconds / 60).toFixed(1)} min of fresh 4K clips. Trying the next country.`);
+    }
+    return best;
+  }
+
   if (options.plan) {
-    const clips = await discoverClips({ skipIds, need: options.clips });
+    const { theme, found } = (await chooseCountry()) ?? {};
     const music = musicCandidates[0];
     console.log(JSON.stringify({
       mode: "plan",
-      nextSlug: nextSlug(registry, options.slug),
+      nextSlug: nextSlug(registry, options.slug, theme?.key ?? null),
       filmsDone: registry.films.length,
-      newClips: clips.map((c) => ({ id: c.id, title: c.title, bytes: c.bytes, cat: c.cat })),
+      country: theme?.name ?? null,
+      newClips: (found?.clips ?? []).map((c) => ({ id: c.id, title: c.title, seconds: c.duration })),
+      potentialMinutes: Math.round(((found?.potentialSeconds ?? 0) / 60) * 10) / 10,
       music: { trackId: music.trackId, title: music.title, artist: music.artist, seconds: Math.round(music.durationSeconds ?? 0) },
       unusedMusicLeft: musicCandidates.length,
       sfxUsed: registry.usedSfx.length,
@@ -472,75 +784,78 @@ async function main(argv) {
     return;
   }
 
-  // 1. Fresh 4K clips.
-  await mkdir(LIB_DIR, { recursive: true });
-  const libSources = await readJson(LIB_SOURCES, { schemaVersion: 1, clips: [] });
-  libSources.clips ??= [];
-  const discovered = await discoverClips({ skipIds, need: Math.min(20, options.clips + 6) });
-  if (discovered.length < 8) throw new Error(`Only ${discovered.length} new 4K clips found. Need at least 8.`);
+  // 1. Pick the next country and download fresh real 4K clips for it.
+  const chosen = await chooseCountry();
+  if (!chosen || chosen.found.clips.length < 6) throw new Error("No fresh 4K country clips found on Pexels. Try again later.");
+  const { theme, found } = chosen;
+  console.log(`Country: ${theme.name}. ${found.clips.length} new 4K clips cover ${(found.potentialSeconds / 60).toFixed(1)} min before any download.`);
+
+  await mkdir(COUNTRY_DIR, { recursive: true });
+  const sources = { schemaVersion: 1, clips: [] };
   const downloaded = [];
-  for (const clip of discovered) {
-    if (downloaded.length >= options.clips) break;
-    const file = path.join(LIB_DIR, `Mixkit-${clip.id}-4k.mp4`);
+  let downloadCount = 0;
+  await pool(found.clips, 4, async (clip) => {
+    const file = path.join(COUNTRY_DIR, `Pexels-${clip.id}.mp4`);
     try {
-      if (!(await exists(file))) {
-        console.log(`  downloading ${clip.id} (${(clip.bytes / 1048576).toFixed(0)} MB) ...`);
-        await downloadFile(clip.videoUrl, file);
-      }
+      if (!(await exists(file))) await downloadClip(clip, file);
       const info = await probe(file);
       if (!info || info.width < 3840 || info.height < 2160) throw new Error(`not 4K (${info?.width}x${info?.height})`);
       const record = {
         file: path.relative(ROOT, file).replaceAll("\\", "/"),
-        mixkitId: String(clip.id),
+        pexelsId: String(clip.id),
         title: clip.title,
         description: "",
-        topic: clip.cat,
-        sourcePage: clip.page,
-        author: "Mixkit",
-        license: "Mixkit Stock Video Free License",
-        licenseUrl: "https://mixkit.co/license/#videoFree",
+        topic: clip.query,
+        sourcePage: clip.sourcePage,
+        author: clip.author,
+        license: "Pexels License",
+        licenseUrl: "https://www.pexels.com/license/",
         width: info.width,
         height: info.height,
         durationSeconds: Math.round(info.duration * 10) / 10,
         bytes: (await stat(file)).size,
         downloadedAt: new Date().toISOString(),
       };
-      libSources.clips = libSources.clips.filter((c) => String(c.mixkitId) !== String(clip.id));
-      libSources.clips.push(record);
+      sources.clips.push(record);
       downloaded.push({ ...record, absPath: file });
-      console.log(`  kept Mixkit-${clip.id} ${info.width}x${info.height} ${info.duration.toFixed(1)}s - ${clip.title}`);
+      downloadCount += 1;
+      console.log(`  [${downloadCount}] kept Pexels-${clip.id} ${info.width}x${info.height} ${info.duration.toFixed(1)}s ${(record.bytes / 1048576).toFixed(0)}MB - ${clip.title.slice(0, 55)}`);
     } catch (error) {
       await unlink(file).catch(() => {});
-      console.log(`  skip ${clip.id}: ${String(error.message).slice(0, 90)}`);
+      console.log(`  skip Pexels-${clip.id}: ${String(error.message).slice(0, 90)}`);
     }
-  }
-  await writeFile(LIB_SOURCES, `${JSON.stringify(libSources, null, 2)}\n`, "utf8");
-  if (downloaded.length < 8) throw new Error(`Only ${downloaded.length} new 4K clips downloaded. Stop for this run.`);
+  });
+  // Keep the query mix order, and only clips that downloaded.
+  const order = new Map(found.clips.map((c, i) => [String(c.id), i]));
+  downloaded.sort((a, b) => (order.get(String(a.pexelsId)) ?? 0) - (order.get(String(b.pexelsId)) ?? 0));
+  if (downloaded.length < 6) throw new Error(`Only ${downloaded.length} new 4K clips downloaded. Stop for this run.`);
+  await writeFile(COUNTRY_SOURCES, `${JSON.stringify(sources, null, 2)}\n`, "utf8");
 
-  // 2. Shot list.
+  // 2. Shot list: each new clip is one calm slow shot. Add shots until the target length.
   const shots = [];
-  const motion = ["pan_right", "pan_left"];
+  const motions = ["pan_right", "pan_left", "drift_up", "drift_down"];
   for (const clip of downloaded) {
-    const at = 0.5;
+    const at = 0.4;
     const out = Math.min(MAX_SHOT, (clip.durationSeconds - at - 0.35) / SPEED);
-    if (out < MIN_SHOT) {
-      console.log(`  skip short clip ${clip.mixkitId} (${clip.durationSeconds.toFixed(1)}s)`);
-      continue;
-    }
+    if (out < MIN_SHOT) continue;
     shots.push({
       clip: path.basename(clip.file),
+      pexelsId: String(clip.pexelsId),
       title: clip.title,
       at,
       duration: Math.round(out * 10) / 10,
       speed: SPEED,
-      motion: motion[shots.length % motion.length],
+      motion: motions[shots.length % motions.length],
     });
+    const covered = shots.reduce((sum, s) => sum + s.duration, 0) - 1 * (shots.length - 1);
+    if (covered >= targetSeconds) break;
   }
   const transition = 1;
   const totalSeconds = Math.round((shots.reduce((sum, s) => sum + s.duration, 0) - transition * (shots.length - 1)) * 10) / 10;
-  const slug = nextSlug(registry, options.slug);
+  if (totalSeconds < 23 * 60) console.log(`  warning: only ${(totalSeconds / 60).toFixed(1)} min of fresh 4K ${theme.name} clips were available today.`);
+  const slug = nextSlug(registry, options.slug, theme.key);
   const plan = freshMarketingPlan(await readJson(MARKETING_PLAN_FILE, null));
-  const packaging = buildPackaging({ slug, shots, filmNumber: registry.films.length + 1, plan });
+  const packaging = buildCountryPackaging({ slug, shots, theme, filmNumber, plan, totalSeconds, existingTitles: registry.films.map((f) => f.title) });
   if (plan) console.log(`Marketing plan ${plan.date} applied: ${(plan.tagsToAdd ?? []).join(", ") || "no extra tags"}`);
 
   // 3. Music + ambience.
@@ -565,7 +880,8 @@ async function main(argv) {
     ambience: { clips: ambience.map((a) => path.basename(a.file)), volume: 0.1 },
     sfx: { swell: "assets/sfx/finance/whoosh.wav", volume: 0.015 },
     grade: { useLut: false, lut: "assets/lut/nature-punch.cube", contrast: 1.09, saturation: 1.26, gamma: 0.98 },
-    sourceDir: "assets/footage/nature-4k",
+    sourceDir: "assets/footage/nature-country",
+    cleanupSources: true,
     shots,
   };
   await mkdir(CONFIG_DIR, { recursive: true });
@@ -580,11 +896,13 @@ async function main(argv) {
   const outDir = path.join(ROOT, "exports", "nature-4k", slug);
   const provenance = await readJson(path.join(outDir, "provenance.json"), null);
   if (!provenance?.output?.exists) throw new Error("Render finished without a final MP4.");
+  // Free disk space: the source clips are not needed after the render and thumbs.
+  for (const clip of downloaded) await unlink(clip.absPath).catch(() => {});
 
   const used = {
     clips: shots.map((s) => ({
-      kind: "mixkit",
-      id: (provenance.shots.find((p) => path.basename(p.file) === s.clip)?.file.match(/Mixkit-(\d+)-4k/) ?? [])[1] ?? s.clip,
+      kind: "pexels",
+      id: String(s.pexelsId ?? ((provenance.shots.find((p) => path.basename(p.file) === s.clip)?.file.match(/Pexels-(\d+)/) ?? [])[1] ?? s.clip)),
       usedIn: slug,
     })),
     music: { trackId: music.trackId, title: music.title, usedIn: slug },
@@ -621,12 +939,14 @@ async function main(argv) {
       publishedAt: report?.publishedAt ?? new Date().toISOString(),
       durationSeconds: provenance.durationSeconds,
       music: music.trackId,
+      country: theme.key,
+      countryName: theme.name,
     });
     registry.updatedAt = new Date().toISOString();
     await writeFile(REGISTRY_FILE, `${JSON.stringify(registry, null, 2)}\n`, "utf8");
   }
   await mkdir(path.join(ROOT, "exports", "cloud-film"), { recursive: true });
-  await writeFile(path.join(ROOT, "exports", "cloud-film", `${slug}.report.json`), `${JSON.stringify({ slug, published, report, used, music: music.trackId, shots: shots.length, totalSeconds, provenance: provenance.output }, null, 2)}\n`, "utf8");
+  await writeFile(path.join(ROOT, "exports", "cloud-film", `${slug}.report.json`), `${JSON.stringify({ slug, country: theme.name, published, report, used, music: music.trackId, shots: shots.length, totalSeconds, provenance: provenance.output }, null, 2)}\n`, "utf8");
   console.log(JSON.stringify({ done: true, slug, published, url: report?.url ?? null, registryUpdated: published }, null, 2));
 }
 

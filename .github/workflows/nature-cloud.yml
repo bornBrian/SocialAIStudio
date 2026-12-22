@@ -1,9 +1,10 @@
 name: Drift Into Nature - cloud 4K film (create + upload)
 
 # Runs fully online on GitHub Actions (no PC needed).
-#   1. Finds NEW real 4K Mixkit nature clips that are not in data/nature/registry.json
-#   2. Downloads unused music + ambience, renders a 4K film, uploads it to YouTube
-#   3. Saves the used scenes to the registry and keeps the film for the live stream workflow
+#   1. Picks the next country (fewest films so far) and finds NEW real 4K Pexels
+#      clips for it that are not in data/nature/registry.json
+#   2. Downloads unused music + ambience, renders a 24+ minute 4K film, uploads it
+#   3. Saves the used scenes (Pexels ids) to the registry and keeps the film for the live workflow
 #   4. Deletes older film caches, so only today's new film stays in the cache
 #
 # Every day at 04:00 UTC (07:00 East Africa Time) a fresh film is made. The live
@@ -24,10 +25,10 @@ on:
         required: true
         default: false
         type: boolean
-      clips:
-        description: "Number of new 4K clips in the film (5-20)"
+      minutes:
+        description: "Minimum film length in minutes (5-40, default 24)"
         required: true
-        default: "12"
+        default: "24"
         type: string
 
 permissions:
@@ -48,12 +49,16 @@ jobs:
       NATURE_YOUTUBE_CLIENT_ID: ${{ secrets.NATURE_YOUTUBE_CLIENT_ID }}
       NATURE_YOUTUBE_CLIENT_SECRET: ${{ secrets.NATURE_YOUTUBE_CLIENT_SECRET }}
       NATURE_YOUTUBE_REFRESH_TOKEN: ${{ secrets.NATURE_YOUTUBE_REFRESH_TOKEN }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
       PREMIUM_ENCODER: libx264
       PREMIUM_X264_PRESET: veryfast
-      PREMIUM_X264_CRF: "20"
+      PREMIUM_X264_CRF: "22"
+      PREMIUM_SHOT_CONCURRENCY: "3"
+      PREMIUM_GROUP_CONCURRENCY: "2"
+      PREMIUM_CORES: "4"
       PREMIUM_TITLE_FONT: /usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf
       PREMIUM_SUB_FONT: /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
-      CLIPS: ${{ github.event_name == 'workflow_dispatch' && inputs.clips || '12' }}
+      MINUTES: ${{ github.event_name == 'workflow_dispatch' && inputs.minutes || '24' }}
 
     steps:
       - name: Check out repository
@@ -100,7 +105,7 @@ jobs:
       - name: Make the next 4K film (fresh scenes, unused music, render, upload)
         run: |
           set -euo pipefail
-          node deploy/nature-cloud-film.mjs --auto --publish --clips "$CLIPS" 2>&1 | tee film-run.log
+          node deploy/nature-cloud-film.mjs --auto --publish --minutes "$MINUTES" 2>&1 | tee film-run.log
 
       - name: Keep the new film for the live stream workflow
         run: |
@@ -108,8 +113,11 @@ jobs:
           mkdir -p cache/live-films
           for f in exports/nature-4k/*/*-2160p.mp4; do
             [ -s "$f" ] || continue
-            cp "$f" "cache/live-films/$(basename "$f")"
+            mv "$f" "cache/live-films/$(basename "$f")"
           done
+          # Free disk space before the cache save.
+          rm -rf tmp/premium
+          rm -f assets/footage/nature-country/*.mp4 || true
           ls -lh cache/live-films
 
       - name: Save the live film cache
