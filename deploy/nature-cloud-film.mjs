@@ -381,35 +381,58 @@ function nextSlug(registry, requested, countryKey = null) {
   return `nature-4k-vol-${max + 1}${countryKey ? `-${countryKey}` : ""}`;
 }
 
-/** Pexels search API (same free public web key as deploy/fetch-pexels-footage.mjs). */
-async function pexelsSearch(query, page) {
-  const url = `https://www.pexels.com/en-us/api/v3/search/videos?query=${encodeURIComponent(query)}&orientation=landscape&size=medium&per_page=24&page=${page}`;
-  const key = process.env.PEXELS_API_KEY || PEXELS_WEB_KEY;
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    try {
-      const res = await fetch(url, {
-        headers: { "User-Agent": UA, Accept: "application/json", "Secret-Key": key },
-        signal: AbortSignal.timeout(25_000),
-      });
-      if (!res.ok) {
-        await sleep(800);
-        continue;
-      }
-      const json = await res.json();
-      return json.data ?? [];
-    } catch {
-      await sleep(800);
-    }
+const pexelsNotes = { count: 0 };
+function notePexels(message) {
+  if (pexelsNotes.count < 4) console.log(`  Pexels note: ${String(message).slice(0, 180)}`);
+  pexelsNotes.count += 1;
+}
+
+/** GET JSON with Node fetch, then curl as a fallback (some hosts reset Node fetch). */
+async function pexelsFetchJson(url, headers) {
+  try {
+    const res = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/json", ...headers }, signal: AbortSignal.timeout(25_000) });
+    if (res.ok) return await res.json();
+    notePexels(`HTTP ${res.status} ${url.slice(0, 70)}`);
+  } catch (error) {
+    notePexels(`fetch ${String(error?.message ?? error).slice(0, 90)}`);
   }
-  // curl fallback: Node fetch sometimes resets on this host.
+  try {
+    const args = ["-sS", "-m", "25", "-A", UA, "-H", "Accept: application/json"];
+    for (const [name, value] of Object.entries(headers)) args.push("-H", `${name}: ${value}`);
+    const text = execFileSync("curl", [...args, url], { encoding: "utf8", maxBuffer: 30e6, timeout: 30_000 });
+    return JSON.parse(text);
+  } catch (error) {
+    notePexels(`curl ${String(error?.message ?? error).slice(0, 90)}`);
+    return null;
+  }
+}
+
+/** Pexels search: public web API first, then the official API with PEXELS_API_KEY. */
+async function pexelsSearch(query, page) {
   for (let attempt = 0; attempt < 2; attempt += 1) {
-    try {
-      const text = execFileSync("curl", ["-sS", "-m", "25", "-A", UA, "-H", "Accept: application/json", "-H", `Secret-Key: ${key}`, url], { encoding: "utf8", maxBuffer: 30e6, timeout: 30_000 });
-      const json = JSON.parse(text);
-      return json.data ?? [];
-    } catch {
-      await sleep(900);
-    }
+    const json = await pexelsFetchJson(`https://www.pexels.com/en-us/api/v3/search/videos?query=${encodeURIComponent(query)}&orientation=landscape&size=medium&per_page=24&page=${page}`, { "Secret-Key": PEXELS_WEB_KEY });
+    if (Array.isArray(json?.data)) return json.data;
+    await sleep(500);
+  }
+  const key = String(process.env.PEXELS_API_KEY ?? "").trim();
+  if (key) {
+    const json = await pexelsFetchJson(`https://api.pexels.com/videos/search?query=${encodeURIComponent(query)}&orientation=landscape&size=medium&per_page=24&page=${page}`, { Authorization: key });
+    const videos = Array.isArray(json?.videos) ? json.videos : [];
+    return videos.map((v) => {
+      const tail = String(v.url ?? "").split("/").filter(Boolean).pop() ?? `video-${v.id}`;
+      const slug = tail.replace(/-?\d+$/, "") || "video";
+      return {
+        id: v.id,
+        attributes: {
+          id: v.id,
+          duration: v.duration,
+          title: slug.replace(/-/g, " "),
+          slug,
+          user: { first_name: v.user?.name ?? "", last_name: "" },
+          video: { video_files: v.video_files ?? [] },
+        },
+      };
+    });
   }
   return [];
 }
