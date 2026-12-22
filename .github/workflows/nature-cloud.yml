@@ -26,9 +26,9 @@ on:
         default: false
         type: boolean
       minutes:
-        description: "Minimum film length in minutes (5-40, default 24)"
+        description: "Minimum film length in minutes (5-40, default 26)"
         required: true
-        default: "24"
+        default: "26"
         type: string
 
 permissions:
@@ -58,7 +58,7 @@ jobs:
       PREMIUM_CORES: "4"
       PREMIUM_TITLE_FONT: /usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf
       PREMIUM_SUB_FONT: /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
-      MINUTES: ${{ github.event_name == 'workflow_dispatch' && inputs.minutes || '24' }}
+      MINUTES: ${{ github.event_name == 'workflow_dispatch' && inputs.minutes || '26' }}
 
     steps:
       - name: Check out repository
