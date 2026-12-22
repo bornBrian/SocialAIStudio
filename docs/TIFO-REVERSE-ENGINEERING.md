@@ -83,6 +83,23 @@ Invidious mirror for study only. We do not reuse any of it.
 | End screen | Yellow credits panel + black subscribe box + watch-next boxes + URL. |
 | Continuous low music + quiet SFX | Keep music at ~0.10 volume; add simple whoosh SFX at scene changes if we can. |
 
+## 4b. Exact colours measured from frames
+
+| Scene time | Background | Hex (approx) |
+| --- | --- | --- |
+| 0 s (forest) | Dark green | #337640 |
+| 30 s (stats card) | Magenta + yellow circle | #C52A63 / #FADF5A |
+| 54 s (desk) | Grey desk + wood | #575757 / #C6976A |
+| 92 s (pitch) | Dark pitch | #1D1D1D |
+| 207 s (search) | Pink + white card | #C52A63 / #FFFFFF |
+| 348 s (blue stats) | Blue | #0B7ECF |
+| 374 s (end screen) | Yellow panel | #F6DE5A |
+
+## 4c. Hard cuts detected by ffmpeg (scene > 0.1)
+
+91.04, 140.50, 206.21, 206.25, 369.08, 369.13, 372.75, 376.83 s.
+All other changes are fades/crossfades, not hard cuts.
+
 ## 5. Limits
 
 - The illustrations are by Henry Cooke and are copyrighted. We study them for

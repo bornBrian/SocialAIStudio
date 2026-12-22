@@ -25,7 +25,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const VIDEO_APP = path.join(ROOT, "apps", "football-video");
 const FPS = 30;
-const ALLOWED_LAYOUTS = new Set(["title_card", "photo_full", "photo_right", "headline_wall", "stat_burst", "tactic_board", "doc_stamp", "split_two", "end_card"]);
+const ALLOWED_LAYOUTS = new Set(["title_card", "photo_full", "photo_right", "headline_wall", "stat_burst", "tactic_board", "doc_stamp", "split_two", "end_card", "stats_card", "search_mockup"]);
 
 function parseArgs(argv) {
   const options = { slug: null, storyboard: null, out: null, engine: "kokoro", workers: 1, skipRender: false, voiceOnly: false };
@@ -133,7 +133,7 @@ async function main() {
   };
 
   // 3. Timeline + render story.
-  const lead = 0.25;
+  const lead = 0.15;
   const tail = 0.45;
   const minScene = 3.2;
   let cursor = 0;
@@ -154,6 +154,7 @@ async function main() {
       palette: v.palette,
       photoSrc: assetPath(v.photo),
       photo2Src: assetPath(v.photo2),
+      voiceDuration: voiceScene.durationSeconds,
     };
     for (const key of ["kicker", "lines", "word", "caption", "badge", "values", "note", "headlines", "markers", "arrows", "boardLabel", "question", "cta", "tag", "photoCaption", "photo2Caption"]) {
       if (v[key] !== undefined) rs[key] = v[key];
