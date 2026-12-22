@@ -44,7 +44,7 @@ Required repository variable to turn on scheduled uploads:
 `NATURE_CLOUD_LIVE = true`.
 
 Manual run: Actions > "Drift Into Nature - cloud 4K film" > Run workflow >
-`publish = true` > `minutes = 24` (5-40).
+`publish = true` > `minutes = 26` (5-40).
 
 ## 2. Cloud live stream (GitHub Actions)
 
