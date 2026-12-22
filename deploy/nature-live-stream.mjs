@@ -223,8 +223,10 @@ function broadcastBody({ title, description, privacy, categoryId }) {
     contentDetails: {
       enableAutoStart: true,
       enableAutoStop: true,
-      enableDvr: false,
-      recordFromStart: false,
+      // YouTube no longer lets most channels turn off DVR/recording (403
+      // disableRecordingNotAllowed). Keep both on so the broadcast is created.
+      enableDvr: true,
+      recordFromStart: true,
       startWithSlate: false,
       latencyPreference: "normal",
     },
