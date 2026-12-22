@@ -39,6 +39,7 @@ function parseArgs(argv) {
   const options = {
     check: false,
     live: false,
+    chain: false,
     hours: 6,
     title: DEFAULT_TITLE,
     description: "",
@@ -53,6 +54,7 @@ function parseArgs(argv) {
     if (key === "--check") options.check = true;
     else if (key === "--live") options.live = true;
     else if (key === "--dry-run") options.live = false;
+    else if (key === "--chain") options.chain = true;
     else if (key === "--hours") options.hours = Number(argv[++i]) || 6;
     else if (key === "--title") options.title = String(argv[++i] ?? "").slice(0, 100);
     else if (key === "--description") options.description = String(argv[++i] ?? "");
@@ -183,6 +185,19 @@ async function readLiveState() {
   }
 }
 
+async function writeLiveState(state) {
+  await mkdir(path.dirname(LIVE_STATE_FILE), { recursive: true });
+  await writeFile(LIVE_STATE_FILE, `${JSON.stringify(state, null, 2)}\n`, "utf8");
+}
+
+/** The 24h window starts at 16:00 UTC (19:00 EAT) and ends 24 hours later. */
+function chainWindow(now = Date.now()) {
+  const start = new Date(now);
+  start.setUTCHours(16, 0, 0, 0);
+  if (start.getTime() > now) start.setUTCDate(start.getUTCDate() - 1);
+  return { start, end: new Date(start.getTime() + 24 * 3600_000) };
+}
+
 async function ensureReusableStream(token, title) {
   const state = await readLiveState();
   if (state.reusableStreamId) {
@@ -211,7 +226,7 @@ async function ensureReusableStream(token, title) {
   return { id, created: true };
 }
 
-function broadcastBody({ title, description, privacy, categoryId }) {
+function broadcastBody({ title, description, privacy, categoryId, autoStop = true }) {
   return {
     snippet: {
       title: title.slice(0, 100),
@@ -222,7 +237,8 @@ function broadcastBody({ title, description, privacy, categoryId }) {
     status: { privacyStatus: privacy, selfDeclaredMadeForKids: false },
     contentDetails: {
       enableAutoStart: true,
-      enableAutoStop: true,
+      // Chain mode keeps the broadcast live while the next cloud block starts.
+      enableAutoStop: autoStop,
       // YouTube no longer lets most channels turn off DVR/recording (403
       // disableRecordingNotAllowed). Keep both on so the broadcast is created.
       enableDvr: true,
@@ -339,11 +355,14 @@ async function main(argv) {
   const liveGate = env.NATURE_LIVE === "true";
   const live = options.live && liveGate;
   const hours = Math.max(0.1, Number(options.hours) || 6);
+  const window = options.chain ? chainWindow() : null;
   const plan = {
     mode: live ? "live" : "dry-run",
     liveGate,
+    chain: options.chain,
+    window: window ? { start: window.start.toISOString(), end: window.end.toISOString() } : null,
     hours,
-    endsAt: new Date(Date.now() + hours * 3600_000).toISOString(),
+    endsAt: new Date(Math.min(Date.now() + hours * 3600_000, window ? window.end.getTime() : Infinity)).toISOString(),
     title: options.title,
     privacy: options.privacy,
     films: films.map((f) => ({ file: path.relative(ROOT, f.file).replaceAll("\\", "/"), bytes: f.bytes })),
@@ -372,28 +391,77 @@ async function main(argv) {
     throw new Error("YouTube did not return an RTMP ingestion address for the stream.");
   }
 
-  const created = await api(tokenHolder.accessToken, "POST", `${RUNTIME_API}?part=snippet,status,contentDetails`, broadcastBody({
-    title: options.title,
-    description: options.description || `${options.title}\n\nCalm 4K nature scenes with a soft ambient score. No talking. Presented in 4K UHD (3840x2160). Footage is licensed stock, edited for Drift Into Nature.`,
-    privacy: options.privacy,
-    categoryId: options.categoryId,
-  }));
-  if (!created.ok || !created.payload?.id) {
-    throw new Error(explainLiveError(created) ?? `Could not create the live broadcast: ${errorText(created)}`);
+  // Chain mode: one broadcast lives for the whole 24h window (16:00 to 16:00
+  // UTC). The first cloud block creates it; later blocks reconnect to the same
+  // stream key and continue it, so viewers keep one watch page all day.
+  const liveState = await readLiveState();
+  let broadcastId = null;
+  let resumed = false;
+  let streamTitle = options.title;
+  if (window && liveState.activeBroadcast?.id && liveState.activeBroadcast.windowEnd === window.end.toISOString()) {
+    const current = await pollBroadcast(tokenHolder, creds, liveState.activeBroadcast.id);
+    if (current.ok && ["created", "ready", "live", "testing"].includes(current.status)) {
+      broadcastId = liveState.activeBroadcast.id;
+      resumed = true;
+      streamTitle = liveState.activeBroadcast.title || options.title;
+      console.log(`Continuing the 24h broadcast: https://www.youtube.com/watch?v=${broadcastId} (status ${current.status})`);
+    }
   }
-  const broadcastId = created.payload.id;
-  const bound = await api(tokenHolder.accessToken, "POST", `${RUNTIME_API}/bind?part=id,contentDetails&id=${encodeURIComponent(broadcastId)}&streamId=${encodeURIComponent(stream.id)}`);
-  if (!bound.ok) {
-    await api(tokenHolder.accessToken, "DELETE", `${RUNTIME_API}?id=${encodeURIComponent(broadcastId)}`).catch(() => {});
-    throw new Error(`Could not bind the stream to the broadcast: ${errorText(bound)}`);
+  if (liveState.activeBroadcast?.id && liveState.activeBroadcast.id !== broadcastId) {
+    const old = await pollBroadcast(tokenHolder, creds, liveState.activeBroadcast.id);
+    if (old.ok && old.status && !["complete", "revoked"].includes(old.status)) {
+      await api(tokenHolder.accessToken, "POST", `${RUNTIME_API}/transition?part=status&broadcastStatus=complete&id=${encodeURIComponent(liveState.activeBroadcast.id)}`).catch(() => {});
+    }
   }
-  console.log(`Broadcast created on ${channelName}: https://www.youtube.com/watch?v=${broadcastId} (stream ${stream.created ? "created" : "reused"}, going live in a few seconds)`);
+
+  if (!broadcastId) {
+    const makeBody = (autoStop) => broadcastBody({
+      title: options.title,
+      description: options.description || `${options.title}\n\nCalm 4K nature scenes with a soft ambient score. No talking. Presented in 4K UHD (3840x2160). Footage is licensed stock, edited for Drift Into Nature.`,
+      privacy: options.privacy,
+      categoryId: options.categoryId,
+      autoStop,
+    });
+    let created = await api(tokenHolder.accessToken, "POST", `${RUNTIME_API}?part=snippet,status,contentDetails`, makeBody(!options.chain));
+    if (!created.ok && options.chain) {
+      // Some channels refuse autoStop=false. Fall back: the broadcast closes when
+      // a block ends, and the next block opens a new one for the rest of the day.
+      console.log(`Could not keep the broadcast open between blocks (${errorText(created)}). Falling back to auto stop.`);
+      created = await api(tokenHolder.accessToken, "POST", `${RUNTIME_API}?part=snippet,status,contentDetails`, makeBody(true));
+    }
+    if (!created.ok || !created.payload?.id) {
+      throw new Error(explainLiveError(created) ?? `Could not create the live broadcast: ${errorText(created)}`);
+    }
+    broadcastId = created.payload.id;
+    const bound = await api(tokenHolder.accessToken, "POST", `${RUNTIME_API}/bind?part=id,contentDetails&id=${encodeURIComponent(broadcastId)}&streamId=${encodeURIComponent(stream.id)}`);
+    if (!bound.ok) {
+      await api(tokenHolder.accessToken, "DELETE", `${RUNTIME_API}?id=${encodeURIComponent(broadcastId)}`).catch(() => {});
+      throw new Error(`Could not bind the stream to the broadcast: ${errorText(bound)}`);
+    }
+    console.log(`Broadcast created on ${channelName}: https://www.youtube.com/watch?v=${broadcastId} (stream ${stream.created ? "created" : "reused"}, going live in a few seconds)`);
+  }
+
+  if (window) {
+    await writeLiveState({
+      ...liveState,
+      reusableStreamId: stream.id,
+      activeBroadcast: {
+        id: broadcastId,
+        title: streamTitle,
+        url: `https://www.youtube.com/watch?v=${broadcastId}`,
+        windowStart: window.start.toISOString(),
+        windowEnd: window.end.toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+    });
+  }
 
   const workDir = path.join(ROOT, "tmp", "live");
   await mkdir(workDir, { recursive: true });
   const listFile = path.join(workDir, `playlist-${broadcastId}.txt`);
   await concatList(films, listFile);
   const startedAt = Date.now();
+  const endAt = window ? Math.min(startedAt + hours * 3600_000, window.end.getTime()) : startedAt + hours * 3600_000;
   const ffmpeg = startFfmpeg({ listFile, rtmpUrl: ingestion.ingestionAddress, streamKey: ingestion.streamName });
 
   let liveSeen = false;
@@ -404,7 +472,9 @@ async function main(argv) {
   try {
     while (true) {
       const elapsed = (Date.now() - startedAt) / 1000;
-      await sleep(options.pollSeconds * 1000);
+      const remainingMs = endAt - Date.now();
+      if (remainingMs <= 0) break;
+      await sleep(Math.min(options.pollSeconds * 1000, remainingMs));
       const state = await pollBroadcast(tokenHolder, creds, broadcastId);
       const ffmpegExit = await Promise.race([ffmpeg.exit, sleep(10).then(() => null)]);
       if (ffmpegExit) {
@@ -429,14 +499,22 @@ async function main(argv) {
         failure = "YouTube still shows 'ready' 3 minutes after FFmpeg started. Check the RTMP connection.";
         break;
       }
-      if (elapsed >= hours * 3600) break;
+      if (Date.now() >= endAt) break;
     }
   } finally {
     await stopFfmpeg(ffmpeg);
   }
 
+  // In chain mode a block that stops before the 24h window ends leaves the
+  // broadcast live: the next cloud block reconnects to the same stream key.
+  const windowDone = Boolean(window) && Date.now() >= window.end.getTime() - 20_000;
+  const handover = Boolean(window) && !windowDone;
+
   // Complete the broadcast if YouTube has not closed it yet.
   try {
+    if (handover) {
+      console.log("Block done before the 24h window end. The broadcast stays live for the next cloud block.");
+    } else {
     const state = await pollBroadcast(tokenHolder, creds, broadcastId);
     if (state.status && state.status !== "complete" && state.status !== "revoked") {
       let waitLeft = 120;
@@ -451,8 +529,19 @@ async function main(argv) {
         await api(tokenHolder.accessToken, "POST", `${RUNTIME_API}/transition?part=status&broadcastStatus=complete&id=${encodeURIComponent(broadcastId)}`);
       }
     }
+    }
   } catch {
     // The report still records the stream attempt.
+  }
+
+  // Clear the 24h state after the window ends so the next window starts fresh.
+  if (window && windowDone) {
+    try {
+      const latest = await readLiveState();
+      if (latest.activeBroadcast?.id === broadcastId) await writeLiveState({ ...latest, activeBroadcast: null });
+    } catch {
+      // The next block still checks the broadcast status before it resumes.
+    }
   }
 
   const report = {
@@ -467,8 +556,13 @@ async function main(argv) {
     liveSeen,
     endReason,
     failure,
+    chain: Boolean(options.chain),
+    resumed,
+    handover,
+    windowStart: window ? window.start.toISOString() : null,
+    windowEnd: window ? window.end.toISOString() : null,
     films: films.map((f) => path.relative(ROOT, f.file).replaceAll("\\", "/")),
-    title: options.title,
+    title: streamTitle,
   };
   await mkdir(REPORT_DIR, { recursive: true });
   await writeFile(path.join(REPORT_DIR, `live-${broadcastId}.json`), `${JSON.stringify(report, null, 2)}\n`, "utf8");
