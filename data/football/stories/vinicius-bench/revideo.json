@@ -1,0 +1,549 @@
+{
+  "schemaVersion": 2,
+  "channel": "footbaplays",
+  "slug": "vinicius-bench",
+  "kind": "act-1",
+  "renderer": "revideo",
+  "title": "Vinícius has a contract to 2032. Why is he on the bench?",
+  "description": "On 6 August 2026, Vinícius Júnior signed a new Real Madrid contract until 2032. Four months later, he was left on the bench again. This is the story of the 46 million euro teenager, the goals that made him one of the best players in the world, and the simple problem Madrid now face: two left wingers, one left side.\n\nIndependent illustrated football story. No match footage. Images: All-Pro Reels (CC BY-SA 2.0), Bryan Berlin (CC BY-SA 4.0), Wikimedia Commons. Music: Mixkit Stock Music Free License.\n\nSources checked 22 December 2026: Wikipedia (Vinícius Júnior); ESPN 20-21 Dec 2026; Sports Illustrated 17, 18, 21 Dec 2026; roundtable.io 22 Dec 2026; Yahoo Sports 21 Dec 2026.\n\n#football #vinicius #realmadrid",
+  "tags": [
+    "football",
+    "vinicius junior",
+    "real madrid",
+    "la liga",
+    "champions league",
+    "mourinho",
+    "mbappe",
+    "football stories",
+    "football tactics"
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Vinícius Júnior",
+      "url": "https://en.wikipedia.org/wiki/Vin%C3%ADcius_J%C3%BAnior"
+    },
+    {
+      "title": "ESPN, 20 Dec 2026: Mourinho defends Vini Jr. benching as Mbappé brace lifts Real Madrid",
+      "url": "https://news.google.com/rss/search?q=Vin%C3%ADcius+J%C3%BAnior"
+    },
+    {
+      "title": "ESPN, 21 Dec 2026: Vinícius Jr. left on the bench again for Real Madrid",
+      "url": "https://news.google.com/rss/search?q=Vin%C3%ADcius+J%C3%BAnior"
+    },
+    {
+      "title": "Sports Illustrated, 21 Dec 2026: Mourinho gives blunt explanation for benching Vinícius Jr",
+      "url": "https://news.google.com/rss/search?q=Vin%C3%ADcius+J%C3%BAnior"
+    },
+    {
+      "title": "Yahoo Sports, 21 Dec 2026: One stat shows key reason for Yan Diomandé being favoured to Vinícius Jr.",
+      "url": "https://news.google.com/rss/search?q=Vin%C3%ADcius+J%C3%BAnior"
+    },
+    {
+      "title": "roundtable.io, 22 Dec 2026: PSG eye Vinicius Junior amid uncertainty over Real Madrid future",
+      "url": "https://news.google.com/rss/search?q=Vin%C3%ADcius+J%C3%BAnior"
+    },
+    {
+      "title": "Sports Illustrated, 17 Dec 2026: Transfer Rumors: Man Utd's Vinicius Jr plan",
+      "url": "https://news.google.com/rss/search?q=Vin%C3%ADcius+J%C3%BAnior"
+    }
+  ],
+  "imageCredits": [
+    {
+      "file": "01-cc-by-sa-2-0-vinicius-jr-2018.jpg",
+      "credit": "Vinicius Jr 2018, by All-Pro Reels (CC BY-SA 2.0), Wikimedia Commons"
+    },
+    {
+      "file": "04-cc-by-sa-4-0-brahim-diaz-vinicius-junior-brazil-v-morocco-13-june-2026-12.jpg",
+      "credit": "Vinícius Júnior, Brazil v Morocco, 13 June 2026, by Bryan Berlin (CC BY-SA 4.0), Wikimedia Commons"
+    },
+    {
+      "file": "06-cc-by-sa-4-0-vinicius-junior-brazil-v-morocco-13-june-2026-93.jpg",
+      "credit": "Vinícius Júnior, Brazil v Morocco, 13 June 2026, by Bryan Berlin (CC BY-SA 4.0), Wikimedia Commons"
+    }
+  ],
+  "factChecks": [
+    {
+      "claim": "Real Madrid agreed a reported 46 million euro deal for Vinícius in 2017 when he was 16",
+      "source": "https://en.wikipedia.org/wiki/Vin%C3%ADcius_J%C3%BAnior"
+    },
+    {
+      "claim": "Vinícius scored the only goal of the 2022 Champions League final (Real Madrid 1-0 Liverpool)",
+      "source": "https://en.wikipedia.org/wiki/Vin%C3%ADcius_J%C3%BAnior"
+    },
+    {
+      "claim": "Vinícius scored in the 2024 Champions League final and was named The Best FIFA Men's Player 2024",
+      "source": "https://en.wikipedia.org/wiki/Vin%C3%ADcius_J%C3%BAnior"
+    },
+    {
+      "claim": "Vinícius reached 31 Champions League goals (second-highest Brazilian) and 31 assists (equalling Ronaldo's club record)",
+      "source": "https://en.wikipedia.org/wiki/Vin%C3%ADcius_J%C3%BAnior"
+    },
+    {
+      "claim": "On 10 October 2026 Vinícius received a four-game suspension for a red card after pulling Nathan Saliba's hair",
+      "source": "https://en.wikipedia.org/wiki/Vin%C3%ADcius_J%C3%BAnior"
+    },
+    {
+      "claim": "On 6 August 2026 Vinícius extended his contract until 30 June 2032",
+      "source": "https://en.wikipedia.org/wiki/Vin%C3%ADcius_J%C3%BAnior"
+    },
+    {
+      "claim": "In December 2026 Mourinho defended leaving Vinícius on the bench as Mbappé scored twice; reports linked PSG, Man Utd and Arsenal",
+      "source": "https://news.google.com/rss/search?q=Vin%C3%ADcius+J%C3%BAnior"
+    }
+  ],
+  "music": {
+    "trackId": "mixkit-614",
+    "volume": 0.16
+  },
+  "scenes": [
+    {
+      "scene_id": 1,
+      "chapter": "Cold open",
+      "narration": "On the sixth of August, 2026, Real Madrid tied Vinícius Júnior to the club until 2032.",
+      "visual": {
+        "layout": "title_card",
+        "palette": "pink",
+        "kicker": "REAL MADRID • 6 AUGUST 2026",
+        "lines": [
+          "TIED TO",
+          "2032."
+        ],
+        "word": "2032",
+        "caption": "Vinícius Júnior signed a new Real Madrid contract, running to 30 June 2032."
+      }
+    },
+    {
+      "scene_id": 2,
+      "chapter": "Cold open",
+      "narration": "Four months later, he watched from the bench. So what changed?",
+      "visual": {
+        "layout": "photo_full",
+        "palette": "pink",
+        "kicker": "FOUR MONTHS LATER • DECEMBER 2026",
+        "word": "BENCHED?",
+        "caption": "Vinícius Jr. was left on the bench again for Real Madrid (ESPN, 21 Dec 2026).",
+        "photo": {
+          "file": "06-cc-by-sa-4-0-vinicius-junior-brazil-v-morocco-13-june-2026-93.jpg",
+          "treatment": "ink"
+        }
+      }
+    },
+    {
+      "scene_id": 3,
+      "chapter": "Cold open",
+      "narration": "In December, Mourinho left him on the bench again. Kylian Mbappé scored twice.",
+      "visual": {
+        "layout": "headline_wall",
+        "palette": "navy",
+        "kicker": "DECEMBER 2026",
+        "word": "BENCHED AGAIN",
+        "caption": "Mourinho defended the call. Mbappé scored twice.",
+        "headlines": [
+          {
+            "source": "ESPN • 20 DEC",
+            "text": "Mourinho defends Vini Jr. benching as Mbappé brace lifts Real Madrid"
+          },
+          {
+            "source": "ESPN • 21 DEC",
+            "text": "Vinícius Jr. left on the bench again for Real Madrid"
+          },
+          {
+            "source": "SPORTS ILLUSTRATED • 21 DEC",
+            "text": "Mourinho gives blunt explanation for benching Vinícius Jr"
+          }
+        ]
+      }
+    },
+    {
+      "scene_id": 4,
+      "chapter": "The question",
+      "narration": "The result bought Mourinho time. The question did not go away: why bench the star you paid millions for?",
+      "visual": {
+        "layout": "photo_right",
+        "palette": "yellow",
+        "kicker": "THE QUESTION",
+        "lines": [
+          "WHY BENCH",
+          "HIM?"
+        ],
+        "badge": "€46M",
+        "caption": "Madrid agreed a reported €46 million deal for him in 2017.",
+        "photo": {
+          "file": "04-cc-by-sa-4-0-brahim-diaz-vinicius-junior-brazil-v-morocco-13-june-2026-12.jpg",
+          "treatment": "noir"
+        }
+      }
+    },
+    {
+      "scene_id": 5,
+      "chapter": "The bet",
+      "narration": "Go back to 2017. Madrid agreed a reported forty-six million euro deal with Flamengo. Vinícius was sixteen years old.",
+      "visual": {
+        "layout": "photo_right",
+        "palette": "magenta",
+        "kicker": "FLAMENGO • 2017",
+        "lines": [
+          "SIXTEEN.",
+          "€46 MILLION."
+        ],
+        "caption": "Real Madrid agreed a reported €46m deal with Flamengo for a 16-year-old.",
+        "photo": {
+          "file": "01-cc-by-sa-2-0-vinicius-jr-2018.jpg",
+          "treatment": "blue"
+        }
+      }
+    },
+    {
+      "scene_id": 6,
+      "chapter": "The bet",
+      "narration": "The bet looked reckless then. It looked like genius five years later.",
+      "visual": {
+        "layout": "title_card",
+        "palette": "teal",
+        "kicker": "THE BET",
+        "lines": [
+          "RECKLESS",
+          "THEN GENIUS."
+        ],
+        "caption": "Five years later, the teenager was scoring in Champions League finals."
+      }
+    },
+    {
+      "scene_id": 7,
+      "chapter": "The proof",
+      "narration": "In 2022, his goal won Madrid the Champions League final: one nil against Liverpool.",
+      "visual": {
+        "layout": "stat_burst",
+        "palette": "blue",
+        "kicker": "CHAMPIONS LEAGUE FINAL • 2022",
+        "values": [
+          {
+            "value": "1–0",
+            "label": "Real Madrid v Liverpool"
+          }
+        ],
+        "caption": "Vinícius scored the only goal of the final."
+      }
+    },
+    {
+      "scene_id": 8,
+      "chapter": "The proof",
+      "narration": "In 2024, he scored in the final again, and was named The Best FIFA Men's Player.",
+      "visual": {
+        "layout": "photo_right",
+        "palette": "navy",
+        "kicker": "2024",
+        "lines": [
+          "THE BEST,",
+          "2024."
+        ],
+        "badge": "2022 + 2024",
+        "caption": "He scored in the 2024 Champions League final and was named The Best FIFA Men's Player.",
+        "photo": {
+          "file": "04-cc-by-sa-4-0-brahim-diaz-vinicius-junior-brazil-v-morocco-13-june-2026-12.jpg",
+          "treatment": "gold"
+        }
+      }
+    },
+    {
+      "scene_id": 9,
+      "chapter": "The proof",
+      "narration": "By 2026, he had thirty-one Champions League goals and thirty-one assists. Only Neymar has more goals in the competition among Brazilians.",
+      "visual": {
+        "layout": "stat_burst",
+        "palette": "pink",
+        "kicker": "CHAMPIONS LEAGUE • REAL MADRID",
+        "values": [
+          {
+            "value": "31",
+            "label": "Goals • second-highest Brazilian in the competition"
+          },
+          {
+            "value": "31",
+            "label": "Assists • equals Cristiano Ronaldo's club record"
+          }
+        ],
+        "caption": "Only Neymar has more Champions League goals among Brazilian players."
+      }
+    },
+    {
+      "scene_id": 10,
+      "chapter": "The problem",
+      "narration": "So this was never a question of quality. It is a question of fit.",
+      "visual": {
+        "layout": "title_card",
+        "palette": "navy",
+        "kicker": "SO WHAT IS WRONG?",
+        "lines": [
+          "NOT QUALITY.",
+          "FIT."
+        ],
+        "caption": "At Madrid, the problem is not how well he plays. It is where he plays."
+      }
+    },
+    {
+      "scene_id": 11,
+      "chapter": "The problem",
+      "narration": "Look at the left side. Vinícius starts wide and cuts inside. Mbappé wants the same grass.",
+      "visual": {
+        "layout": "tactic_board",
+        "palette": "cream",
+        "kicker": "THE LEFT SIDE",
+        "lines": [
+          "TWO LEFT WINGERS.",
+          "ONE LEFT SIDE."
+        ],
+        "boardLabel": "REAL MADRID • 4-3-3",
+        "caption": "Vinícius starts wide and cuts inside. Mbappé wants the same grass.",
+        "markers": [
+          {
+            "x": 6,
+            "y": 50,
+            "label": "GK",
+            "team": "away"
+          },
+          {
+            "x": 20,
+            "y": 82,
+            "label": "RB",
+            "team": "away"
+          },
+          {
+            "x": 18,
+            "y": 62,
+            "label": "CB",
+            "team": "away"
+          },
+          {
+            "x": 18,
+            "y": 38,
+            "label": "CB",
+            "team": "away"
+          },
+          {
+            "x": 20,
+            "y": 18,
+            "label": "LB",
+            "team": "away"
+          },
+          {
+            "x": 40,
+            "y": 68,
+            "label": "CM",
+            "team": "away"
+          },
+          {
+            "x": 36,
+            "y": 50,
+            "label": "DM",
+            "team": "away"
+          },
+          {
+            "x": 40,
+            "y": 32,
+            "label": "CM",
+            "team": "away"
+          },
+          {
+            "x": 62,
+            "y": 82,
+            "label": "RW",
+            "team": "away"
+          },
+          {
+            "x": 64,
+            "y": 18,
+            "label": "VINI",
+            "team": "home",
+            "highlight": true
+          },
+          {
+            "x": 74,
+            "y": 46,
+            "label": "MBAPPÉ",
+            "team": "home",
+            "highlight": true
+          }
+        ],
+        "arrows": [
+          {
+            "x1": 64,
+            "y1": 18,
+            "x2": 84,
+            "y2": 38,
+            "curve": 10
+          },
+          {
+            "x1": 74,
+            "y1": 46,
+            "x2": 84,
+            "y2": 28,
+            "curve": -6
+          }
+        ]
+      }
+    },
+    {
+      "scene_id": 12,
+      "chapter": "The problem",
+      "narration": "By December, one stat was used to justify picking a younger man. Yan Diomandé.",
+      "visual": {
+        "layout": "stat_burst",
+        "palette": "yellow",
+        "kicker": "DECEMBER 2026 • THE STAT",
+        "values": [
+          {
+            "value": "ONE STAT",
+            "label": "Why Yan Diomandé was favoured ahead of Vinícius Jr."
+          }
+        ],
+        "caption": "Yahoo Sports, 21 Dec 2026: one stat shows the key reason Diomandé was favoured at Real Madrid."
+      }
+    },
+    {
+      "scene_id": 13,
+      "chapter": "The problem",
+      "narration": "Then remember October. Vinícius was sent off for pulling an opponent's hair. Four games suspended.",
+      "visual": {
+        "layout": "photo_right",
+        "palette": "red",
+        "kicker": "10 OCTOBER 2026",
+        "lines": [
+          "FOUR GAMES",
+          "GONE."
+        ],
+        "badge": "RED CARD",
+        "caption": "Sent off for pulling an opponent's hair. Suspended for four games.",
+        "photo": {
+          "file": "06-cc-by-sa-4-0-vinicius-junior-brazil-v-morocco-13-june-2026-93.jpg",
+          "treatment": "magenta"
+        }
+      }
+    },
+    {
+      "scene_id": 14,
+      "chapter": "The problem",
+      "narration": "Add it all up: the bet, the goals, the suspension, and a manager under pressure.",
+      "visual": {
+        "layout": "split_two",
+        "palette": "cream",
+        "lines": [
+          "ADD IT UP."
+        ],
+        "caption": "The bet, the goals, the ban, and a manager under pressure.",
+        "photoCaption": "2017 • THE €46M BET",
+        "photo2Caption": "2026 • THE BENCH",
+        "photo": {
+          "file": "01-cc-by-sa-2-0-vinicius-jr-2018.jpg",
+          "treatment": "original"
+        },
+        "photo2": {
+          "file": "04-cc-by-sa-4-0-brahim-diaz-vinicius-junior-brazil-v-morocco-13-june-2026-12.jpg",
+          "treatment": "original"
+        }
+      }
+    },
+    {
+      "scene_id": 15,
+      "chapter": "The reports",
+      "narration": "No wonder the reports are loud. PSG eye him. Manchester United have a plan. Arsenal are mentioned too.",
+      "visual": {
+        "layout": "headline_wall",
+        "palette": "red",
+        "kicker": "22 DECEMBER 2026 • THE REPORTS",
+        "word": "THE REPORTS",
+        "caption": "Reports link PSG, Manchester United and Arsenal with the winger.",
+        "headlines": [
+          {
+            "source": "ROUNDTABLE.IO • 22 DEC",
+            "text": "PSG Eye Vinicius Junior Amid Uncertainty Over Real Madrid Future"
+          },
+          {
+            "source": "SPORTS ILLUSTRATED • 17 DEC",
+            "text": "Transfer Rumors: Man Utd's Vinicius Jr Plan"
+          },
+          {
+            "source": "SPORTS ILLUSTRATED • 18 DEC",
+            "text": "Vinicius Jr Swerves Arsenal in Real Madrid Exit"
+          }
+        ]
+      }
+    },
+    {
+      "scene_id": 16,
+      "chapter": "The turn",
+      "narration": "But here is the wall: Madrid signed him until 2032. If they do not need him, why lock him down for six more years?",
+      "visual": {
+        "layout": "doc_stamp",
+        "palette": "navy",
+        "kicker": "THE TURN",
+        "lines": [
+          "WHY LOCK HIM",
+          "UNTIL 2032?"
+        ],
+        "word": "2032",
+        "caption": "Signed 6 August 2026. Runs to 30 June 2032."
+      }
+    },
+    {
+      "scene_id": 17,
+      "chapter": "The turn",
+      "narration": "That is the real problem. Madrid hold the contract. Vinícius holds the talent.",
+      "visual": {
+        "layout": "title_card",
+        "palette": "yellow",
+        "kicker": "THE REAL PROBLEM",
+        "lines": [
+          "THEY HOLD",
+          "THE CONTRACT.",
+          "HE HOLDS THE TALENT."
+        ],
+        "caption": "One side has the pen. The other side has the feet."
+      }
+    },
+    {
+      "scene_id": 18,
+      "chapter": "The question",
+      "narration": "One of them must move. The other must explain why.",
+      "visual": {
+        "layout": "title_card",
+        "palette": "red",
+        "kicker": "SO WHAT NEXT?",
+        "lines": [
+          "ONE MUST MOVE.",
+          "ONE MUST EXPLAIN."
+        ],
+        "caption": "A comeback at Madrid, or the biggest sale of the summer?"
+      }
+    },
+    {
+      "scene_id": 19,
+      "chapter": "The question",
+      "narration": "So what comes next: a comeback at Real Madrid, or the biggest sale of the summer? Tell me in the comments.",
+      "visual": {
+        "layout": "end_card",
+        "palette": "cream",
+        "question": "COMEBACK AT MADRID?\nOR THE BIGGEST SALE OF THE SUMMER?",
+        "cta": "TELL ME IN THE COMMENTS",
+        "tag": "Independent illustrated story • No match footage • Photos: All-Pro Reels (CC BY-SA 2.0), Bryan Berlin (CC BY-SA 4.0), Wikimedia Commons"
+      }
+    }
+  ],
+  "thumbnail": {
+    "headline": "BENCHED?",
+    "subline": "Vinícius • 2032 • Why?",
+    "tag": "THE STORY",
+    "style": "center",
+    "mood": "dark",
+    "images": [
+      "04-cc-by-sa-4-0-brahim-diaz-vinicius-junior-brazil-v-morocco-13-june-2026-12.jpg",
+      "06-cc-by-sa-4-0-vinicius-junior-brazil-v-morocco-13-june-2026-93.jpg",
+      "01-cc-by-sa-2-0-vinicius-jr-2018.jpg"
+    ],
+    "treatments": [
+      "original",
+      "original",
+      "original"
+    ]
+  }
+}

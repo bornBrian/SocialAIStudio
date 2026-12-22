@@ -1,0 +1,1350 @@
+{
+  "generatedAt": "2026-12-22T17:45:00.239Z",
+  "windowHours": 48,
+  "queries": 20,
+  "totalHeadlines": 461,
+  "clusters": [
+    {
+      "entities": [
+        "Transfer"
+      ],
+      "score": 254.7,
+      "mentions24h": 47,
+      "mentions48h": 58,
+      "sourceCount": 34,
+      "sources": [
+        "Sky Sports",
+        "ESPN",
+        "CBS Sports",
+        "Yahoo Sports",
+        "BBC",
+        "Sportskeeda",
+        "Football London",
+        "Sports Illustrated"
+      ],
+      "tensionWords": [
+        "deal",
+        "record",
+        "returns",
+        "exit",
+        "bid",
+        "return",
+        "bench",
+        "leaving"
+      ],
+      "titleIdeas": [
+        "What is really going on at Transfer?",
+        "The Transfer story nobody is telling you straight",
+        "The real story: Man Utd transfer news: Ivan Toney among striker targets as United consider January move for Al Ahli forward"
+      ],
+      "headlines": [
+        {
+          "title": "Man Utd transfer news: Ivan Toney among striker targets as United consider January move for Al Ahli forward",
+          "source": "Sky Sports",
+          "published": "2026-12-22T17:24:07.000Z",
+          "hoursAgo": 0.3,
+          "query": "manchester united",
+          "link": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxOUjRISS0zOGlXT1FjTndOZ0dCMlkwSl9jN3VHNVV0YUxUZ1BjR3hVOE5zaWJrTG02XzlYa2R0aU5CLS1DdXhvcDE1RFNDS1BCQmt5UWF4ekMwa1BxRElaaW03clNFQnZJb2c2VGdCbU1fcm5Zem9fMFhSbnJrY1l4azYzYVdhNmdKNFQ3aFppV3RMUDRXN2FjZXVzNFFhQU1aUU9OZUktZlVZbGo5MGJyRXkxQVVpSjVXR3AtYTFtdVBMSkFvUWNWLU5FSllac1lhXzhUSGVVaGI1OG9ZOE1idV9sdkdjeDBXeXNz?oc=5"
+        },
+        {
+          "title": "Barcelona Learn Outcome of ‘Forgotten’ Julian Alvarez Transfer Appeal",
+          "source": "Sports Illustrated",
+          "published": "2026-12-22T17:30:00.000Z",
+          "hoursAgo": 0.3,
+          "query": "barcelona",
+          "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNTG1rNVllM2ZKZ2ZrTG80M05sUC1mbm0tVXJLcXVSQkFzMG5ZazE3dXJOdHRITVA4UVBLbmtTX1lUVGhSTkozY3RxV3FFMHkzaWpwbmZ5cGNYTjZqNzd0bDJhR29VQjVXaXNsYWs2bEVheFAxTmRrenpRR3F2eTJCOEJBbnpmYlgyQUVvWTdYSDdwWHNF?oc=5"
+        },
+        {
+          "title": "Manchester United considering Saudi Pro League options in January transfer window amid relegation battle",
+          "source": "CBS Sports",
+          "published": "2026-12-22T17:18:12.000Z",
+          "hoursAgo": 0.4,
+          "query": "champions league",
+          "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQM0hYVU1KQUxNcUEtNEVlOElLUnp2NTV3UnJoemVscVo1Q1NvUi1zajVmT004QVdSbEhUc2djNmNIN0FQbWNrRWpyaXNUN0IwdWt3eVNhNkNKN3pqdGJ4eFlTa2hGNkJNTnFVd1diQmVnV0NsdFRfZnBBaVJnUWZWRUlTSzVuTXRpMjVEQ3JJbkJ6dHZNUTJWSVVXZlQwS1djQ3dkazlZR2NjRnhLOF94cVZFM3RfN2llS1dVazZrUVR5cVZTRFE?oc=5"
+        },
+        {
+          "title": "Alex Freeman: Man United battling Arsenal to sign La Liga star who has made feelings about Red Devils clear",
+          "source": "Yahoo Sports",
+          "published": "2026-12-22T17:03:00.000Z",
+          "hoursAgo": 0.7,
+          "query": "manchester united",
+          "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPOVpjQ1l6ZFF3UE54REdTbHZ4YjdvVGQ1Z0FaVmNibF9TN2Nyam00WUotLVA4OV9fNTUwTFRIWTlwY2tveWtUUFo0RnRQN3pSZThRN3pKS0sxem00WVlURkVWN3VDZHNYVmtpeldMTHBjZU5oeE9xWUo2MzktUFFEYm1WV1c4S0dEZEE4THdTMndKZw?oc=5"
+        },
+        {
+          "title": "David Ornstein tips Arsenal to sign attacker despite club’s resistance",
+          "source": "Yahoo Sports",
+          "published": "2026-12-22T17:00:00.000Z",
+          "hoursAgo": 0.8,
+          "query": "arsenal",
+          "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQREhPakswb1lqNGZCN09pa2JGQ1p3WHh5cVhuR3lvMzh6R1FxMnc3TUZGUWF5MWNNZ1YweHplamFrMjdRZGNqSUVieWl4R0N3NkxqakdfRkVuaEUxTVlFNncxSS1keE9WSnZwN1BBdV9IY25fdHNZTEUyT0huS2RGOVFCV0lpNDZwWEZPYWtETkJ0QQ?oc=5"
+        },
+        {
+          "title": "Transfer rumors, news: Arsenal want FC Porto midfielder Victor Froholdt",
+          "source": "ESPN",
+          "published": "2026-12-22T16:37:00.000Z",
+          "hoursAgo": 1.1,
+          "query": "arsenal",
+          "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPWDNBTkZxRU00REJtT3dlUWZ1ZzdpZ0trczI2VzFZcTNLT3Z2ZWh6ZXF5ZlBIT2JSbFlGSnlabVRDRFpydW0yM0lfdmtzajBIWk1sRVFmY21EdGZzYVkwTllaMVh6WG5nRGZuRlpHNTB5SW1xWHFEN0NFUkp6amtPdHgwcHRZVEFvOV9BelQ2WFVER0xSY3R5WU91VjF3MEZGUEg4?oc=5"
+        }
+      ]
+    },
+    {
+      "entities": [
+        "Real Madrid"
+      ],
+      "score": 178,
+      "mentions24h": 31,
+      "mentions48h": 46,
+      "sourceCount": 22,
+      "sources": [
+        "BBC",
+        "Reuters",
+        "Sports Illustrated",
+        "Yahoo Sports",
+        "Goal.com",
+        "Bulinews",
+        "Diario AS",
+        "The Business Journals"
+      ],
+      "tensionWords": [
+        "leave",
+        "injury",
+        "exit",
+        "bid",
+        "future",
+        "warning",
+        "bench",
+        "record",
+        "benched"
+      ],
+      "titleIdeas": [
+        "What is really going on at Real Madrid?",
+        "The Real Madrid story nobody is telling you straight",
+        "The real story: Bernardo Silva lauds Real Madrid teammate for his versatility – “He plays in all positions”"
+      ],
+      "headlines": [
+        {
+          "title": "Bernardo Silva lauds Real Madrid teammate for his versatility – “He plays in all positions”",
+          "source": "Yahoo Sports",
+          "published": "2026-12-22T16:54:00.000Z",
+          "hoursAgo": 0.9,
+          "query": "real madrid",
+          "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOZWo0YUxSYW9kRkNEZmVWbnB1bFI5SUxtMlJkWFQyeFJ3UWhOTHoxRGNhRTJDSW9GTkF2UXdyQkRHWjZiejBCRTRtUXFaXzNTZTZFMXNpaElRSmRyR0xNc2VjVk9wbldwNXR5NExrM2hxS0pLVGNaWmo2allxbW0wOXU2TkR4cW04VVdyNHlSLV8xUQ?oc=5"
+        },
+        {
+          "title": "Evra opens fire on Bruno: 'He doesn't have the qualities of a leader, let Real Madrid or Barcelona have him'",
+          "source": "Goal.com",
+          "published": "2026-12-22T16:02:53.000Z",
+          "hoursAgo": 1.7,
+          "query": "real madrid",
+          "link": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxQc1o3b3JYSGlNVnVkR0tCNXY0NDc3Y0UzNEI3M25kRi0xdFBOMm5qWUNvVG5RV0Y3SkJveGVhUzJVak84dEZjVnVzTDhUX040Zkk2TC16ZFZfbmJYZlBZQzJBV3hFR2N6T1g2czV1RTZoc3JPYjlEVzdTNDVYTFN5RTluOFJVbUZhZEo1R0pmWHNUNVpfRWlYUDRRM2RacHk5M2VVTWEybGVrczgwLXZvMUNVYzU5SHB5Yk15V3lBbTNXT2RpcFpIUk4yb2FCdFVSakN4ZE9FZ1NxVkEwa2xFbVo2LWJ2NHZy?oc=5"
+        },
+        {
+          "title": "Yan Diomande vs Vinicius Jr: Stats Justify Jose Mourinho’s Selection at Real Madrid",
+          "source": "Legit.ng",
+          "published": "2026-12-22T15:48:01.000Z",
+          "hoursAgo": 1.9,
+          "query": "vinicius junior",
+          "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOTHhQRGg2WHRpUkM4T2N5SGkwRjBINWcwM2t0VzFIZmJxWFRjMGx4OUJ3UWFYb1h4NUdmTEU5TXJFbzVyVmdMbC1GclFJalBLRTlkQTc4OVZlOWFhQWQ2ZXBpQjZuTFZxdWpHdjZsTnU4dnI2SU4xZFBxeERITlNYLVRKWmhPUlR0c2w5M2RDbzVWQlhNdWxuRUo0cHJKaWp5aFFsU0J6MW10aXpIUXp6MHEtYTFUX0JTOFNJbVZn?oc=5"
+        },
+        {
+          "title": "Real Madrid news and rumors today, December 22, 2026: Arda Guler, Kylian Mbappe, Deportivo La Coruna, and more",
+          "source": "World Soccer Talk",
+          "published": "2026-12-22T15:51:12.000Z",
+          "hoursAgo": 1.9,
+          "query": "kylian mbappe",
+          "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPYkpFSmc2bHlBRWhQdkk5TWNKTE40dWZrS29tOGpoWmZsam52NzZoVGcxS2N4Rk1oR0Z2ZlRTSUQ0WGtENmFfd2o1VktaM1RvMEI2Rmx1Slk1WDcyaGx0WFhXalZITzJfbmFBTmIwOGJ4TVlBXzFKMXBrQ1ZqaThjZlk5ckRiRFlTbjlkWNIBkAFBVV95cUxObkNPZC1VUEprcU9HeUdXWVJDNEVEaU1HLUJiVTNuM2JDcXRJOFlQMnZoOTJKNVVDMUhuX1otS1EzcFowbjRnWmZVMDhuLUdGcHR0MDllOGwyQ2VaNXdRRTFvQUFPQUlNRTV2U2ljcVBGYWtpd1kxS3NBTWQ2Vm1QZzU0VXVyTGpjVnIxdW5ZaWQ?oc=5"
+        },
+        {
+          "title": "Jose Mourinho Is Successfully Defying His Greatest Meme at Real Madrid",
+          "source": "Sports Illustrated",
+          "published": "2026-12-22T15:40:00.000Z",
+          "hoursAgo": 2.1,
+          "query": "real madrid",
+          "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE1nOEhxNURMN2E5WS1sZW5QZzNxODk5Y1RTdjdJMG81OFJYdTNWUGI0c3JZWEt0N3oxYW9tRkZob2xQNHVFbDRPZ2RBblhubXYwVTBlTFlQWlpjb1l1XzdjRERVVjFTTENiYmk2MUZxbEt5clhJVEVjbXNZM05XQQ?oc=5"
+        },
+        {
+          "title": "Northeastern partners with Real Madrid on dual degree pathway for sports management students",
+          "source": "The Business Journals",
+          "published": "2026-12-22T15:07:00.000Z",
+          "hoursAgo": 2.6,
+          "query": "real madrid",
+          "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPNFlOMzMwLVNVMHd1czZaMDVoYjB1bU1FeW1kMlI4Vjd5SVRuNHE2U2VOQXFQYkFmRG5EWnNwc04zTUp0N25DZnVYckYxRXBWX0JnNXF2RHJrdEY2M3NoQjlic081YlVuVHRJY21ZS0pJLU1jSHNHZVVKaDdoUVc3QUlHT3BJODJfbmxhS2tqcVJ5ZFI2dmhIeEdn?oc=5"
+        }
+      ]
+    },
+    {
+      "entities": [
+        "Manchester United"
+      ],
+      "score": 164.1,
+      "mentions24h": 31,
+      "mentions48h": 40,
+      "sourceCount": 19,
+      "sources": [
+        "The New York Times",
+        "Al Jazeera",
+        "Sky Sports",
+        "talkSPORT",
+        "The Sun",
+        "CBS Sports",
+        "Bulinews",
+        "Yahoo Sports"
+      ],
+      "tensionWords": [
+        "return",
+        "future",
+        "reveals",
+        "leave",
+        "deal"
+      ],
+      "titleIdeas": [
+        "What is really going on at Manchester United?",
+        "The Manchester United story nobody is telling you straight",
+        "The real story: Man Utd transfer news: Ivan Toney among striker targets as United consider January move for Al Ahli forward"
+      ],
+      "headlines": [
+        {
+          "title": "Man Utd transfer news: Ivan Toney among striker targets as United consider January move for Al Ahli forward",
+          "source": "Sky Sports",
+          "published": "2026-12-22T17:24:07.000Z",
+          "hoursAgo": 0.3,
+          "query": "manchester united",
+          "link": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxOUjRISS0zOGlXT1FjTndOZ0dCMlkwSl9jN3VHNVV0YUxUZ1BjR3hVOE5zaWJrTG02XzlYa2R0aU5CLS1DdXhvcDE1RFNDS1BCQmt5UWF4ekMwa1BxRElaaW03clNFQnZJb2c2VGdCbU1fcm5Zem9fMFhSbnJrY1l4azYzYVdhNmdKNFQ3aFppV3RMUDRXN2FjZXVzNFFhQU1aUU9OZUktZlVZbGo5MGJyRXkxQVVpSjVXR3AtYTFtdVBMSkFvUWNWLU5FSllac1lhXzhUSGVVaGI1OG9ZOE1idV9sdkdjeDBXeXNz?oc=5"
+        },
+        {
+          "title": "Manchester United considering Saudi Pro League options in January transfer window amid relegation battle",
+          "source": "CBS Sports",
+          "published": "2026-12-22T17:18:12.000Z",
+          "hoursAgo": 0.4,
+          "query": "champions league",
+          "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQM0hYVU1KQUxNcUEtNEVlOElLUnp2NTV3UnJoemVscVo1Q1NvUi1zajVmT004QVdSbEhUc2djNmNIN0FQbWNrRWpyaXNUN0IwdWt3eVNhNkNKN3pqdGJ4eFlTa2hGNkJNTnFVd1diQmVnV0NsdFRfZnBBaVJnUWZWRUlTSzVuTXRpMjVEQ3JJbkJ6dHZNUTJWSVVXZlQwS1djQ3dkazlZR2NjRnhLOF94cVZFM3RfN2llS1dVazZrUVR5cVZTRFE?oc=5"
+        },
+        {
+          "title": "Alex Freeman: Man United battling Arsenal to sign La Liga star who has made feelings about Red Devils clear",
+          "source": "Yahoo Sports",
+          "published": "2026-12-22T17:03:00.000Z",
+          "hoursAgo": 0.7,
+          "query": "manchester united",
+          "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPOVpjQ1l6ZFF3UE54REdTbHZ4YjdvVGQ1Z0FaVmNibF9TN2Nyam00WUotLVA4OV9fNTUwTFRIWTlwY2tveWtUUFo0RnRQN3pSZThRN3pKS0sxem00WVlURkVWN3VDZHNYVmtpeldMTHBjZU5oeE9xWUo2MzktUFFEYm1WV1c4S0dEZEE4THdTMndKZw?oc=5"
+        },
+        {
+          "title": "‘My Ego’—Ruben Amorim Reveals the Lasting Impact of Man Utd Turmoil",
+          "source": "Sports Illustrated",
+          "published": "2026-12-22T16:30:00.000Z",
+          "hoursAgo": 1.3,
+          "query": "manchester united",
+          "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9zTG1xSUV5dEFOcEJhMUEwNW1jY3VwSC1qeDBsZkdtTE1XY21WZ3RfM1ZpRnBNV0VhRW8xRGR4RVBnbFo3b0JEMWdBdVZhbkx2MG11VElDZnpzN3BPMXRpUmJyYmRYN0JoUGNZX09CN2E2d05IQ3RFTQ?oc=5"
+        },
+        {
+          "title": "Premier League fixtures on Sky Sports: Arsenal vs Liverpool and Man Utd vs Arsenal among live games",
+          "source": "Sky Sports",
+          "published": "2026-12-22T16:23:03.000Z",
+          "hoursAgo": 1.4,
+          "query": "premier league",
+          "link": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxOSUlfY3lFRi15MHZwbm5maGhHSkpwQ3E2NUE3Qi1iNElNSFJwNVBkc2dLNzBOMFpKZ29mLUdxRUdwNjh3VzlOUGZndEJEbHlidWpqOXZfVko4d0dtRV9oSUt5LV95amlXNVp3aDVsRGdiUDBOVTdNM2N5TlNXR0t2OWxENXo1b0Ixelg3Y1JuN28tVGR0NjJZc1EybXVOTlpwcFk4ZjhRbUw4VFFHTWgtNy03OFgydU5ta0hmdHRaRjE2a0NjOUlnVzc0OE5aVTFEV05RVFZqaDEzTzNVOFByeg?oc=5"
+        },
+        {
+          "title": "David Ornstein’s The Athletic FC Q&A: Man Utd relegation clauses? Gibbs-White’s future? Liverpool ownership?",
+          "source": "The New York Times",
+          "published": "2026-12-22T16:20:09.000Z",
+          "hoursAgo": 1.4,
+          "query": "champions league",
+          "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOdUdOVU9kVmQzOGZ5MDE4VmtFTkNHMW9TUHYwRU5adlM3QUpDdWZkaVZJWE4xVWdPY0xTZ2l4N2pNU2JnUHJxR1RPb18wVWdDU3pXdTN1UXdISEpTVUZheVVMU1FVemZOMGw4VjBUd0dLZXRDUnUyM2JYekRWUWJzVmZDZ2xJQk9Dc0RFNkljRzhXcDBlVkE?oc=5"
+        }
+      ]
+    },
+    {
+      "entities": [
+        "Chelsea"
+      ],
+      "score": 157.5,
+      "mentions24h": 31,
+      "mentions48h": 31,
+      "sourceCount": 20,
+      "sources": [
+        "The Guardian",
+        "BBC",
+        "ESPN",
+        "We Ain't Got No History",
+        "The Telegraph",
+        "The New York Times",
+        "Yahoo Sports",
+        "Goal.com"
+      ],
+      "tensionWords": [
+        "leaving",
+        "deal",
+        "record",
+        "returns",
+        "unhappy"
+      ],
+      "titleIdeas": [
+        "What is really going on at Chelsea?",
+        "The Chelsea story nobody is telling you straight",
+        "The real story: Rosie O’Donnell’s daughter Chelsea rushed to ER after ‘shaking with pain’ days after prison release"
+      ],
+      "headlines": [
+        {
+          "title": "Rosie O’Donnell’s daughter Chelsea rushed to ER after ‘shaking with pain’ days after prison release",
+          "source": "Page Six",
+          "published": "2026-12-22T17:40:00.000Z",
+          "hoursAgo": 0.1,
+          "query": "chelsea",
+          "link": "https://news.google.com/rss/articles/CBMihwJBVV95cUxOTFQ1dElFcmxQaF9CNF9nOUxfLXIzanZXYzcxV2RHZ3JYVFBzMDZNZGFSdlJlWUZ0aTVWa1d2NFVqcEthbVlpNnNReUEybXVtclNoREp5MExpdGszRzBDa0VreFVSY2pQMjFiTFVxLTlDSmw0QlJ3b0NDdnFESGNMSjI3SThwVVl2ek0yR1lEZ3h3clZ6MnI3Y01hbWJxSlI4ZEZESlBkckFnOS0tQnBNSXM0R3dfclV1Ui1HNFlkLU5ONlYwT0xtdFJRZW9iRS1WNEh1V1p6QzZHLTRUcm1GWUV1RFg0RzBpaWtwSGhTcHdvNUFXZTJSaDYzSHpmNXdGV0t3aGF1RQ?oc=5"
+        },
+        {
+          "title": "Kerr rejoins Chelsea six months after leaving WSL club",
+          "source": "Yahoo",
+          "published": "2026-12-22T17:18:49.000Z",
+          "hoursAgo": 0.4,
+          "query": "chelsea",
+          "link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOTXRJTlI0TjN5bkR4WUg5OTVZaU5uOVRjaWlFSkc5T1VnSkFvVDIxdlA2ZGlIUHZSbnpZQVp0Qzh5WnVOby03dHE0cHRFUmQ5VENhb3hHUW96cElUeElwQUVoYjllLXViSTY5RHFGem9IcHR2ZEx1eHl4OE9LVmJsdjk5S2ZWQQ?oc=5"
+        },
+        {
+          "title": "Sam Kerr: Chelsea's joint-record women's goalscorer rejoins on three-and-a-half-year deal",
+          "source": "Sky Sports",
+          "published": "2026-12-22T16:58:21.000Z",
+          "hoursAgo": 0.8,
+          "query": "chelsea",
+          "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxOYVVUTEZfaTg5SEdUaDRDUHp3YThOMERNS3dmOTVqMW5yaWctbF9OTUVOUzdlZ3NlaThveGVDNlJqWEU1YVVHeTVXeGVqdXBqZmpQbVZHNy1DbG9RNmlQUzdCMzd0NU9LT2tfUDJ0cnFlbWNFMzVJdDY3TlFjSWVnWXhadkZDa0UtREtHVG50OC1oZTBGRmhHWUh4RndTZmk2eW4ydFhGcW5qMGVOTm05N0lUU0ZvV2xuX0RUQVJIdFNOTkhjdmZKb3VsMm5Kd3pU?oc=5"
+        },
+        {
+          "title": "Sam Kerr re-joins Chelsea from Gotham FC just six months after leaving - The Athletic",
+          "source": "The New York Times",
+          "published": "2026-12-22T16:37:04.000Z",
+          "hoursAgo": 1.1,
+          "query": "champions league",
+          "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQZlZwSWpHUnVuWGIxNnRVdG1EM2U2V0w0LTVBVXRkQjczSEx0NUVMd05BTE5GaGNyMXM4RUFEZ2xyZ0Z5akpOaFVfdkIzT241SzhodTgzTi1Ta0FOMktKTzF6c0VYVkp1Y2J2enRnUENWTVF1UXc1dTJ5RDktMFVlSGE1UUlxZjJMeWdXZG53?oc=5"
+        },
+        {
+          "title": "Sam Kerr transfer: Chelsea's record scorer returns on permanent deal",
+          "source": "BBC",
+          "published": "2026-12-22T16:30:02.000Z",
+          "hoursAgo": 1.2,
+          "query": "chelsea",
+          "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE4zeXBZbm41a3lUM0NEOG04dEdvVHJBZ0xCdEQyNFoyb0k5YjZGNlpnMFd6QWl1Y2VLUWF1Sml4R0FELXJiX0RtcEFma2VxVE9jVE5tNlFEVWJtU2kzSmdWTXo0S3JsamxU?oc=5"
+        },
+        {
+          "title": "Gotham FC Transfers Forward Sam Kerr to Chelsea FC",
+          "source": "GothamFC.com",
+          "published": "2026-12-22T16:30:11.000Z",
+          "hoursAgo": 1.2,
+          "query": "chelsea",
+          "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxNal9sdktYNXE1bmI1YktkR3IwLVNBZ0pSdTc3QVNBNDV3LTFBQU5XWlU5T1hIY0doS2VnYUQtSWJlNFc5SjMyUzE5VzNlWXRNY2kzN3l0eTd4c3hJY1E5dlVMVkNONDVlcUNOR01MWE5HN0ZIYTVEbExPNWVSWkJ4ZnZ6REU0c2s?oc=5"
+        }
+      ]
+    },
+    {
+      "entities": [
+        "Barcelona"
+      ],
+      "score": 153.6,
+      "mentions24h": 30,
+      "mentions48h": 36,
+      "sourceCount": 17,
+      "sources": [
+        "The New York Times",
+        "Goal.com",
+        "Barca Blaugranes",
+        "Barca Universal",
+        "Sports Illustrated",
+        "Yahoo Sports",
+        "ESPN",
+        "The Jerusalem Post"
+      ],
+      "tensionWords": [
+        "exit",
+        "leave",
+        "bid",
+        "deal",
+        "future"
+      ],
+      "titleIdeas": [
+        "What is really going on at Barcelona?",
+        "The Barcelona story nobody is telling you straight",
+        "The real story: Barcelona Learn Outcome of ‘Forgotten’ Julian Alvarez Transfer Appeal"
+      ],
+      "headlines": [
+        {
+          "title": "Barcelona Learn Outcome of ‘Forgotten’ Julian Alvarez Transfer Appeal",
+          "source": "Sports Illustrated",
+          "published": "2026-12-22T17:30:00.000Z",
+          "hoursAgo": 0.3,
+          "query": "barcelona",
+          "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNTG1rNVllM2ZKZ2ZrTG80M05sUC1mbm0tVXJLcXVSQkFzMG5ZazE3dXJOdHRITVA4UVBLbmtTX1lUVGhSTkozY3RxV3FFMHkzaWpwbmZ5cGNYTjZqNzd0bDJhR29VQjVXaXNsYWs2bEVheFAxTmRrenpRR3F2eTJCOEJBbnpmYlgyQUVvWTdYSDdwWHNF?oc=5"
+        },
+        {
+          "title": "Evra opens fire on Bruno: 'He doesn't have the qualities of a leader, let Real Madrid or Barcelona have him'",
+          "source": "Goal.com",
+          "published": "2026-12-22T16:02:53.000Z",
+          "hoursAgo": 1.7,
+          "query": "real madrid",
+          "link": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxQc1o3b3JYSGlNVnVkR0tCNXY0NDc3Y0UzNEI3M25kRi0xdFBOMm5qWUNvVG5RV0Y3SkJveGVhUzJVak84dEZjVnVzTDhUX040Zkk2TC16ZFZfbmJYZlBZQzJBV3hFR2N6T1g2czV1RTZoc3JPYjlEVzdTNDVYTFN5RTluOFJVbUZhZEo1R0pmWHNUNVpfRWlYUDRRM2RacHk5M2VVTWEybGVrczgwLXZvMUNVYzU5SHB5Yk15V3lBbTNXT2RpcFpIUk4yb2FCdFVSakN4ZE9FZ1NxVkEwa2xFbVo2LWJ2NHZy?oc=5"
+        },
+        {
+          "title": "Hansi Flick building a culture of collective responsibility inside the Barcelona locker room",
+          "source": "Yahoo Sports",
+          "published": "2026-12-22T15:59:00.000Z",
+          "hoursAgo": 1.8,
+          "query": "barcelona",
+          "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxORVRIUmxlVVZKTXFqV2tfVUFYUzBJUkV2SDh2WnIzcm54emMxcXVtY2VPTGk1UnA0WjN3U2x6M2lXSG8tRFUtd0pmTmxHLUpNR1RrS205MDZxa0Zqbi1nTGNoaVpTVnBWZUszMUxvNDR6WmNkMlVBd2NURVRfUDdTZlZqSDBLc1NIV3U1YXpUcjZCbVFGamNOMUYtRQ?oc=5"
+        },
+        {
+          "title": "FC Barcelona news and rumors today, December 22, 2026: Lamine Yamal, Erling Haaland, Anthony Gordon, and more",
+          "source": "World Soccer Talk",
+          "published": "2026-12-22T15:52:38.000Z",
+          "hoursAgo": 1.9,
+          "query": "erling haaland",
+          "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOZG1lZVl1OTlpTTZYTUtwS2hIdEpvYk9tdFIwRGcxanNxbDcteTdwbHQxU0QtVk9UVkxBbTNhc0JkOWFHdk9IYjZQSWQxbXYwRHdTT055SENUdHZTQlFSOVZqeVRyVzN1SmVZOU5uVXRTZjZ6LU5BZzRaN2dPYW15clZxZmZSZkM0YWpDUllR0gGSAUFVX3lxTFBHZzk4a3VSWWgwRi1XdnU4QnF3U2dYcF9TekZxU1c3WU13RUxfeWl0ZGtDMTlEaTlISkpKOWJkeEpsWjhpVGt5bzIwai1BbXRPTlRnaDItVnBONTNSRUJiNGhNX1RCTUJnTVk3eUI0Z3NXSFBSOWJPdm1xUDJBNzkzcHBENkVBVG4xOERramc3VVRB?oc=5"
+        },
+        {
+          "title": "Barcelona send scouts to watch in-form Aston Villa star against Chelsea – report",
+          "source": "Barca Universal",
+          "published": "2026-12-22T15:29:51.000Z",
+          "hoursAgo": 2.3,
+          "query": "barcelona",
+          "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOOTdRQk1qaGxmR1gwRkRIMXJlckFJcjdNVjVBSGg3STlGeGo3SFhfcGJQdF9KR1JZMndXSVBka21reUhlTTdDREE3TE5uMHE3cGV2QTVoNk5fRkdyYUhObXlYV2hhOUxpZXlhbEs5LUpwa2x2Z29aZ092SlJXYU9aT05SUktqVWg5d2ZSbWcyWmVBbTM1S1A1ZV9pbXltUGxzR09SelVLZV9rUQ?oc=5"
+        },
+        {
+          "title": "Manchester City Set to Sign Spanish Centre-Back in €10 Million Deal - Player Wanted by Barcelona",
+          "source": "Yahoo Sports",
+          "published": "2026-12-22T15:30:00.000Z",
+          "hoursAgo": 2.3,
+          "query": "manchester city",
+          "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOcEhVdUxLdUtMX25WR2NnbnlhampDcE5wTkFnUjJNTVZNNm1VY2FqVmlQWER4WUdHLXNtUkRMZkdmMXFJSVlIZFdUSTJRaldsZG40R2E2V1U2TGc5OGV6Z2RaUy0zWnBoQjVoRFZtWkFRQ2dGcXprdVdsNjJBeFJnN2hiZXV3V3VvNF9VMVBkNmM0QQ?oc=5"
+        }
+      ]
+    },
+    {
+      "entities": [
+        "Manchester City"
+      ],
+      "score": 141.3,
+      "mentions24h": 29,
+      "mentions48h": 30,
+      "sourceCount": 16,
+      "sources": [
+        "ESPN",
+        "BBC",
+        "Sky Sports",
+        "Reuters",
+        "Real Madrid CF | Web Oficial",
+        "FanDuel Sportsbook",
+        "Yahoo Sports",
+        "Liverpool FC"
+      ],
+      "tensionWords": [
+        "guilty",
+        "leaves",
+        "deal"
+      ],
+      "titleIdeas": [
+        "What is really going on at Manchester City?",
+        "The Manchester City story nobody is telling you straight",
+        "The real story: Manchester UTD (HAVOC) v Manchester City (GUARDIAN) Odds"
+      ],
+      "headlines": [
+        {
+          "title": "Manchester UTD (HAVOC) v Manchester City (GUARDIAN) Odds",
+          "source": "FanDuel Sportsbook",
+          "published": "2026-12-22T17:37:21.000Z",
+          "hoursAgo": 0.1,
+          "query": "manchester city",
+          "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPNjQ4S0RJQzUyQUE4Y3VjMGF5SDM1ZnJQQlhyS0dCbE96andqaWlTa1NmUWJkSVctX1QwY2VHZDlrUUxvNVpxQi1yQ2RBVW9Eb3Y2UXVlTjQ4QjE5dVZuSEZUd2g3Zm94UTI1LVRxRWc3bW5tcVl3YnVhc2U1a0Y4VVNLaTRaYnBnSzFFRWhhQ3Vmc1U2RTBHSDA3TFRmSlZDcUZ1d1RRRGZ6eUlZd2NTbGcwNVIzMk5FZXF6Z2tzNV9rSFB1N2tF?oc=5"
+        },
+        {
+          "title": "Nico O'Reilly Agrees New Long-Term Manchester City Contract Despite Sanctions Uncertainty",
+          "source": "Yahoo Sports",
+          "published": "2026-12-22T17:16:00.000Z",
+          "hoursAgo": 0.5,
+          "query": "manchester city",
+          "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxORmJaR2ZGTDVWNHBLVUVfVlFjV2k2SFRPVjJaRUs5aFJqLThfT2Q2YVNlNk9LRnE2RFAtY2o2MHd2U1pUb3Frc21ycTc5aHhWNkFvYXVSX09kb3dNd3BnQXFYVWZzOS1mc1lRdnI4UVpoWEloSmQtZE9rY01uaDFOMFVNX1lpVzlCWU5pV3V3?oc=5"
+        },
+        {
+          "title": "Arsenal (DART) v Manchester City (GUARDIAN) Odds",
+          "source": "FanDuel Sportsbook",
+          "published": "2026-12-22T17:11:30.000Z",
+          "hoursAgo": 0.6,
+          "query": "arsenal",
+          "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQQnlwZzFGWEJJeFBUSGZpSEVkUGRjeHE3c2hfWDNvbWtCSFQzME9tQUZLencwYmM5QWNxSVNBUGV6YmpYcElPam1MZ2FGQWRqSk8yak5KaWhleEdPWmItLTllTTJLc2RpSVRFZHlWTS1PN3RjVm1Va0d1T0lfY3libzNMNkIya3pGY1E3dDh3enBSMXlQcUc1RVVsYklBbl9kaGdYLWltdlJyZW81cGZLeEp6US0yZlBGZGR5YQ?oc=5"
+        },
+        {
+          "title": "Liverpool star misses training ahead of Hull City clash in worrying update",
+          "source": "Yahoo Sports",
+          "published": "2026-12-22T16:51:00.000Z",
+          "hoursAgo": 0.9,
+          "query": "liverpool",
+          "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOcUktXzRVaTZqclRFekI5WlZLX242UkdWZzhCc19yeHdUNHdJb2JDVmRXaUZWUF82SlgzbDB6ZlMyMVJxNjdnTjEtTDBXbkctZkcxRHVkLWU5RWNFMWJES2syamtaUG1yWHFfUUVBeFRwNUFMOGdkakJiemJKbUs4QldHOG1RRU9wWWJTazNXb0tjdVBtX1BV?oc=5"
+        },
+        {
+          "title": "Manchester City (GUARDIAN) v Liverpool (ZT) Odds",
+          "source": "FanDuel Sportsbook",
+          "published": "2026-12-22T16:43:05.000Z",
+          "hoursAgo": 1,
+          "query": "liverpool",
+          "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOYS04R3NadjlwSWdnaU5vUWdDRUYwcVVWVndOU0ZMbzdwLU5rNUtPdGJkdGdMMHFoTS0yb1d5enptcElwM2hNV0tpaXUxSWE3T2FWWXVxbkh3S0tPbVJUSnpOVXhnai1oRHgxUXlQODBmbjMtLS1uMlpCY3VQczFBOHdWc3B2M1BzTE5MUVlUQ0FpQnBNVGVoblVaNy04NTNmOUtGS0tXNEdxbXBuNGk0Z0V5c1JRNFdGWkRrYQ?oc=5"
+        },
+        {
+          "title": "Manchester City (GUARDIAN) v Manchester UTD (HAVOC) Odds",
+          "source": "FanDuel Sportsbook",
+          "published": "2026-12-22T16:43:06.000Z",
+          "hoursAgo": 1,
+          "query": "manchester city",
+          "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNLXNNa2hKLVFieFdyM3VfM1ZDWVBaTDlKeldHMjZ3TGJ3S3NtU213ZS1qbTVKRVduaUxwcm83OEt3TlJTZVJ6LVo4c0V5Q0pwTEluMmRRUzFER2llOXRWdVFvdHBWYjUwRHh0OWpuSi1PbFBUbFp3VGhqMVdhWFJqUklsdHhoeXg2VTItWVRqc0FlVDJXQlI3bVV0Rk5LSmM2QVk1dmcwdUlhRVFfcUZFUmU5dV9IME1HQ1R5WEtmZW1BU0l2ZDVF?oc=5"
+        }
+      ]
+    },
+    {
+      "entities": [
+        "Arsenal"
+      ],
+      "score": 139.9,
+      "mentions24h": 26,
+      "mentions48h": 34,
+      "sourceCount": 19,
+      "sources": [
+        "Sky Sports",
+        "Daily Mail",
+        "The New York Times",
+        "Yahoo Sports",
+        "ESPN",
+        "Manchester United",
+        "NBC Sports",
+        "BBC"
+      ],
+      "tensionWords": [
+        "deal",
+        "record"
+      ],
+      "titleIdeas": [
+        "What is really going on at Arsenal?",
+        "The Arsenal story nobody is telling you straight",
+        "The real story: Arsenal (DART) v Manchester City (GUARDIAN) Odds"
+      ],
+      "headlines": [
+        {
+          "title": "Arsenal (DART) v Manchester City (GUARDIAN) Odds",
+          "source": "FanDuel Sportsbook",
+          "published": "2026-12-22T17:11:30.000Z",
+          "hoursAgo": 0.6,
+          "query": "arsenal",
+          "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQQnlwZzFGWEJJeFBUSGZpSEVkUGRjeHE3c2hfWDNvbWtCSFQzME9tQUZLencwYmM5QWNxSVNBUGV6YmpYcElPam1MZ2FGQWRqSk8yak5KaWhleEdPWmItLTllTTJLc2RpSVRFZHlWTS1PN3RjVm1Va0d1T0lfY3libzNMNkIya3pGY1E3dDh3enBSMXlQcUc1RVVsYklBbl9kaGdYLWltdlJyZW81cGZLeEp6US0yZlBGZGR5YQ?oc=5"
+        },
+        {
+          "title": "Alex Freeman: Man United battling Arsenal to sign La Liga star who has made feelings about Red Devils clear",
+          "source": "Yahoo Sports",
+          "published": "2026-12-22T17:03:00.000Z",
+          "hoursAgo": 0.7,
+          "query": "manchester united",
+          "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPOVpjQ1l6ZFF3UE54REdTbHZ4YjdvVGQ1Z0FaVmNibF9TN2Nyam00WUotLVA4OV9fNTUwTFRIWTlwY2tveWtUUFo0RnRQN3pSZThRN3pKS0sxem00WVlURkVWN3VDZHNYVmtpeldMTHBjZU5oeE9xWUo2MzktUFFEYm1WV1c4S0dEZEE4THdTMndKZw?oc=5"
+        },
+        {
+          "title": "David Ornstein tips Arsenal to sign attacker despite club’s resistance",
+          "source": "Yahoo Sports",
+          "published": "2026-12-22T17:00:00.000Z",
+          "hoursAgo": 0.8,
+          "query": "arsenal",
+          "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQREhPakswb1lqNGZCN09pa2JGQ1p3WHh5cVhuR3lvMzh6R1FxMnc3TUZGUWF5MWNNZ1YweHplamFrMjdRZGNqSUVieWl4R0N3NkxqakdfRkVuaEUxTVlFNncxSS1keE9WSnZwN1BBdV9IY25fdHNZTEUyT0huS2RGOVFCV0lpNDZwWEZPYWtETkJ0QQ?oc=5"
+        },
+        {
+          "title": "Liverpool (ZT) v Arsenal (DART) Odds",
+          "source": "FanDuel Sportsbook",
+          "published": "2026-12-22T16:43:05.000Z",
+          "hoursAgo": 1,
+          "query": "arsenal",
+          "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPV0pRUTdrRnpjQjU5QVZLOXNFUDQzME9vZngxT1RvLXUtRDRxakN5TDNwYWN5QVFWUTBtU3FnV2lJZ0RIN09NX21WY3dRSXljZ0tnWmJ3YWtHdkZvaEZ1Q1hfNjcycTVxYmJGUmVOWV9iazFwVnBlaDRKMDF4a2ZTNkJKLUZzV0xTZVB3MWZjTFRQWHZBZWQxWkp3QWNxSDRpampxODU1U1h4Tl9p?oc=5"
+        },
+        {
+          "title": "New leak of Arsenal’s 27/28 home kit shows tweaked design",
+          "source": "Arseblog News",
+          "published": "2026-12-22T16:38:21.000Z",
+          "hoursAgo": 1.1,
+          "query": "arsenal",
+          "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQVXdqYzJ5RzUyNlVSbVZfQU14MWVoZG5YWlJZTWozWnJFWURwVjJJbEpxTHR5ME52NnRSMVVwbGxNWU5oRVFTbkhWQWxIbUViSUVIMFFpcWI5TkdFZHByR1ViMEJKT1o5bW9BbHVDeUh1SnRSc05ObDJZT1U3NEpjTUxQOXJHNWhjT0tPOFIzX1M?oc=5"
+        },
+        {
+          "title": "Transfer rumors, news: Arsenal want FC Porto midfielder Victor Froholdt",
+          "source": "ESPN",
+          "published": "2026-12-22T16:37:00.000Z",
+          "hoursAgo": 1.1,
+          "query": "arsenal",
+          "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPWDNBTkZxRU00REJtT3dlUWZ1ZzdpZ0trczI2VzFZcTNLT3Z2ZWh6ZXF5ZlBIT2JSbFlGSnlabVRDRFpydW0yM0lfdmtzajBIWk1sRVFmY21EdGZzYVkwTllaMVh6WG5nRGZuRlpHNTB5SW1xWHFEN0NFUkp6amtPdHgwcHRZVEFvOV9BelQ2WFVER0xSY3R5WU91VjF3MEZGUEg4?oc=5"
+        }
+      ]
+    },
+    {
+      "entities": [
+        "Premier League"
+      ],
+      "score": 122.4,
+      "mentions24h": 23,
+      "mentions48h": 25,
+      "sourceCount": 16,
+      "sources": [
+        "Sky Sports",
+        "Yahoo Sports",
+        "NBC Sports",
+        "The New York Times",
+        "BBC",
+        "Al Jazeera",
+        "Leeds United | Official Website",
+        "talkSPORT"
+      ],
+      "tensionWords": [
+        "exit",
+        "return",
+        "guilty",
+        "sack",
+        "record"
+      ],
+      "titleIdeas": [
+        "What is really going on at Premier League?",
+        "The Premier League story nobody is telling you straight",
+        "The real story: Top Premier League highlights from Matchweek 16 (2026-27)"
+      ],
+      "headlines": [
+        {
+          "title": "Top Premier League highlights from Matchweek 16 (2026-27)",
+          "source": "NBC Sports",
+          "published": "2026-12-22T17:17:01.000Z",
+          "hoursAgo": 0.5,
+          "query": "premier league",
+          "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPaEkwa3RFZUlCSWtxb2ZidURzWnJHNV84cklpVWJPNDVXcGFNenY4a1hRYmxCRnpyS200SURhcjlLRnROQy1DcWl5ZU9NelZ0RVBad0FWWWpqMUR3aGUyVHNCLXg3aHVPb0d2V1FxcWE0Wmc3X0ZvNm52X3ZqY09hMk8zbmZQSXRTbDlSZWxqZ1N5Q3BQQzJUc3V0ZTl5Qk9kZWFSdVB2ZmgySHFm?oc=5"
+        },
+        {
+          "title": "Every Premier League that has been top and bottom on Christmas Day",
+          "source": "Yahoo Sports",
+          "published": "2026-12-22T16:54:00.000Z",
+          "hoursAgo": 0.9,
+          "query": "premier league",
+          "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPaUVtMFhHYmhrWFh4TUFzZUtYMFh2TE1qN01ESVU0SlUtMHlTenhteGxtdHVUSEplc1htY3c3c1J2WTUtOHVKa1B3OWVwNkx0Y0lYMEptSXJlTHpPRkxLSmh3eFNrVzg1UEtPTHZIa3BnWUQzc29wSGMwNVV4VDZOVjNjU1VJcjZxWHlqTTFmYm8?oc=5"
+        },
+        {
+          "title": "The full list of updated Premier League February fixtures",
+          "source": "Yahoo Sports",
+          "published": "2026-12-22T16:32:00.000Z",
+          "hoursAgo": 1.2,
+          "query": "premier league",
+          "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQRnhObDFxZHJBY0laR1RnRHBkaWNuQ1lta3FuY0lwLUNMcHJxcGhBQnN2aWNHY0pXLTJyckRXRzB5SmNLenRTMTJNS1F1Z1RxRzNNT0Qzc0w0Z3hFeWxfQy03Z1lQODBjY1NDYXBvV0lQVFJjR3N0dEliaUlVUXUwSzk5ZVZHc1RfeG5PZm5rM1c4QQ?oc=5"
+        },
+        {
+          "title": "February Premier League fixtures confirmed",
+          "source": "Arsenal.com",
+          "published": "2026-12-22T16:24:39.000Z",
+          "hoursAgo": 1.3,
+          "query": "arsenal",
+          "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxObkl1ZExqcWtFeWp4VzFyeXFkbGFTdm04ME1oQmhUSy1oLWVlTlpYUlF3dGNHRGtNSmZsRGJrXy1xdmw0ODFTUmVFZlU2S0hZdV9uUWRHNkZHbWJoeDN5WjFVUllnLXRoSGc0Mnd2RE1tY3VSWjdXc3hLZjd6Rm11ZFdVNVBQc2dVVFNTVQ?oc=5"
+        },
+        {
+          "title": "Julen Lopetegui keen on Premier League return after Qatar exit",
+          "source": "The New York Times",
+          "published": "2026-12-22T16:19:00.000Z",
+          "hoursAgo": 1.4,
+          "query": "premier league",
+          "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPZmdlT2NYbWZVbzVOLU9yZFVjWUpkSjhNSmdybGRzSnlkdXhIbW5uY2tvTE1RcExTRFZoclA0S24xZElCY1p3Z29YMEJLT0FTMVFjeE9vV0JJeHQ5LVpnam9uWG9WVDhRVVpMZFRURWZIZ01kU0Fxd3BUSkc4QjZiMTExQ3FOaEEyM1dNZDB3QjZhcjA?oc=5"
+        },
+        {
+          "title": "Premier League fixtures on Sky Sports: Arsenal vs Liverpool and Man Utd vs Arsenal among live games",
+          "source": "Sky Sports",
+          "published": "2026-12-22T16:23:03.000Z",
+          "hoursAgo": 1.4,
+          "query": "premier league",
+          "link": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxOSUlfY3lFRi15MHZwbm5maGhHSkpwQ3E2NUE3Qi1iNElNSFJwNVBkc2dLNzBOMFpKZ29mLUdxRUdwNjh3VzlOUGZndEJEbHlidWpqOXZfVko4d0dtRV9oSUt5LV95amlXNVp3aDVsRGdiUDBOVTdNM2N5TlNXR0t2OWxENXo1b0Ixelg3Y1JuN28tVGR0NjJZc1EybXVOTlpwcFk4ZjhRbUw4VFFHTWgtNy03OFgydU5ta0hmdHRaRjE2a0NjOUlnVzc0OE5aVTFEV05RVFZqaDEzTzNVOFByeg?oc=5"
+        }
+      ]
+    },
+    {
+      "entities": [
+        "Liverpool"
+      ],
+      "score": 117.2,
+      "mentions24h": 22,
+      "mentions48h": 28,
+      "sourceCount": 12,
+      "sources": [
+        "Sky Sports",
+        "Liverpool FC",
+        "Yahoo Sports",
+        "The New York Times",
+        "FanDuel Sportsbook",
+        "Sports Illustrated",
+        "Goal.com",
+        "Liverpool Echo"
+      ],
+      "tensionWords": [
+        "future",
+        "return",
+        "leave",
+        "record",
+        "deal",
+        "exit"
+      ],
+      "titleIdeas": [
+        "What is really going on at Liverpool?",
+        "The Liverpool story nobody is telling you straight",
+        "The real story: Liverpool (ZT) v Manchester UTD (HAVOC) Odds"
+      ],
+      "headlines": [
+        {
+          "title": "Liverpool (ZT) v Manchester UTD (HAVOC) Odds",
+          "source": "FanDuel Sportsbook",
+          "published": "2026-12-22T17:11:32.000Z",
+          "hoursAgo": 0.6,
+          "query": "liverpool",
+          "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxONGtmOHZweUZ3b0Vub2xkaVd2TWM3VU5zSGl0cEdQeDhLN2V3M3ZYTUUxQ3JMaW42RFpUZ2NRYzAyaGVDZjlqM0pXTmZCS3YwREhoVS14TGhibVJoQUd6S0t2QVhmZFBlODlZNmp2NjRnUlZ6WmdsQ1M0LUh0YXVGVG9DTFFYZTVQTHZiQ1VKU2tiX3FqeU4yMUNHSmlJbmszT0xfdG5jQ1lrdm5Mc05LUDlMeTR6S2s?oc=5"
+        },
+        {
+          "title": "Updated Liverpool fixture schedule for January and February as new dates and times confirmed",
+          "source": "Yahoo Sports",
+          "published": "2026-12-22T16:51:00.000Z",
+          "hoursAgo": 0.9,
+          "query": "champions league",
+          "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPWEhfd3lJU25KOHVrSXBwZFdEUE1PNGplMFFGNUJTZFVvQklJWUZVZThIOGV5VVFGNjJHRmt5UklQdk1mMVhUdUN6SGlLa3E5NHVDZXp4UDgtZXYySEY4R3NMVzlGMm9SUFNJUV9DSXg2LVpyb3p6bTltMERMODhIMmliZGlJV3Uzb2VMaHZBSEdWMDlETHllelRHUm9PTTg?oc=5"
+        },
+        {
+          "title": "Liverpool star misses training ahead of Hull City clash in worrying update",
+          "source": "Yahoo Sports",
+          "published": "2026-12-22T16:51:00.000Z",
+          "hoursAgo": 0.9,
+          "query": "liverpool",
+          "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOcUktXzRVaTZqclRFekI5WlZLX242UkdWZzhCc19yeHdUNHdJb2JDVmRXaUZWUF82SlgzbDB6ZlMyMVJxNjdnTjEtTDBXbkctZkcxRHVkLWU5RWNFMWJES2syamtaUG1yWHFfUUVBeFRwNUFMOGdkakJiemJKbUs4QldHOG1RRU9wWWJTazNXb0tjdVBtX1BV?oc=5"
+        },
+        {
+          "title": "'Nice one' - Liverpool FC reduces ticket prices for Carabao Cup semi-final",
+          "source": "Liverpool FC",
+          "published": "2026-12-22T16:49:24.000Z",
+          "hoursAgo": 0.9,
+          "query": "liverpool",
+          "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNZlFpSE8zQktKMmlNYk43Ynhrc3JvU2pvOUVXTjhoeW5WLURJMGZwZDlqelQzdXQxTEFGbkJaY3FhNUtxTmNBUnhWY1BONVhBZmJiMmx3SUdFMEdyVEtHWENIRDFIZTI4X0c5b3NhSzktUUNqM1huY0hSQW9Tb2RhYlRGYUR5WDlNOW9oMEw3Yy1DNjZUb0xHaUFkM3FFSkVtanNydlF3?oc=5"
+        },
+        {
+          "title": "Liverpool (ZT) v Arsenal (DART) Odds",
+          "source": "FanDuel Sportsbook",
+          "published": "2026-12-22T16:43:05.000Z",
+          "hoursAgo": 1,
+          "query": "arsenal",
+          "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPV0pRUTdrRnpjQjU5QVZLOXNFUDQzME9vZngxT1RvLXUtRDRxakN5TDNwYWN5QVFWUTBtU3FnV2lJZ0RIN09NX21WY3dRSXljZ0tnWmJ3YWtHdkZvaEZ1Q1hfNjcycTVxYmJGUmVOWV9iazFwVnBlaDRKMDF4a2ZTNkJKLUZzV0xTZVB3MWZjTFRQWHZBZWQxWkp3QWNxSDRpampxODU1U1h4Tl9p?oc=5"
+        },
+        {
+          "title": "Manchester City (GUARDIAN) v Liverpool (ZT) Odds",
+          "source": "FanDuel Sportsbook",
+          "published": "2026-12-22T16:43:05.000Z",
+          "hoursAgo": 1,
+          "query": "liverpool",
+          "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOYS04R3NadjlwSWdnaU5vUWdDRUYwcVVWVndOU0ZMbzdwLU5rNUtPdGJkdGdMMHFoTS0yb1d5enptcElwM2hNV0tpaXUxSWE3T2FWWXVxbkh3S0tPbVJUSnpOVXhnai1oRHgxUXlQODBmbjMtLS1uMlpCY3VQczFBOHdWc3B2M1BzTE5MUVlUQ0FpQnBNVGVoblVaNy04NTNmOUtGS0tXNEdxbXBuNGk0Z0V5c1JRNFdGWkRrYQ?oc=5"
+        }
+      ]
+    },
+    {
+      "entities": [
+        "Bayern Munich"
+      ],
+      "score": 89.9,
+      "mentions24h": 17,
+      "mentions48h": 21,
+      "sourceCount": 8,
+      "sources": [
+        "Bavarian Football Works",
+        "Yahoo Sports",
+        "TEAMtalk",
+        "Sports Illustrated",
+        "Transfermarkt",
+        "Barca Universal",
+        "Football Italia",
+        "Bundesliga | official website"
+      ],
+      "tensionWords": [
+        "deal",
+        "future",
+        "return",
+        "injury",
+        "crisis",
+        "returns"
+      ],
+      "titleIdeas": [
+        "What is really going on at Bayern Munich?",
+        "The Bayern Munich story nobody is telling you straight",
+        "The real story: Report: Bayern Munich expecting Manuel Neuer retirement"
+      ],
+      "headlines": [
+        {
+          "title": "Report: Bayern Munich expecting Manuel Neuer retirement",
+          "source": "Yahoo Sports",
+          "published": "2026-12-22T17:00:00.000Z",
+          "hoursAgo": 0.8,
+          "query": "bayern munich",
+          "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQSDZnRzA0M2MtZGpqSEFUVlNfbmx0WmdERERETE9pMjZ2U3V5YXhfOHZZcnpucUVfUnBwUWZBSnNsUVNDWmRodGpkX3RQVkN2WkJwSEdiSzZCUU5ObU5RdGRiOVlFSmpfWkZnUmIzaFFnam9WeC1jSkc1eVE4OU1oWWxkclpncjVfak5SRnl0ZzdmZzZBTDRqRg?oc=5"
+        },
+        {
+          "title": "Report: Bayern Munich expecting Manuel Neuer retirement",
+          "source": "Bavarian Football Works",
+          "published": "2026-12-22T17:00:00.000Z",
+          "hoursAgo": 0.8,
+          "query": "bayern munich",
+          "link": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxOdXdMZ3VkbFJraldnaWlVSUlSeVdtVDN3elZmVjVQRlBCQnhIbUJIQ2xCUHUyT1VpYloxbFYtUENJLVE3SVpLbWhkWk1XSkZLMWx4U3ZISnlYNnBlc3dSSjFwTS1UR1NrWG9odDVxLW53dmhuX1g3bzkyM2UwSFhVLTRyUjdSVkEzcHg0M2ZFcmVoT0k4RjBhNWEzTWVUdmtEcHNxTUZLemg0SmRZT09FbU9RYmJ5WmRoQnN6aTVoVFRXMU5nUkN5a0dHaExFaXhVUlNVZmxVY1c0VFpkNWd2MGV4ekdfSlU?oc=5"
+        },
+        {
+          "title": "Michael Olise did not wear an official kit in Bayern Munich’s win over Werder Bremen",
+          "source": "Bavarian Football Works",
+          "published": "2026-12-22T16:15:00.000Z",
+          "hoursAgo": 1.5,
+          "query": "bayern munich",
+          "link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxOTmhpWEx6OXhhS29XVmNSRlI2N184NWxOZ2ZfTUZRY09mWUQwTk9PWXlna1JQSXZzRHNDVkQ2QTlZaDdLdnV2bkxJQ1htX3p4U2lPaXVNMmhYWldsR2tQTnBVX0VieTE2ekNPN21aWGNUUTBQQU1TVFpOMGktZ0V1bVJkNjdCOGRzV2RiVGtpVzBrc2oxeERzWUs3V2hiRVVqWTYyY3NCMVNPQXktUUtGTDN0SzczaDI0RmlJZG1ybE1KSk5HYXc5QWFEeHJIVHAxS0J5akFVN0Q5OGs5N1E?oc=5"
+        },
+        {
+          "title": "Bayern Munich’s growing interest in striker could be a concern for Arsenal",
+          "source": "Yahoo Sports",
+          "published": "2026-12-22T16:00:00.000Z",
+          "hoursAgo": 1.8,
+          "query": "bayern munich",
+          "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQYTQ0R2lIX21oY1ZxSWxORGpxbFQyWWN2d016WDB6N0IxSTlkbC1LY1hkYnZ6SjMtS3VDN0lLWV8wVzdmeWJsb3JtY0NJNXR3RDhMX05HcHVGUHpncDlhaWthbVE1Vlgwak1sVUdSallwUTV0MUF4VnBmZjJqZE9URHhBX05XajMtX1AxR0JKQzl3ZUFvTWFLWGVB?oc=5"
+        },
+        {
+          "title": "Bayern Munich News: Blockbuster move to get Nicolò Tresoldi incoming?",
+          "source": "Bavarian Football Works",
+          "published": "2026-12-22T16:00:00.000Z",
+          "hoursAgo": 1.8,
+          "query": "bayern munich",
+          "link": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPWkhZSTlyOEFua3U5c1I2Wm40UVFlemhGX1N5eGgza0xJcmhRc1dVNlllbHZEMzVDd0h4Y3pad0JXeDVqazBQM1UzckY3UUM5dlhWTGR6Nm5wZUJRaDVBV0NaUjkyT0xQb0F3Q2hQT3ZUVDYzRzhad2JxYmZxN2tIMndvRFJPYVlSYmtnSGdydWpFYVkxV1ViMTREQnljNDlPSS1jTW1hR280ZzhMZlkxSU1VV013Mmk0eHIxeWpURWZ6MXpDUU1LYWNlOXdMYmJsZXktenUwVGI?oc=5"
+        },
+        {
+          "title": "Amid ‘skepticism’, Bayern Munich wants Lennart Karl’s focus on the field",
+          "source": "Bavarian Football Works",
+          "published": "2026-12-22T15:15:00.000Z",
+          "hoursAgo": 2.5,
+          "query": "bayern munich",
+          "link": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxOUFc5RlhlX0R2emxldk1laWNSdU1HeGdoUG0zY2pZcG04RVhKcWJVdWgyN0pfZ2tiTTdkRjNtQ2pWWXlaNVV4OWlyRjUzT1BjWlk4S1A1VzVYYXRIZzUwbkMyaVBCbHM4dndVeVN0VUxUUEdmYzVZRHFmZF9XWC1IVjEzcS1mVmhwREZFdFI1aXZNQnZ2Z1BGUlVXQWZnaFkwRWRDYVkxdUpxMktwdEZzUVlWenI2ZHFwRkVFQWQybWwxUFIzeThibXoyV3pVM1pHUE9uSEVIN1l4cVFhZk4xT2N3?oc=5"
+        }
+      ]
+    },
+    {
+      "entities": [
+        "PSG"
+      ],
+      "score": 88.3,
+      "mentions24h": 13,
+      "mentions48h": 18,
+      "sourceCount": 15,
+      "sources": [
+        "Bulinews",
+        "Footy Headlines",
+        "Yahoo Sports",
+        "Yahoo",
+        "TEAMtalk",
+        "Goal.com",
+        "Barca Universal",
+        "Sports Illustrated"
+      ],
+      "tensionWords": [
+        "leaked",
+        "exit",
+        "future",
+        "bid",
+        "reveals",
+        "hit",
+        "wonderkid"
+      ],
+      "titleIdeas": [
+        "What is really going on at PSG?",
+        "The PSG story nobody is telling you straight",
+        "The real story: PSG hold strong interest in move for in-form £50m Aston Villa star"
+      ],
+      "headlines": [
+        {
+          "title": "PSG hold strong interest in move for in-form £50m Aston Villa star",
+          "source": "Yahoo Sports",
+          "published": "2026-12-22T15:50:00.000Z",
+          "hoursAgo": 1.9,
+          "query": "psg",
+          "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPTHJVcDZzT1hyLUlQT2E5clMtZkZxQklfdzMxeXVtaDctaXJDOVN0bVVfdDVRdk1pTlpUbk1xSUhOQW9oS3NuNkhnWE5ZYjZNYkhvcEZ0ekJNWnBISGpXMUZCU2x1NTBibDdoVnNtTnZOckJndWNINlpCWFZYYnBidmFZMG9VeTdjUkJqUjBB?oc=5"
+        },
+        {
+          "title": "Football: PSG launches its first academy in Scotland",
+          "source": "Sortir à Paris",
+          "published": "2026-12-22T15:24:07.000Z",
+          "hoursAgo": 2.3,
+          "query": "psg",
+          "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPclF6V0F6WWo5TUlMS1l3SDJqVm14QUx5eXlxdnl3YUhlZ3pRQ1cxTXgyYmxxVWtiOS1HMndTSHNMZ2dvNVQwNGVrOXZ1VXFLMmtmNmNHUEFYazNaU0VzYThHd1l5UE1FWlZkWlgzLWVXTVdUbHJrdHdNYUEzTjBIaGFZM2tpXzhaLUp2UkNUNi1BTDl3cDI2YnloQUFsei1FMVFXbklDYk1tb2hCR2s4TWxxa2lIOEl1dkpEV1ZtaXU?oc=5"
+        },
+        {
+          "title": "Arsenal in the clear for ONE £100m-plus signing, as PSG accelerate towards the other",
+          "source": "TEAMtalk",
+          "published": "2026-12-22T14:17:56.000Z",
+          "hoursAgo": 3.5,
+          "query": "psg",
+          "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQQVVPMlVzU0htQ002dGdaUG9HQlJIYkE4VFA4RVZFUkZxel9RYUpJak5LN1FCRlUySFpmcXc3Q0tPaG4xa0tIamJHZEhrenVWTVJSd0NIdTRpMERBRy1iTllhc0gtdHZxWlpUQWJ4VUtYMmRtMWU0RTVoaFNtdHU5X1JzYnR5VWwyQ2dXZUtUbE5qQQ?oc=5"
+        },
+        {
+          "title": "Paris Saint-Germain launches its first PSG Academy in Scotland - Paris Saint-Germain",
+          "source": "Paris Saint-Germain",
+          "published": "2026-12-22T13:25:03.000Z",
+          "hoursAgo": 4.3,
+          "query": "psg",
+          "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1LYzU4NHlCN1NKUVJfRWZoSkl1U3lnNDc0YlNaYXpGV2J2Qk1CenhMZGlUaUdfTTNuVmI2T3BJS2FUODA3SVEyZThtZ2FmRTVOclNLeEpBeXpzemhubDZ4X1RGMm1PeWMx?oc=5"
+        },
+        {
+          "title": "Paris Saint-Germain star Lucas Beraldo faces shock January exit as Galatasaray monitor €20m Brazilian defender",
+          "source": "Yahoo",
+          "published": "2026-12-22T13:05:27.000Z",
+          "hoursAgo": 4.7,
+          "query": "psg",
+          "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPTUFUcTB2Z215TGgwajlFTTVYNWZBMkZXTkVEeUszX0pnNm01WjF6SDZkUklLX1lNSFdUQUxEdkRVOWRQNHFtRnJZc2V5bHhGRktEd29MY2pBaTJlRi1iZ1FlRkJ4RnBWTVNTQkZRNG9CR3ViTm1JSlhWNUFtSkFMdTBDRVc?oc=5"
+        },
+        {
+          "title": "PSG's youth academy stretches far into the Paris suburbs to detect soccer stars of the future",
+          "source": "Oswego County News Now",
+          "published": "2026-12-22T12:00:00.000Z",
+          "hoursAgo": 5.8,
+          "query": "psg",
+          "link": "https://news.google.com/rss/articles/CBMiigJBVV95cUxOV2xuS0FEWDJmb09oS0FwQ0E4bXFsNkJUQXdpdDZVMDVKUm10YmM0X1NaNXA2WEtWTFRGZnZQNUh2UEVWczFsOEpiX2NzY3c4M1cwdk9ubFlsV0lnVHZKVWtfNHo1UmI4SFE0WUhpcFZXVmNTM29fUUN2Q0hSa2V0SHRTWVZYUzg0TUM4R3dzc24xWnlheGQxY0xrMWwzeXBhdFl1T3pJOWtYSkQxN0Y0NHZlTVduVk9ya25uUGRkWmFsN2FJdXlqcl9SOTlQRTVQQ3dMWFQtbTJGX000VDB0U1hPQTZHSjkzZE1EaXgwbFlINklNTlhkNXhndGc0Uk1BN0gwaGtfQWpOdw?oc=5"
+        }
+      ]
+    },
+    {
+      "entities": [
+        "Lionel Messi"
+      ],
+      "score": 82,
+      "mentions24h": 11,
+      "mentions48h": 24,
+      "sourceCount": 14,
+      "sources": [
+        "CBS Sports",
+        "Barca Blaugranes",
+        "World Soccer Talk",
+        "GiveMeSport",
+        "Bolavip US",
+        "ESPN",
+        "USA Today",
+        "Yahoo Sports"
+      ],
+      "tensionWords": [
+        "future",
+        "slams",
+        "hat trick",
+        "record",
+        "hat-trick"
+      ],
+      "titleIdeas": [
+        "What is really going on at Lionel Messi?",
+        "The Lionel Messi story nobody is telling you straight",
+        "The real story: Cristiano Ronaldo-Lionel Messi treatment compared as Patrice Evra slams Bruno Fernandes and Portugal players"
+      ],
+      "headlines": [
+        {
+          "title": "Cristiano Ronaldo-Lionel Messi treatment compared as Patrice Evra slams Bruno Fernandes and Portugal players",
+          "source": "Bolavip US",
+          "published": "2026-12-22T17:10:43.000Z",
+          "hoursAgo": 0.6,
+          "query": "cristiano ronaldo",
+          "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxPeVg3ZFBsQWIwYTg4THlBTzhnRjNYSzVERlI3LVlpS2FPRVc0dWN2dGJxZXA0MjNISmFOSVdETzVfQTRvQ3NHVkYyc3o4UzUtSElHSGNwQ1BZTDB3TTRzbUlZdEYyTEFtUVd2bE8tOFBmOG1pd3JoRjBrSVJpUXA1Tk5uck9JVWFEXy1MVmFvMkhFdFRqVkdKRDJEVXFyVGY1MnZ5THVhc3RrUU5DV012TTg2bTM5MmluM0dEbHZmVjdSa3BYR1BheXRJXy1yQk1ha01uTdIB2gFBVV95cUxOaWhzQ19GY1FERm1CLUNIeU9WeXVXV2VEeW4tLVpOek5RZlYtYXBwd1VhRGM5aW5OUlR0VVBxU3UzVVF2bC1TYzc3Wnd3LUxYM2xvYkdSYVZYc01zODBZUVJNaFdOeHlwdVUtQng1dTZPNmltQ2k0ZXNuZkh5M3hzUUtyQUhNSGlNck5CLUVGR0dTQ3hCczh0b1ZSVHBPRVlPdnFnLWt1QkNmLWlxYWNGVmJJUGNrTWVTU3d3RzJVR3ROUWJ0VHlpc252bXFNM2pqTm5HUVdFTW5Pdw?oc=5"
+        },
+        {
+          "title": "Neymar officially ends possibility of 2027 reunion with Lionel Messi at Inter Miami",
+          "source": "World Soccer Talk",
+          "published": "2026-12-22T16:57:28.000Z",
+          "hoursAgo": 0.8,
+          "query": "lionel messi",
+          "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNdUlxN0F1VTNmRHppektqRVdsWkpLNmpqQmdHQXRJZ21Ta2RUT2p5T1d4eVlzNGpDWGdvVXBEdWowRlRHeDRzVFlfU3pMcm01Vnl4V1l6QldZemlnVjl3azRvVV9sSDFuLXZ1NjA2eWZSQTlWT3RMdS1pZW9RUVo0VDNqejBWX2RxY1pXU1JlSDViYWlYcDEtbXdnd2t5eVFnWDlRMEZ4QzlITEJab0tlQVRzRjNIeF9j0gG8AUFVX3lxTFBkNWFDeVdMWC11N1ZnUzRDTWY4UVJDUjZXdWVxT3Ixc3d6Qmd4R0VGeEFDQUNTMVNqN2ItV3FQQ3FxZ2o4NTZkcS1raTQ1Y2hpbXJSal9PSndJc2JGMmVNWThUMkljWFdqdUtnVEFWdUpfMk9NRmJuRUUzZWQtVkplQllWakg0Y1NoYjR4WGRyeDN3WmdHRm0tb0JFR01vNVNYa0pFN0FnUWZES1FKbndBRWtjZWdhajZzcnZk?oc=5"
+        },
+        {
+          "title": "Lionel Messi faces complicated path to win elusive title in 2027 as Inter Miami learn Concacaf Champions Cu...",
+          "source": "World Soccer Talk",
+          "published": "2026-12-22T15:47:40.000Z",
+          "hoursAgo": 2,
+          "query": "lionel messi",
+          "link": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxOS3N2VXh5QkhybGM0QzFidksybmh6S2hQemRVUWdsUVdhOWxqaVZOSndjM2x3QjFKSWdZd3h2TUp5aGl1OU81RHI0bEFDNFk1MTNGTGVmdlh5ZXVPRGdkSVp4UkZlVDdSajRDdnQ3UkthdXRCZFBIWmNtM0FmWlZMaE1nZFN6UmNSQ2N0aUxtb01YUElPX2I1Z25maXZObFpqaGZYU2x1Wkx3dENYaDVmeGdBOEwtcUhrLV9PdWwybVlrWE04SEwwcUl1bFM5eDJxcVp0bThNN1pSSU1pQVBOOHhnMDbSAegBQVVfeXFMUE5SRnZGOWNEWm1ycHJqaHB2UnZLQ0VtZTlKdEFIb1J2WWFQMVR1OGNuM3E5MUwtd0s5Mks3U2NmcVBWZVBsUF8zNTVkWjNHblNCa3B2UkFzd1d5X2pua2UwQ1BINFJuUFc0dkJranVTd2JmbVVXNm1HeGtCLTN4WkRpd2JPWFI5OVpsTVE4Z2c4by1EX0dMNk1ZcHQtdWlLVF9CMG5RREJtYUYxWWR3Vm54N3FUZzc5c2d4ZDdhZEFwU1VJbUZpRVVOZ1lIX0pZbkJ3VU5IVEtZU1hIb2Z5SGgyejhrMEg3bA?oc=5"
+        },
+        {
+          "title": "Michael Jordan, LeBron James and Lionel Messi jerseys headline $10 million sports auction",
+          "source": "Basketball Network",
+          "published": "2026-12-22T15:39:00.000Z",
+          "hoursAgo": 2.1,
+          "query": "lionel messi",
+          "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPM2U4MGVxV2IweHp4RFZUenhDQVdIYlZLMWtSS0h4ZVdBVFNadXc2RW12RzBpZnFxa1VVdDVOczhKRkFaSlJ4Mzh4dE9GUkZzUk1SaE50OXFJVzlKLVQxekRad2VEVDlsRlBfMXp5UVNKaVdmT3NsVjRZbzRUcU8wVldYVDR5SEJvc3paZnlMbERPSTdXWmRHMU14NEV3UXRQd2VCaDZleHZHbnh3ektxMXF5bFZuSGY1aXcyV3I3Vk5MbmNrd0UtTVc0YlhFN0xJ?oc=5"
+        },
+        {
+          "title": "Lionel Messi gets three new young teammates with international experience as Inter Miami makes 2027 MLS Sup...",
+          "source": "World Soccer Talk",
+          "published": "2026-12-22T15:00:48.000Z",
+          "hoursAgo": 2.7,
+          "query": "lionel messi",
+          "link": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxQeEJqejAyU0h2bGF6VlVMcjhUUzh2Nms4QU1LZHM5YUZRdXd3TXQ1TmFxQkdMOWNKakFlLTVTWUZFeWlnWnNMVjl6bmJ5NE5aRkhuckxuOFY5YWV4aGo2WV9YLUxrVzNLUno2SFhmc2J0NUkzZk54UXNLSUJ2VWlpSE94Nkx6dldlellPeWtIUXFhdUo2aExoMlhaV0lrLXNjZ2xXZEVIaXVfNG1QUk1kd0hjeHFMMDdyVFZfc0pHaGQtVUFrRm11VkEzNF9JdGx2Y3Z6ZHNrV0o5VHNyUDg2WTdaaEpaNFZ2UWfSAe4BQVVfeXFMTzlERHBKU2JhaDU2ckpITUpoZUYxNHBlSTVjNS14elR4WkpuVjA4SWxKLWJ3NkhDeTJjc0FfbklDNFFGZ3VqLVVpUzVSQzdveW42NlJTTXVwTzlFTG0wX0swRkY4VWRfY29wWTNYcjQ3V0xkQjhjZjM4SUJBblVnMmJrMXFaXzZxcFZRWkVJSTB5ZnFLQ1BPV3FNOVJta2ZJcXA0dTUtRmVwcWxmRUk1Rjg1OXB5WEYzeGVZbkYwdzVTbDhKV2hlR1JDREx3Ti1wR180WVdnV1ZqeFg5bHdaMmhEU3lCeHlTMFFIa2l0QQ?oc=5"
+        },
+        {
+          "title": "CONCACAF Draw Maps Inter Miami’s 2027 Path as Messi Eyes Cruz Azul Test and Life Beyond Argentina",
+          "source": "Yahoo Sports",
+          "published": "2026-12-22T13:40:56.000Z",
+          "hoursAgo": 4.1,
+          "query": "lionel messi",
+          "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOQUtndkRKcGJzVGkxMkowZHpuNjBWSk1FMVJvOEZKWlg4MTlob2kxM1hwY3dXYUR1Q1dBQTlraDNvSHhlSFF6bXJsbzB0NlMzMHVLamgtR292T1N3TS1DbkpwMFJOV3dPOUdySUJRSUo2RFJoTzlGSHctZnhjS1VQbUFlNWNiOTZpLWpsMG5mWQ?oc=5"
+        }
+      ]
+    },
+    {
+      "entities": [
+        "Aston Villa",
+        "Chelsea"
+      ],
+      "score": 81.3,
+      "mentions24h": 11,
+      "mentions48h": 11,
+      "sourceCount": 8,
+      "sources": [
+        "The Guardian",
+        "BBC",
+        "ESPN",
+        "We Ain't Got No History",
+        "The Telegraph",
+        "Barca Universal",
+        "Reuters",
+        "The New York Times"
+      ],
+      "tensionWords": [
+        "unhappy"
+      ],
+      "titleIdeas": [
+        "Aston Villa and Chelsea: the story behind today's headlines",
+        "Why Aston Villa and Chelsea are front-page news",
+        "The problem with Aston Villa and Chelsea",
+        "The real story: Barcelona send scouts to watch in-form Aston Villa star against Chelsea – report"
+      ],
+      "headlines": [
+        {
+          "title": "Barcelona send scouts to watch in-form Aston Villa star against Chelsea – report",
+          "source": "Barca Universal",
+          "published": "2026-12-22T15:29:51.000Z",
+          "hoursAgo": 2.3,
+          "query": "barcelona",
+          "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOOTdRQk1qaGxmR1gwRkRIMXJlckFJcjdNVjVBSGg3STlGeGo3SFhfcGJQdF9KR1JZMndXSVBka21reUhlTTdDREE3TE5uMHE3cGV2QTVoNk5fRkdyYUhObXlYV2hhOUxpZXlhbEs5LUpwa2x2Z29aZ092SlJXYU9aT05SUktqVWg5d2ZSbWcyWmVBbTM1S1A1ZV9pbXltUGxzR09SelVLZV9rUQ?oc=5"
+        },
+        {
+          "title": "Alysson brace gives Emery's 10-man Villa early Christmas present at Chelsea",
+          "source": "Reuters",
+          "published": "2026-12-22T05:58:38.000Z",
+          "hoursAgo": 11.8,
+          "query": "chelsea",
+          "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQcmsxZDRrdFNGS0U3V294RHVsbE5ITzVlc3BqLUpjdHUzaXR0cEM1aXRwWEY0R1pobWlLLUx0Wl82aXVDcVdxeDh0U0NSZTExdG9HV2IyWXZkb3lwTm0wdHRLdUZNS1A3TFJDNDNRbUN3dGw3M0tMS0lRVmc3bGpEbktRMk1BUDU4eVVodHpsMFlDRS1MZFUyMngtdWR6azlkWjlTdUN0SXA4NE9PWWlTdkRoQ1JtMVZWOTQwTUtB?oc=5"
+        },
+        {
+          "title": "‘A soft situation’: Alonso unhappy with Chelsea defending after loss to 10-man Aston Villa",
+          "source": "The Guardian",
+          "published": "2026-12-22T02:30:00.000Z",
+          "hoursAgo": 15.3,
+          "query": "chelsea",
+          "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOcWFqbzQ0SjJqa0NQdElUOElIaFVTcklndExPdXdaN0tqS0V6ZG1VTm1SZUVTQ0tYTUxCUUV2QXRKeTl3YXU0bmk2a1d3c0VUX1p2TGlad0R6eUtyWWdlc0tyY05hU2dzSGJtMTZNZy1janhrQlV0cmhENEFPaDd2OWFFR1hqcS1JN3BmaTRDWFlxblFwNkdtSUg3TjZRV2tHOWc?oc=5"
+        },
+        {
+          "title": "Chelsea, Villa and the sad case of Alejandro Garnacho - The Athletic",
+          "source": "The New York Times",
+          "published": "2026-12-22T01:34:00.000Z",
+          "hoursAgo": 16.2,
+          "query": "chelsea",
+          "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNS2RYbWVNMnFISVNDTEgtY0V3M3BfQS14V3dYekNlUVJZMUhQREk1SXBfdUtzdnFCVlpySHplZnp0Y3Y1cV9KalhHXzNINTl0d2t0MmFXZHNoaEtXQ2EzQjQ4WUp0RkpURFAxS0RaTVNvMHRRVlVRS0xkQmd5SnBPZmZhcVU1aGRjRlBpRDYtUUVUQk5yb1ZwYWlR?oc=5"
+        },
+        {
+          "title": "Unai Emery: Aston Villa's win at Chelsea 'is my Christmas'",
+          "source": "ESPN",
+          "published": "2026-12-21T23:51:00.000Z",
+          "hoursAgo": 17.9,
+          "query": "chelsea",
+          "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOeWJOSEZGRDVUd1RLSExndVZLb0tOcTBhLVE1UjRCbTJ0ZF9Xb3hFel9HRXJFN3JwM3lpYmFMcUF6QmJqZl9VRnZSZVdZcHZCYlc5dEJ1cm4zQkZpOU5SVG9xYTFJOWlJam5qZ0ktaUxyeXdCTWRLV1VtS1Q5LVRfZG1oaG8?oc=5"
+        },
+        {
+          "title": "Chelsea's failing transfer strategy on full display in Aston Villa loss",
+          "source": "ESPN",
+          "published": "2026-12-21T23:40:00.000Z",
+          "hoursAgo": 18.1,
+          "query": "premier league",
+          "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQZ2VFNDZId0xNOGdvUExSY2dRSGNja1BjTGF6UERQUXZFdEdxOVZLeVJRREVsZEhUX2licGE1WGRMRGRfVWVjaVlXSlVUeHJELU9jSnVoRUwzNUZLbWczVVZIekhyS1NubW16cUNoelVxc1BJQmRWWmZtWkZhTktPclMtX3JVWkRFUTROejB3YVpKbEdtRFpsNUhUR3hVbGxKNFo5clNB?oc=5"
+        }
+      ]
+    },
+    {
+      "entities": [
+        "Cristiano Ronaldo"
+      ],
+      "score": 81.1,
+      "mentions24h": 14,
+      "mentions48h": 19,
+      "sourceCount": 13,
+      "sources": [
+        "World Soccer Talk",
+        "Sports Illustrated",
+        "Yahoo Sports",
+        "Bolavip US",
+        "GiveMeSport",
+        "Daily Sabah",
+        "ESPN Global",
+        "The Sun"
+      ],
+      "tensionWords": [
+        "record",
+        "slams"
+      ],
+      "titleIdeas": [
+        "What is really going on at Cristiano Ronaldo?",
+        "The Cristiano Ronaldo story nobody is telling you straight",
+        "The real story: Cristiano Ronaldo-Lionel Messi treatment compared as Patrice Evra slams Bruno Fernandes and Portugal players"
+      ],
+      "headlines": [
+        {
+          "title": "Cristiano Ronaldo-Lionel Messi treatment compared as Patrice Evra slams Bruno Fernandes and Portugal players",
+          "source": "Bolavip US",
+          "published": "2026-12-22T17:10:43.000Z",
+          "hoursAgo": 0.6,
+          "query": "cristiano ronaldo",
+          "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxPeVg3ZFBsQWIwYTg4THlBTzhnRjNYSzVERlI3LVlpS2FPRVc0dWN2dGJxZXA0MjNISmFOSVdETzVfQTRvQ3NHVkYyc3o4UzUtSElHSGNwQ1BZTDB3TTRzbUlZdEYyTEFtUVd2bE8tOFBmOG1pd3JoRjBrSVJpUXA1Tk5uck9JVWFEXy1MVmFvMkhFdFRqVkdKRDJEVXFyVGY1MnZ5THVhc3RrUU5DV012TTg2bTM5MmluM0dEbHZmVjdSa3BYR1BheXRJXy1yQk1ha01uTdIB2gFBVV95cUxOaWhzQ19GY1FERm1CLUNIeU9WeXVXV2VEeW4tLVpOek5RZlYtYXBwd1VhRGM5aW5OUlR0VVBxU3UzVVF2bC1TYzc3Wnd3LUxYM2xvYkdSYVZYc01zODBZUVJNaFdOeHlwdVUtQng1dTZPNmltQ2k0ZXNuZkh5M3hzUUtyQUhNSGlNck5CLUVGR0dTQ3hCczh0b1ZSVHBPRVlPdnFnLWt1QkNmLWlxYWNGVmJJUGNrTWVTU3d3RzJVR3ROUWJ0VHlpc252bXFNM2pqTm5HUVdFTW5Pdw?oc=5"
+        },
+        {
+          "title": "Guinness World Records Announce Bad News for Cristiano Ronaldo",
+          "source": "Athlon Sports",
+          "published": "2026-12-22T15:41:09.000Z",
+          "hoursAgo": 2.1,
+          "query": "cristiano ronaldo",
+          "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQUHczUm5RbVRvVmNNTml2dm9Ta1FzYnlIYktwVmhya18wV1ljT2lKYXJLLTdjOVNidlFid0g0UC0wR2EzY25TODdJYU1reEhZcE9FZHliclA2eTNvTmRwNy1vaHJFWkxhaFdoVmh4MURQdzdoekNpSUFFd2U2UE1BS2xFM3dENkZwY2ZwT2xUTE1DeXpL?oc=5"
+        },
+        {
+          "title": "Cristiano Ronaldo’s 13 Saudi Pro League goals with Al Nassr this season silence penalty critics",
+          "source": "Bolavip US",
+          "published": "2026-12-22T15:28:50.000Z",
+          "hoursAgo": 2.3,
+          "query": "cristiano ronaldo",
+          "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNSHFiakdrb0ZYVEJiVnVvRWsxRDdMY1g0MVV1RVZSRmtvRGlxTG5UdmRlNnFid0xzZjcwTkREajNGTzVkYkpxczRfNV9yaXpIQ0RWNDk1YUgtbG5NNEdiRVRnVWkxV0hSTUc5MWtLZ3p0SGNDMFljZDA5ZEpYYWpVU29iS3ozNXFMNldzWGhqSEQxLUdDSS1vT1N2WEhTT2VQTWVDamJEX0h0ZjVpdEF3QUpwa0hGdjQtU1prekh4SzNBd9IBxwFBVV95cUxOUW1wQTRCRU94OHV4TVNSQTJHb3ZoVVhkdlFtTl9kVnk0TEV0VUFFb3FTdlI2YWZZQ0dfcG01SVpRUkNxNThDdEJhOFNoMEJZOTloZzdkWGZ5VjJsMDdNdFpwSkNVNFFKdTNBdkRVSkhTSjI2M21fYXNiUG1UWExad1hTbi1WU2dUc2pONFVxajBIVlhiTVRIVWRuY2VyNzdTNDNvTnNmUld5Zmo0N1pfT0xsRWFoSFF3ejI0OFVhTnJsUWpTOHBR?oc=5"
+        },
+        {
+          "title": "Roberto Martinez Makes Wild USMNT Comparison to Cristiano Ronaldo, Portugal",
+          "source": "Sports Illustrated",
+          "published": "2026-12-22T14:35:00.000Z",
+          "hoursAgo": 3.2,
+          "query": "cristiano ronaldo",
+          "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOcEtLeS1lSHQ1aV94ZGVKSjBWR0Q0SWFiVC1FbTd4aVdiQ283UWhLbkY5UmN5dzdmUU9qaUdIVUtiaUFyWUw5SUl1MnBaNjRLRmhxQms4YWlXSHRFSEFkLUVzbDNyelF6TnQ5dHhHYnJVd1ZPR1loemFMUUVDNlVLQTFhMzFYSWpPTTJGN1dKU1RQYXZ2Wnc?oc=5"
+        },
+        {
+          "title": "Cristiano Ronaldo must overcome triple Al-Nassr setback to win Saudi Super Cup against Al-Ahli as Ivan Tone...",
+          "source": "World Soccer Talk",
+          "published": "2026-12-22T14:01:36.000Z",
+          "hoursAgo": 3.7,
+          "query": "cristiano ronaldo",
+          "link": "https://news.google.com/rss/articles/CBMihwJBVV95cUxNNDVXc0gzaTZyM0V5cnlnRTNBdGhfV0l2WVVXbmJHNXZjWmRUREZ6eVF2ZDFqUUdTam9NVmxkOTdiQ3VSbTkwZHNUa3dabDhFd1JpQnNGcHMzaWJnLUc5ZW9pYU5RWkFJMzMxaEtaeFdLb2NQYXU2VTNNdTBLZUM0aFlLX2lzMnZUQlJIT3lUUjBkSVlpQzRqQWFib0lOZm9aMTJlSkg5VVdIYURSUHdSYnBlNkhEXzhUY3l6aXZCUDZZWkN6Q2dVVndiSjZLOV9pd29zMFNFbU80M0d5eV9ybEJTdXI2Uk5TaTlzTmhoaFA0SHl4RlZrOXAwOWhvMGZUbTc1bEF6WdIBiwJBVV95cUxQSnM3dWNCNU9WcDNObDh6QUxrdU01OE9uTDZHV3JQT1dOVHJpaFNha01MMnlUSllRUlJ4VHZPVnJrWEprN2YzUXZpbnk2b0hNT0JQNjVjSUJteTdjY1lRUG1Ob2pEVk9MVGtrWnVremR1cTlGT3ZHS0tHb0loMzZHU3lkUnJYdHJtdGcxbDJUWmZ2X0VBVkYyaXhOejBUZHphUEJQdDJONzZNclM1dHFMc1pDZTk0VlJvZmlNNHVieXl0RTRsbmdVajBvMWVPejRyRjdoUVBoNXNLd1FFaU9mNnNCcnl5elR4MlFfY3p4UElJYWFTWXV0ZWhUS3lZZVRNRnlaNDZNNEJKOGs?oc=5"
+        },
+        {
+          "title": "Patrice Evra Calls Out Bruno Fernandes: 'One of the Reasons Cristiano Ronaldo Left Manchester United'",
+          "source": "Yahoo Sports",
+          "published": "2026-12-22T12:34:03.000Z",
+          "hoursAgo": 5.2,
+          "query": "cristiano ronaldo",
+          "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOUmZrZURhZjdWVTctWFM2VG9sUGFJWWNNY2VtLWxRMGxFd0puMVBieTN6RmxkLTJaTzlLSXpHaVlqc1NmQlZqb2xudkktT0M0eW9fYUtMbzZHLWFaeFVYYlVrcDlNMUo1bzNQcHpFYUJFSzVSVkJIV25CVS1UT1J2cE9LWXR5eFl4WXFWV3FycF9EbmNT?oc=5"
+        }
+      ]
+    },
+    {
+      "entities": [
+        "Real Madrid",
+        "Vinícius Júnior"
+      ],
+      "score": 77.3,
+      "mentions24h": 7,
+      "mentions48h": 14,
+      "sourceCount": 9,
+      "sources": [
+        "Yahoo Sports",
+        "roundtable.io",
+        "ESPN",
+        "Football365",
+        "Goal.com",
+        "Get Spanish Football News",
+        "World Soccer Talk",
+        "Legit.ng"
+      ],
+      "tensionWords": [
+        "future",
+        "warning",
+        "bench",
+        "benched"
+      ],
+      "titleIdeas": [
+        "Real Madrid and Vinícius Júnior: the story behind today's headlines",
+        "Why Real Madrid and Vinícius Júnior are front-page news",
+        "The problem with Real Madrid and Vinícius Júnior",
+        "The real story: Yan Diomande vs Vinicius Jr: Stats Justify Jose Mourinho’s Selection at Real Madrid"
+      ],
+      "headlines": [
+        {
+          "title": "Yan Diomande vs Vinicius Jr: Stats Justify Jose Mourinho’s Selection at Real Madrid",
+          "source": "Legit.ng",
+          "published": "2026-12-22T15:48:01.000Z",
+          "hoursAgo": 1.9,
+          "query": "vinicius junior",
+          "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOTHhQRGg2WHRpUkM4T2N5SGkwRjBINWcwM2t0VzFIZmJxWFRjMGx4OUJ3UWFYb1h4NUdmTEU5TXJFbzVyVmdMbC1GclFJalBLRTlkQTc4OVZlOWFhQWQ2ZXBpQjZuTFZxdWpHdjZsTnU4dnI2SU4xZFBxeERITlNYLVRKWmhPUlR0c2w5M2RDbzVWQlhNdWxuRUo0cHJKaWp5aFFsU0J6MW10aXpIUXp6MHEtYTFUX0JTOFNJbVZn?oc=5"
+        },
+        {
+          "title": "Real Madrid summer signing backs Vinicius amid recent struggles: ‘A big-game player’",
+          "source": "Yahoo Sports",
+          "published": "2026-12-22T13:10:00.000Z",
+          "hoursAgo": 4.6,
+          "query": "real madrid",
+          "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPQXhWR05pbkpsVG5ITnBPSmtBQ2RrTWZteE1hVF9SVWVVaVF1VG1UelY4RW9hb1FlZ0pWaUFaWkRpbmxUOWw2V0gxSXM4Q0FDcjZQeWZKdi1EVUhSMEZ1aVpXcnVrdlU5ODZqSktFSm8yemtwNHpvRjJzY2ZsNG02TG1WU29FeTZZR0YyaGwxcXdCUQ?oc=5"
+        },
+        {
+          "title": "Former Barcelona star backs Vinicius to rediscover form amid Real Madrid struggles: ‘He’ll come back’",
+          "source": "Yahoo Sports",
+          "published": "2026-12-22T11:00:00.000Z",
+          "hoursAgo": 6.8,
+          "query": "vinicius junior",
+          "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQUTBwemVQX2M1aVV2YUZtQkx3RmhHUEZOSks0NWRwMU5aaERqdi1pVnhsVlpoOUtjZWczMmMzTTNFWlVXemZRMHlOMmJpLTR2VF9najU4bnpfQWg2ZmdHNk13OUZURTRKdFF6Z2ozeHRHYk9KWmYtdkpWNmNVcldoZWxVNm5tdjBkbVZUb0pqMlFPZVR4QkY4?oc=5"
+        },
+        {
+          "title": "PSG Eye Vinicius Junior Amid Uncertainty Over Real Madrid Future",
+          "source": "roundtable.io",
+          "published": "2026-12-22T08:12:57.000Z",
+          "hoursAgo": 9.5,
+          "query": "psg",
+          "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPdzd1cnc0bkxId2YtSGNsX0p6ekNxcUJEcFltY0xkRjliZ19IOVRUTHBIWE5BdWgwS1VoYzBhMVdEd0RJZ1VLb3AxOFNzR2ZwbmoyMU0tazlFWFViVUNfaDFLVEpaSEFvamc5UElkOVA3RllZN1hlOEZSTE8wWjRvTEowbzFuSUZJZXB0SUZWTzAzWDJ4RXZpQkVpaXNhb3pKOXZWT3pzVnNlbTF2RzBiV25wdnl3VjJIWGh2dFRHVXp4aDRwUS0wNDBn?oc=5"
+        },
+        {
+          "title": "Vinicius and Real Madrid's \"paper throne\": 2026, a year of crises and lost privileges",
+          "source": "Goal.com",
+          "published": "2026-12-22T07:54:25.000Z",
+          "hoursAgo": 9.8,
+          "query": "vinicius junior",
+          "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPS1FHTHFtOFAwMXh2TjEtQmk5ZVRQN0taU242V1FPS2ltRVVEa1lRSWJiUXIyMHBrMmdzdmV0dmNqSEFPanRoQXFONngzMU9rNDN5Ul9WVFQ2ME43c3JORjZQUEhuZWZ5dXlNMEJJWE5WblVJOEFwUzJ5SEJWSm5MNmJmZTR1eGluWVA4N2NPM2poNTByQWNodzVOZEdUTlJOTGFrZmszR1Q1dlVjNHQxUE84SEdLTnNPSkE3SkRSYVEtOXFjS3g3Z0Nn?oc=5"
+        },
+        {
+          "title": "One stat shows key reason for Yan Diomandé being favoured to Vinícius Jr. at Real Madrid",
+          "source": "Get Spanish Football News",
+          "published": "2026-12-21T22:58:59.000Z",
+          "hoursAgo": 18.8,
+          "query": "vinicius junior",
+          "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPbjdQU1F2c1dnbmkydXFqX05KclM3NERBTnhmUnJGWC05U0h1T25RUF8tdEd5MHhaOC1sZElPMllkaF9DT0NfRXRfYkJDX3BwR1JmSGdHRHZ2bnlDTmpiN3ZHUnZCUVhUd2oyN0JLdE9jMndCSEVkdUx4c2lOVkwzTml6NUU0MHNrRWFWQ2x1dXVpQTBINnJneFM0c2FiTXI2bjQ4dmpXVGFhY2VGb2FndmY3WjBYT0paSlUyVDJR?oc=5"
+        }
+      ]
+    }
+  ],
+  "tifoHot": null,
+  "candidates": [
+    {
+      "entities": [
+        "Real Madrid"
+      ],
+      "score": 178,
+      "mentions24h": 31,
+      "leadHeadline": "Bernardo Silva lauds Real Madrid teammate for his versatility – “He plays in all positions”",
+      "titleIdeas": [
+        "What is really going on at Real Madrid?",
+        "The Real Madrid story nobody is telling you straight",
+        "The real story: Bernardo Silva lauds Real Madrid teammate for his versatility – “He plays in all positions”"
+      ]
+    },
+    {
+      "entities": [
+        "Manchester United"
+      ],
+      "score": 164.1,
+      "mentions24h": 31,
+      "leadHeadline": "Man Utd transfer news: Ivan Toney among striker targets as United consider January move for Al Ahli forward",
+      "titleIdeas": [
+        "What is really going on at Manchester United?",
+        "The Manchester United story nobody is telling you straight",
+        "The real story: Man Utd transfer news: Ivan Toney among striker targets as United consider January move for Al Ahli forward"
+      ]
+    },
+    {
+      "entities": [
+        "Chelsea"
+      ],
+      "score": 157.5,
+      "mentions24h": 31,
+      "leadHeadline": "Rosie O’Donnell’s daughter Chelsea rushed to ER after ‘shaking with pain’ days after prison release",
+      "titleIdeas": [
+        "What is really going on at Chelsea?",
+        "The Chelsea story nobody is telling you straight",
+        "The real story: Rosie O’Donnell’s daughter Chelsea rushed to ER after ‘shaking with pain’ days after prison release"
+      ]
+    },
+    {
+      "entities": [
+        "Barcelona"
+      ],
+      "score": 153.6,
+      "mentions24h": 30,
+      "leadHeadline": "Barcelona Learn Outcome of ‘Forgotten’ Julian Alvarez Transfer Appeal",
+      "titleIdeas": [
+        "What is really going on at Barcelona?",
+        "The Barcelona story nobody is telling you straight",
+        "The real story: Barcelona Learn Outcome of ‘Forgotten’ Julian Alvarez Transfer Appeal"
+      ]
+    },
+    {
+      "entities": [
+        "Manchester City"
+      ],
+      "score": 141.3,
+      "mentions24h": 29,
+      "leadHeadline": "Manchester UTD (HAVOC) v Manchester City (GUARDIAN) Odds",
+      "titleIdeas": [
+        "What is really going on at Manchester City?",
+        "The Manchester City story nobody is telling you straight",
+        "The real story: Manchester UTD (HAVOC) v Manchester City (GUARDIAN) Odds"
+      ]
+    },
+    {
+      "entities": [
+        "Arsenal"
+      ],
+      "score": 139.9,
+      "mentions24h": 26,
+      "leadHeadline": "Arsenal (DART) v Manchester City (GUARDIAN) Odds",
+      "titleIdeas": [
+        "What is really going on at Arsenal?",
+        "The Arsenal story nobody is telling you straight",
+        "The real story: Arsenal (DART) v Manchester City (GUARDIAN) Odds"
+      ]
+    },
+    {
+      "entities": [
+        "Liverpool"
+      ],
+      "score": 117.2,
+      "mentions24h": 22,
+      "leadHeadline": "Liverpool (ZT) v Manchester UTD (HAVOC) Odds",
+      "titleIdeas": [
+        "What is really going on at Liverpool?",
+        "The Liverpool story nobody is telling you straight",
+        "The real story: Liverpool (ZT) v Manchester UTD (HAVOC) Odds"
+      ]
+    },
+    {
+      "entities": [
+        "Bayern Munich"
+      ],
+      "score": 89.9,
+      "mentions24h": 17,
+      "leadHeadline": "Report: Bayern Munich expecting Manuel Neuer retirement",
+      "titleIdeas": [
+        "What is really going on at Bayern Munich?",
+        "The Bayern Munich story nobody is telling you straight",
+        "The real story: Report: Bayern Munich expecting Manuel Neuer retirement"
+      ]
+    }
+  ],
+  "recommendedTopic": [
+    "Aston Villa",
+    "Chelsea"
+  ],
+  "recommendedStory": {
+    "entities": [
+      "Aston Villa",
+      "Chelsea"
+    ],
+    "titleIdeas": [
+      "Aston Villa and Chelsea: the story behind today's headlines",
+      "Why Aston Villa and Chelsea are front-page news",
+      "The problem with Aston Villa and Chelsea",
+      "The real story: Barcelona send scouts to watch in-form Aston Villa star against Chelsea – report"
+    ],
+    "leadHeadline": "Barcelona send scouts to watch in-form Aston Villa star against Chelsea – report",
+    "why": "Two-name story with conflict: 11 headlines in 24h from undefined sources, tension words: unhappy."
+  }
+}
