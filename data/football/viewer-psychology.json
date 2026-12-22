@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "kind": "football-viewer-psychology",
+  "updatedAt": "2026-12-22",
+  "audience": "English-speaking football fans, aged 16-44, mostly male, who follow the Premier League, La Liga, Champions League and their national team. They watch on mobile and TV. They already know the headlines, so they stay for the why, the hidden detail and the story behind the score.",
+  "howToUse": [
+    "The scriptwriter prompt reads this file together with data/football/research/<topic>/research.json and data/niche-mining/football/lessons.json.",
+    "One principle must drive the cold open. Two or three principles shape the middle. The closing scene pays off the promise of the title.",
+    "When analytics arrive, deploy/finance-feedback.mjs (shared engine) writes lessons here and raises or lowers the weight of each principle."
+  ],
+  "principles": [
+    {
+      "id": "explanatory-gap",
+      "name": "Explanatory gap, not a surface gap",
+      "summary": "A viewer stays longest when they know what happened but not why. The strongest hook states the known fact and asks the question the viewer cannot answer alone.",
+      "footballUse": "Open on a result or decision every fan remembers, then ask the question they never settled: why did the club let him go, who made the call, what did the numbers hide?",
+      "scriptRule": "Scene 1 gives one concrete fact (number, date or decision) and frames the why. Never open with 'what happened next'. Never answer the why in the first 60 seconds.",
+      "evidence": "strong",
+      "sources": ["https://doi.org/10.1037/0033-2909.116.1.75", "https://prepublish.ai/guides/youtube-watch-time-psychology"]
+    },
+    {
+      "id": "open-loop",
+      "name": "Open loop and Zeigarnik effect",
+      "summary": "An unresolved question or half-told story keeps the mind occupied. Viewers stay to close the loop.",
+      "footballUse": "Promise a specific reveal early ('the real reason was written in a contract clause'), then delay it while the backstory builds. Close it before the final chapter.",
+      "scriptRule": "State one main loop in the first 30 seconds. Re-state it at each chapter change. Close it on screen before the closing scene.",
+      "evidence": "strong",
+      "sources": ["https://en.wikipedia.org/wiki/Zeigarnik_effect", "https://searchengineland.com/guide/audience-retention"]
+    },
+    {
+      "id": "stakes",
+      "name": "Stakes and emotion stay longer than information",
+      "summary": "Information alone rarely holds someone for 10 to 20 minutes. What could be gained or lost does: a career, a trophy, a club's future, a family's money.",
+      "footballUse": "Name the cost in each act. A missed title, a dressing room that split, a city that lost its club. Use real quotes and the human detail.",
+      "scriptRule": "Every chapter names a stake in plain words. At least one scene per chapter shows a person, not a statistic.",
+      "evidence": "strong",
+      "sources": ["http://hsmuniversity.org/us/course/cre-211-long-form-video-and-youtube/lesson-5-retention-by-design-openings-pacing-and-payoffs", "https://www.socialmediaexaminer.com/how-to-keep-people-watching-youtube-videos-to-the-end"]
+    },
+    {
+      "id": "re-hook-transitions",
+      "name": "Re-hook at every chapter change",
+      "summary": "Viewers leave at transitions, when one idea is closed and the next has not started. A new question or surprise at the start of each chapter stops the drop.",
+      "footballUse": "End a chapter on a twist ('the coach had already chosen his replacement'), then open the next with a new question grounded in a fact.",
+      "scriptRule": "A new question, surprise or change of stakes every 45-70 seconds. Never start a chapter with a summary of the last one.",
+      "evidence": "strong",
+      "sources": ["http://hsmuniversity.org/us/course/cre-211-long-form-video-and-youtube/lesson-5-retention-by-design-openings-pacing-and-payoffs"]
+    },
+    {
+      "id": "pattern-interrupt",
+      "name": "Pattern interrupts with purpose",
+      "summary": "Attention drops when the screen and the sound stay the same. A change of visual, pace or sound refreshes it, but only if the change serves the point.",
+      "footballUse": "Cut from a portrait plate to a tactic board, a season map or a timeline. Add an on-screen number when a key stat lands. Change the music mood at the turn of the story.",
+      "scriptRule": "No two identical visual types in a row. Every 20-30 seconds the visual type or the music mood changes. One idea per scene.",
+      "evidence": "strong",
+      "sources": ["https://mirzacreative.github.io/tuberank-toolkit/youtube-audience-retention-guide.html", "https://www.socialmediaexaminer.com/how-to-keep-people-watching-youtube-videos-to-the-end"]
+    },
+    {
+      "id": "confirm-the-click",
+      "name": "Confirm the click in the first 10 seconds",
+      "summary": "The first line must prove the viewer is in the right video. Intros, logos and 'welcome back' cause the biggest drop.",
+      "footballUse": "Show the moment or the number from the thumbnail and title within the first scene.",
+      "scriptRule": "No channel intro, no welcome, no 'in this video', no subscribe ask in the first half. Scene 1 restates the title promise with a concrete fact.",
+      "evidence": "strong",
+      "sources": ["https://playbook.asendify.co/blog/how-to-increase-audience-retention-on-youtube"]
+    },
+    {
+      "id": "identity-and-rivalry",
+      "name": "Identity, rivalry and 'us vs them'",
+      "summary": "Fans watch stories about their club and their rivals. Identity drives comments, shares and return visits.",
+      "footballUse": "Pick stories where one fan base feels vindicated and another gets a new fact. Ask a fair question at the end so both sides comment.",
+      "scriptRule": "Stay factual and fair to both sides. No insult to a fan base, no unsupported claim. End with one open question for comments.",
+      "evidence": "moderate",
+      "sources": ["https://business.google.com/aunz/think/marketing-strategies/know-your-audience-football-fans", "https://thesportjournal.org/article/thinking-feeling-and-watching-cognitive-emotional-archetypes-of-nfl-fan-engagement"]
+    },
+    {
+      "id": "news-peg",
+      "name": "Ride the news peg, keep the evergreen core",
+      "summary": "A story tied to this week's news gets clicks now; the history behind it keeps watches later. Tifo's charge explainer passed 390,000 views in under a day.",
+      "footballUse": "Start from this week's headline (Google News RSS in the research pack), then tell the deeper story fans still argue about.",
+      "scriptRule": "Use one dated news fact from the research pack in the title or first scene. Keep the middle evergreen for the next 12 months.",
+      "evidence": "moderate",
+      "sources": ["https://trari.com/en/story/tifo-2772/", "https://business.google.com/aunz/think/marketing-strategies/know-your-audience-football-fans"]
+    },
+    {
+      "id": "post-match-window",
+      "name": "The first 48 hours after the moment",
+      "summary": "Football audiences spike right after a match or a ruling. Analysis and reaction rank at the top of fan searches in that window.",
+      "footballUse": "Schedule a story for the evening after the event, or the morning after. Keep an evergreen story ready for quiet days.",
+      "scriptRule": "One news-pegged film per week within 24-48 hours of the event; evergreen stories fill the other days.",
+      "evidence": "moderate",
+      "sources": ["https://business.google.com/aunz/think/marketing-strategies/know-your-audience-football-fans"]
+    },
+    {
+      "id": "narrator-relationship",
+      "name": "A calm, knowing narrator is the brand",
+      "summary": "Tifo's voice is measured, dry and knowledgeable. Viewers come back for the feeling of being told a good story by someone who knows more than them, not for hype.",
+      "footballUse": "Keep one narrator voice and one tone across the channel. Short sentences. One idea per line. Light irony, never shouting.",
+      "scriptRule": "Spoken lines of 8-14 words. No exclamation marks. No hype words ('insane', 'unbelievable', 'you won't believe'). Use British English spelling.",
+      "evidence": "moderate",
+      "sources": ["https://www.storybench.org/how-tifo-football-is-making-soccer-analytics-more-easy-to-digest", "https://scouta.substack.com/p/football-illustrated-with-alex-stewart"]
+    },
+    {
+      "id": "simple-explanation",
+      "name": "Make the complicated simple",
+      "summary": "Tifo's promise is depth in plain words. Tactics, money and geopolitics are explained with examples, not jargon.",
+      "footballUse": "Explain one tactical or financial idea through one concrete match or transfer. Show a board or a number instead of naming a system.",
+      "scriptRule": "Every tactic or money term gets a plain-language example in the same scene. No more than one new term per chapter.",
+      "evidence": "moderate",
+      "sources": ["https://www.storybench.org/how-tifo-football-is-making-soccer-analytics-more-easy-to-digest", "https://sportmanagementhub.com/youtube/tifo-football"]
+    },
+    {
+      "id": "visual-storytelling",
+      "name": "Illustration carries the story",
+      "summary": "Tifo is built on original illustration (one lead illustrator, a small writer team). The pictures are the product, not decoration.",
+      "footballUse": "Every scene has a purpose-built plate: portrait card, tactic board, map, timeline or scoreboard. No random match footage.",
+      "scriptRule": "Each scene names its visual type and the exact visual content. Scene 1 is never plain b-roll or a logo card.",
+      "evidence": "moderate",
+      "sources": ["https://trari.com/en/story/tifo-2772/", "https://www.storybench.org/how-tifo-football-is-making-soccer-analytics-more-easy-to-digest"]
+    },
+    {
+      "id": "payoff-contract",
+      "name": "Payoff contract: the title must be true",
+      "summary": "A curiosity gap works once. If the video does not pay it off, viewers leave and YouTube stops recommending. Fake gaps break the channel.",
+      "footballUse": "Every title and thumbnail promise must be answered by visible evidence in the video and written in the sources list.",
+      "scriptRule": "The question from the title is answered in plain words before the final scene. Every claim has a source. No invented quotes or numbers.",
+      "evidence": "strong",
+      "sources": ["https://cmrcreate.com/content-strategy-for-youtube-creators", "https://support.google.com/youtube/answer/16559650?hl=en"]
+    },
+    {
+      "id": "one-story-per-film",
+      "name": "One story per film, one film per idea",
+      "summary": "Tifo films are 8-15 minutes and do one thing well. A story with three subplots loses viewers.",
+      "footballUse": "One player, one match, one decision or one club per film. Pick one moment to open on and one turn to build to.",
+      "scriptRule": "One central question per film. No 'and another thing' chapters. 8-14 minutes is the target.",
+      "evidence": "moderate",
+      "sources": ["https://sportmanagementhub.com/youtube/tifo-football"]
+    }
+  ],
+  "hookTypes": [
+    { "id": "the-number", "example": "One number hides the real story: 115 charges, one club, and a case that took nine years to build.", "bestFor": "rulings, finances, records" },
+    { "id": "the-decision", "example": "In 2017, one club said no to the best player in the world. This is why.", "bestFor": "transfers, sackings, elections" },
+    { "id": "the-moment", "example": "A minute left in Paris, and one substitution changed two clubs for a decade.", "bestFor": "famous matches, comebacks" },
+    { "id": "the-reversal", "example": "Everyone says he was a failure in England. The numbers say something else.", "bestFor": "player careers, myths" },
+    { "id": "the-person", "example": "He grew up with one pair of boots and left home at 14. Ten years later, a city chanted his name.", "bestFor": "player profiles" }
+  ],
+  "storyArcs": [
+    {
+      "id": "three-act-turn",
+      "name": "The Turn",
+      "structure": ["Cold open: the decision or result", "Backstory: how they got there", "Complication: the detail nobody knew", "Turn: the consequence", "Meaning: what it changed"],
+      "useWhen": "A decision looked wrong or right, and the hidden detail explains it."
+    },
+    {
+      "id": "rise-fall-rise",
+      "name": "Rise, Fall, Return",
+      "structure": ["Cold open: the low point", "The rise", "The fall", "The return", "What it cost and what it taught"],
+      "useWhen": "A player or manager's career has a clear valley."
+    },
+    {
+      "id": "the-system",
+      "name": "The Machine",
+      "structure": ["Cold open: the result", "What the system is", "How it beat the opponent", "How the opponent fought back", "What the system costs"],
+      "useWhen": "A tactical idea or a club's model needs a plain explanation."
+    },
+    {
+      "id": "the-country",
+      "name": "Football and a Nation",
+      "structure": ["Cold open: one match that mattered", "The country then", "The club and the regime", "The fall", "The legacy"],
+      "useWhen": "Politics, money or history makes a club a symbol."
+    }
+  ],
+  "retentionDevices": [
+    "Chapter cards with a dated place and a score, so the viewer always knows where they are.",
+    "One promise line early ('the reason was in the contract'), paid off at 70-80% of the film.",
+    "A concrete number on screen at each key claim.",
+    "Short quotes read in the narrator's voice with the source on screen.",
+    "A quiet, slower scene before the turn, then a visual and musical change at the turn.",
+    "A closing open question to pull comments (which side was right?)."
+  ],
+  "titlePatterns": [
+    { "id": "the-case", "pattern": "The real reason <club> <outcome>: the <number-year> story", "note": "Best when there is a news peg." },
+    { "id": "how-x-became", "pattern": "How <person> became <outcome>", "note": "Careers and comebacks." },
+    { "id": "the-collapse", "pattern": "The <match/season> that broke <club>", "note": "Famous defeats and rulings." },
+    { "id": "the-mystery", "pattern": "Why <club> said no to <player>", "note": "Transfers and sackings." },
+    { "id": "the-myth", "pattern": "The myth about <player/match> is wrong", "note": "Uses the evidence reversal." }
+  ],
+  "thumbnailPatterns": [
+    "One face or one moment, big and close. Never a group of five players.",
+    "Three to five words in a heavy serif or condensed sans. The words add a question; they do not repeat the title.",
+    "High contrast between the subject and the background. A dim, warm spotlight on the face.",
+    "One small brand mark in a corner. No arrows, no red circles, no fake shocked faces.",
+    "Two variants with the same layout: one uses the face, one uses the key number or object. Test CTR for 48 hours."
+  ],
+  "timing": {
+    "bestPublishDays": ["Tuesday", "Wednesday", "Thursday", "Sunday"],
+    "bestPublishWindowUtc": ["16:00-19:00"],
+    "note": "Evening in Europe and afternoon in the Americas. Test with the channel's own analytics before you fix a time."
+  },
+  "learning": {
+    "weights": {
+      "explanatory-gap": 1,
+      "open-loop": 1,
+      "stakes": 1,
+      "re-hook-transitions": 1,
+      "pattern-interrupt": 1,
+      "confirm-the-click": 1,
+      "identity-and-rivalry": 1,
+      "news-peg": 1,
+      "post-match-window": 1,
+      "narrator-relationship": 1,
+      "simple-explanation": 1,
+      "visual-storytelling": 1,
+      "payoff-contract": 1,
+      "one-story-per-film": 1
+    },
+    "lessons": [],
+    "lessonSchema": {
+      "videoId": "string",
+      "slug": "string",
+      "observedAt": "ISO date",
+      "ctrPercent": "number",
+      "averageViewPercent": "number",
+      "worstDropScene": "number",
+      "dropPercent": "number",
+      "principle": "principle id",
+      "lesson": "one sentence, written by the feedback loop",
+      "applied": "boolean"
+    }
+  }
+}

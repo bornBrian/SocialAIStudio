@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "niche": "football",
+  "label": "Football storytelling and tactics explainers",
+  "channels": [
+    { "handle": "@Tifo", "name": "Tifo Football by The Athletic", "role": "Reference channel: illustrated stories, tactics, football history and money" },
+    { "handle": "@HITCSevens", "name": "HITC Sevens", "role": "Deep football stories and club history" },
+    { "handle": "@COPA90", "name": "COPA90", "role": "Football culture and fan stories" },
+    { "handle": "@FourFourTwo", "name": "FourFourTwo", "role": "Football lists, history and tactics" },
+    { "handle": "@TheAthleticFC", "name": "The Athletic FC", "role": "Football news and analysis" },
+    { "handle": "@FootballMadeSimple", "name": "Football Made Simple", "role": "Simple tactics breakdowns" },
+    { "handle": "@TifoPodcast", "name": "Tifo Podcast", "role": "Reference for the Tifo tone" },
+    { "handle": "@SkySportsFootball", "name": "Sky Sports Football", "role": "Large football news channel" }
+  ],
+  "rules": {
+    "lookbackDays": 30,
+    "minOutlierScore": 1.5,
+    "channelRelativeMin": 1.8,
+    "lookupsPerChannel": 6,
+    "commentsPerVideo": 40,
+    "maxVideosInReport": 12,
+    "skipShorts": true
+  },
+  "relevanceTerms": ["football", "soccer", "premier league", "champions league", "la liga", "serie a", "bundesliga", "world cup", "transfer", "club", "manager", "coach", "goal", "match", "tactics", "formation", "season", "striker", "midfield", "defender", "league", "cup", "final", "derby", "history", "ownership", "ffp", "wage", "contract", "injury", "comeback", "relegation", "title"],
+  "painPointTerms": ["why did", "how did", "what happened", "should have", "could have", "robbed", "unfair", "deserved", "best", "worst", "legend", "bottled", "choked", "overrated", "underrated", "regret", "mistake", "ruined", "saved", "changed"],
+  "sources": {
+    "referenceFormats": [
+      "https://www.youtube.com/@Tifo",
+      "https://www.storybench.org/how-tifo-football-is-making-soccer-analytics-more-easy-to-digest",
+      "https://scouta.substack.com/p/football-illustrated-with-alex-stewart",
+      "https://trari.com/en/story/tifo-2772/"
+    ],
+    "note": "The reference channel is for format lessons only. Never copy its script, illustration, music or narrator voice."
+  }
+}
