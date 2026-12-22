@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "slug": "nature-4k-vol-4",
+  "chapter": 4,
+  "channel": {
+    "slug": "into-nature",
+    "handle": "@Into_Nature12",
+    "name": "Drift Into Nature"
+  },
+  "channelName": "DRIFT INTO NATURE",
+  "headline": "DRIFT INTO NATURE",
+  "tagline": "NATURE 4K — ULTRA HD RELAXING FILM",
+  "uploadTitle": "Deep Sleep • View Of A Large River & Branches Swaying In The in 4K | Nature Relaxation (No Talking)",
+  "headline2": "4K ULTRA HD",
+  "description": "Deep Sleep and stress relief: calm 4K nature scenes with a soft ambient score. No talking, no distractions.\n\nCalm 4K nature film for 4K TVs, OLED screens and quiet evenings. This volume shows flying Over The Sea During Sunset, beautiful Sunset On A Bay From Above, flying Low Over The Sea Of A Beach, aerial View Of A Large River, forest Covered By Mist At Sunrise From The Heights, branches Swaying In The Wind, flying Over Tree Covered Mountains, sunrise On A Virgin Pacific Beach, beautiful Coast With Motorboats And A Pier Seen From The, beautiful Tropical Waterfall Illuminated By The Sun Falls On A, unfocused Waterfall Shot In Slow Motion, rocky Waterfall On A River In Nature. Slow, smooth camera motion with vivid colour.\n\nPresented in real 4K UHD (3840x2160), 30 fps, SDR. Use it to relax, to work in the background, or to check colour and contrast on a new 4K screen.\n\nPopular right now: sleep, 4K OLED screens and calm music. This film has real 4K nature scenes, soft music and no talking.\n\nEvery scene is licensed stock footage edited, colour graded and scored for Drift Into Nature. Footage is stock, not filmed on location. Credits and licences are below.\n\nIf you enjoy this film, subscribe for new 4K nature films.",
+  "tags": [
+    "4k nature film",
+    "4k uhd",
+    "4k video",
+    "nature film",
+    "relaxing nature 4k",
+    "nature relaxation",
+    "calm nature film",
+    "4k oled test",
+    "4k tv screen test",
+    "drift into nature",
+    "ocean 4k",
+    "sunsets 4k",
+    "rivers 4k",
+    "deep sleep nature",
+    "deep sleep 4k"
+  ],
+  "hashtags": [
+    "#4k",
+    "#naturefilm",
+    "#relaxing",
+    "#ultrahd",
+    "#oled",
+    "#sleep"
+  ],
+  "marketing": {
+    "planDate": "2026-12-22",
+    "trendKeywords": [
+      "sleep",
+      "oled",
+      "music",
+      "asmr",
+      "peaceful",
+      "relief"
+    ],
+    "titlePlan": {
+      "formula": "{Hook} • {Scenes} in 4K | {Searched phrase} (No Talking)",
+      "hook": "Deep Sleep",
+      "secondHook": "Stress Relief",
+      "hooks": [
+        "Deep Sleep",
+        "Stress Relief",
+        "Study & Focus"
+      ],
+      "searchPhrase": "nature relaxation",
+      "searchPhrases": [
+        "rain sounds for sleeping",
+        "rain sounds",
+        "night rain",
+        "sleep sounds",
+        "ocean waves 4k",
+        "waterfall 4k",
+        "nature asmr",
+        "4k nature",
+        "forest rain",
+        "cozy rain",
+        "nature relaxation",
+        "rain sounds for sleeping thunder",
+        "4k nature video",
+        "nature relaxation films",
+        "nature asmr sleep",
+        "ocean waves 4k video ultra hd",
+        "cozy rainy day",
+        "waterfall 4k background",
+        "ocean waves 4k video",
+        "sleep sounds rain"
+      ],
+      "scenePhraseIdeas": [
+        "rain sounds for sleeping",
+        "rain sounds",
+        "night rain",
+        "ocean waves 4k",
+        "waterfall 4k",
+        "forest rain",
+        "cozy rain",
+        "rain sounds for sleeping thunder",
+        "ocean waves 4k video ultra hd",
+        "cozy rainy day"
+      ],
+      "winningTitles": [
+        "1990s Rainy Day In Indian Village 🌧️| Cooking Trational Ghee Pongal &amp; Sambhar, Vada| Ghibli ASMR — 12341331 views (Miss Those Days  Ghibli Tales )",
+        "Heavy Rain Camping with My Dog &amp; Cat in a Hot Inflatable Tent ASMR — 1792848 views (RYUCAMP)",
+        "The OLED Test for Bright Color and Fine Detail | 16K HDR 120fps Dolby Vision Demo (8K/4K Video TV) — 999923 views (8K Earth)",
+        "Best OLED TEST 120fps HDR Video | 16K Dolby Vision for 8K Video • 4K Video Ultra HD TVs — 783869 views (8K Earth)",
+        "OLED TEST Dolby Vision HDR Video | 16K 120fps for 8K Video • 4K Video Ultra HD TVs — 773101 views (8K Earth)",
+        "Unbeatable HDR Clarity | Premium OLED Display Demo for 4K HDR &amp; 8K Video Ultra HD TVs — 763291 views (8K Earth)",
+        "Ghibli Inspired Rainy Mountain Café | Cozy Rain Ambiance — 720412 views (Araphen)",
+        "Coziest HEAVY RAIN Camping 🌧️ in a GIANT Inflatable Tent | Relaxing fireplace in a hot tent ASMR — 720337 views (Go4x4)"
+      ]
+    }
+  },
+  "categoryId": "15",
+  "transition": {
+    "type": "fade",
+    "seconds": 1
+  },
+  "openingTitle": {
+    "line1": "DRIFT INTO NATURE",
+    "line2": "NATURE IN 4K ULTRA HD",
+    "seconds": 5
+  },
+  "slowmo": {
+    "mode": "blend"
+  },
+  "thumbnail": {
+    "headline": "OCEAN",
+    "subline": "Deep Sleep • Stress Relief • No Talking",
+    "tag": "4K",
+    "mood": "dark",
+    "picks": [
+      1,
+      3,
+      5
+    ]
+  },
+  "output": {
+    "width": 3840,
+    "height": 2160,
+    "fps": 30,
+    "videoBitrate": "18M"
+  },
+  "preferClips": [],
+  "music": {
+    "trackIds": [
+      "mixkit-584"
+    ],
+    "volume": 0.6
+  },
+  "ambience": {
+    "clips": [
+      "Mixkit-SFX-2452.mp3",
+      "Mixkit-SFX-2453.mp3"
+    ],
+    "volume": 0.1
+  },
+  "sfx": {
+    "swell": "assets/sfx/finance/whoosh.wav",
+    "volume": 0.015
+  },
+  "grade": {
+    "useLut": false,
+    "lut": "assets/lut/nature-punch.cube",
+    "contrast": 1.09,
+    "saturation": 1.26,
+    "gamma": 0.98
+  },
+  "sourceDir": "assets/footage/nature-4k",
+  "shots": [
+    {
+      "clip": "Mixkit-44370-4k.mp4",
+      "title": "Flying Over The Sea During Sunset",
+      "at": 0.5,
+      "duration": 50,
+      "speed": 0.52,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Mixkit-4999-4k.mp4",
+      "title": "Beautiful Sunset On A Bay From Above",
+      "at": 0.5,
+      "duration": 17.6,
+      "speed": 0.52,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Mixkit-44392-4k.mp4",
+      "title": "Flying Low Over The Sea Of A Beach",
+      "at": 0.5,
+      "duration": 47.8,
+      "speed": 0.52,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Mixkit-43605-4k.mp4",
+      "title": "Aerial View Of A Large River",
+      "at": 0.5,
+      "duration": 24.5,
+      "speed": 0.52,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Mixkit-28339-4k.mp4",
+      "title": "Forest Covered By Mist At Sunrise From The Heights",
+      "at": 0.5,
+      "duration": 50,
+      "speed": 0.52,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Mixkit-95-4k.mp4",
+      "title": "Branches Swaying In The Wind",
+      "at": 0.5,
+      "duration": 50,
+      "speed": 0.52,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Mixkit-41545-4k.mp4",
+      "title": "Flying Over Tree Covered Mountains",
+      "at": 0.5,
+      "duration": 43.8,
+      "speed": 0.52,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Mixkit-51492-4k.mp4",
+      "title": "Sunrise On A Virgin Pacific Beach",
+      "at": 0.5,
+      "duration": 33.9,
+      "speed": 0.52,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Mixkit-5363-4k.mp4",
+      "title": "Beautiful Coast With Motorboats And A Pier Seen From The",
+      "at": 0.5,
+      "duration": 17.6,
+      "speed": 0.52,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Mixkit-50566-4k.mp4",
+      "title": "Beautiful Tropical Waterfall Illuminated By The Sun Falls On A",
+      "at": 0.5,
+      "duration": 27.8,
+      "speed": 0.52,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Mixkit-1710-4k.mp4",
+      "title": "Unfocused Waterfall Shot In Slow Motion",
+      "at": 0.5,
+      "duration": 50,
+      "speed": 0.52,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Mixkit-25542-4k.mp4",
+      "title": "Rocky Waterfall On A River In Nature",
+      "at": 0.5,
+      "duration": 15.7,
+      "speed": 0.52,
+      "motion": "pan_left"
+    }
+  ]
+}

@@ -141,6 +141,66 @@
       "kind": "mixkit",
       "id": "1954",
       "usedIn": "nature-4k-vol-3"
+    },
+    {
+      "kind": "mixkit",
+      "id": "44370",
+      "usedIn": "nature-4k-vol-4"
+    },
+    {
+      "kind": "mixkit",
+      "id": "4999",
+      "usedIn": "nature-4k-vol-4"
+    },
+    {
+      "kind": "mixkit",
+      "id": "44392",
+      "usedIn": "nature-4k-vol-4"
+    },
+    {
+      "kind": "mixkit",
+      "id": "43605",
+      "usedIn": "nature-4k-vol-4"
+    },
+    {
+      "kind": "mixkit",
+      "id": "28339",
+      "usedIn": "nature-4k-vol-4"
+    },
+    {
+      "kind": "mixkit",
+      "id": "95",
+      "usedIn": "nature-4k-vol-4"
+    },
+    {
+      "kind": "mixkit",
+      "id": "41545",
+      "usedIn": "nature-4k-vol-4"
+    },
+    {
+      "kind": "mixkit",
+      "id": "51492",
+      "usedIn": "nature-4k-vol-4"
+    },
+    {
+      "kind": "mixkit",
+      "id": "5363",
+      "usedIn": "nature-4k-vol-4"
+    },
+    {
+      "kind": "mixkit",
+      "id": "50566",
+      "usedIn": "nature-4k-vol-4"
+    },
+    {
+      "kind": "mixkit",
+      "id": "1710",
+      "usedIn": "nature-4k-vol-4"
+    },
+    {
+      "kind": "mixkit",
+      "id": "25542",
+      "usedIn": "nature-4k-vol-4"
     }
   ],
   "usedMusic": [
@@ -158,6 +218,11 @@
       "trackId": "mixkit-593",
       "title": "Opalescent",
       "usedIn": "nature-4k-vol-3"
+    },
+    {
+      "trackId": "mixkit-584",
+      "title": "Rest Now",
+      "usedIn": "nature-4k-vol-4"
     }
   ],
   "usedSfx": [
@@ -192,6 +257,14 @@
     {
       "id": "mixkit-sfx-2456",
       "usedIn": "nature-4k-vol-3"
+    },
+    {
+      "id": "mixkit-sfx-2452",
+      "usedIn": "nature-4k-vol-4"
+    },
+    {
+      "id": "mixkit-sfx-2453",
+      "usedIn": "nature-4k-vol-4"
     }
   ],
   "films": [
@@ -217,7 +290,16 @@
       "publishedAt": "2026-12-21T16:48:38.600Z",
       "durationSeconds": 423.485,
       "music": "mixkit-593"
+    },
+    {
+      "slug": "nature-4k-vol-4",
+      "title": "Deep Sleep • View Of A Large River & Branches Swaying In The in 4K | Nature Relaxation (No Talking)",
+      "videoId": "jfqOZGdVt4A",
+      "url": "https://www.youtube.com/watch?v=jfqOZGdVt4A",
+      "publishedAt": "2026-12-22T07:41:04.408Z",
+      "durationSeconds": 417.596,
+      "music": "mixkit-584"
     }
   ],
-  "updatedAt": "2026-12-21T16:48:38.663Z"
+  "updatedAt": "2026-12-22T07:41:04.447Z"
 }
