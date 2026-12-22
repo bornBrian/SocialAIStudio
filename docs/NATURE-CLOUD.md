@@ -126,7 +126,7 @@ left, minimal) and picks the most scenic shots.
 - Real music only: Mixkit Free License tracks from the catalogue; credits are
   in every description.
 - The runner has no GPU. Cloud renders use x264 (`PREMIUM_X264_PRESET=veryfast`,
-  CRF 22) at 24 fps, so the bitrate and file size differ a little from the PC
+  CRF 27) at 24 fps, so the bitrate and file size differ a little from the PC
   NVENC films.
 - Pexels clips come from search results for the country name. They are real
   stock 4K clips, but we do not film them and cannot prove the exact place.
