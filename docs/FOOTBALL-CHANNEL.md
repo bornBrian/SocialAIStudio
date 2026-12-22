@@ -41,9 +41,29 @@ Alex Stewart (2020), Trari story tracker (Oct 2026), SPMA channel profile (Nov 2
 | News-peg + evergreen middle | Tifo music or sound design |
 
 Voice: local Kokoro-82M blend (60% `bm_george`, 25% `bm_lewis`, 15% `bm_daniel`,
-`en-gb`, speed 1.02) in `config/channels/footbaplays.json`. It gives a warm
+`en-gb`, speed 1.18) in `config/channels/footbaplays.json`. It gives a warm
 British documentary read. The tone is matched by writing rules, not by voice
-cloning.
+cloning. The speed was raised from 1.02 to 1.18 so the pace is closer to the
+news-explainer style. Edge TTS is available as an optional engine
+(`--engine edge`), but it returned HTTP 403 in this network.
+
+## 1b. What we learned from one Tifo film
+
+We downloaded the auto-transcript of "The problem with Real Madrid & Vinicius
+Junior" (`scfC01I9wAI`, 383 s, ~391K views in one day) for study only. The
+video file itself was blocked (HTTP 403), so we did not watch the cuts. The
+transcript shows:
+
+- Opening: a proverb hook ("you only throw stones at trees that bear fruit"),
+  then the claim in the same breath.
+- Dense hard numbers early: 103 assists, goals, 12 months on the contract.
+- A tactic section with a named shape (4-4-2 out of possession) and pass
+  networks, then history, then the latest reports, then a direct ask to the
+  viewer.
+- One story, about 6.5 minutes, quick read, almost no dead air.
+
+We do not reuse any Tifo words, footage, audio or visuals. The study gives us
+the structure and the pace targets only.
 
 ## 3. Web mining (no Pexels)
 
@@ -105,10 +125,20 @@ It is a versioned dataset, not a prompt footnote. It holds:
 | `data/football/viewer-psychology.json` | The psychology dataset and learning state. |
 | `deploy/football-web-mine.mjs` | Web miner: Wikipedia facts, Google News RSS, licensed Commons images. |
 | `data/football/research/vinicius-junior/` | First test research pack (facts, 14 headlines, 6 images with credits). |
+| `deploy/football-voice.py` | Per-scene narration with Kokoro (default) or Edge TTS. |
+| `deploy/football-studio.mjs` | Storyboard validator + full studio: voice, timeline, Remotion render, SRT, music mix, thumbnails, report. |
+| `deploy/football-script.mjs` | Prompt builder (master prompt + channel + psychology + research + lessons), optional Ollama writer with repair loop. |
+| `apps/renderer/src/FootballStory.tsx` | Remotion composition `FootballStory`: 8 visual types, 1920x1080, 30 fps. |
+| `data/football/stories/vinicius-bench/storyboard.json` | Pilot storyboard: "Vinicius has a contract to 2032. Why is he on the bench?" (12 scenes, 158 words). |
+| `exports/football/vinicius-bench/` | Pilot film (70 s, 1080p, 16.8 MB), SRT, 3 thumbnails, report (not in Git). |
 
-Reused engine pieces (already built for finance): `deploy/mine-outliers.mjs`,
-`deploy/finance-script.mjs` (Ollama script + validator), `deploy/voice_kokoro.py`
-(Kokoro), SFX generator, mixer and `deploy/finance-feedback.mjs` (analytics loop).
+The 8 visual types drawn in code: `kinetic_typography`, `illustration_plate`
+(drawn motifs: contract, bench, ball, trophy, stadium), `portrait_card` (duotone
+photo, Ken Burns, credit line), `tactic_board` (pitch, markers, moving arrows),
+`map_animation` (route arcs), `timeline`, `scoreboard_card`, `split_comparison`.
+Music: licensed Mixkit track with sidechain ducking under the voice, -14 LUFS.
+Thumbnails: built from a clean source photo, not from a film frame that
+already has text.
 
 ## 6. The daily loop (target)
 
@@ -130,13 +160,16 @@ Steps 1-2 work today. Steps 3-4 need the items in section 7.
 | Teardown, psychology dataset, channel/niche config, master prompt | Done (this change) |
 | Web miner (facts, news, licensed images) | Done, tested on "Vinícius Júnior" |
 | Outlier mining for football | Ready - run `mine-outliers.mjs --niche football` |
-| Storyboard validator for football | Not done - `finance-script.mjs` hard-codes finance visual types and the "not financial advice" check. Needs channel-driven visual types, SFX and disclaimer. |
-| Football renderer | Not done - needs drawn plates (`illustration_plate`, `portrait_card`), tactic boards, maps, timelines, score cards, Ken Burns on credited photos, chapter cards, subtitles. |
+| Storyboard validator for football | Done - channel-driven checks in `football-studio.mjs` (visual types, banned phrases, title length, packaging options, sources, word count for full films; pilot mode skips the word minimum). |
+| Football renderer | Done - `apps/renderer/src/FootballStory.tsx` + `football-studio.mjs`, tested with the 70 s pilot film. |
+| Pilot film | Done - `exports/football/vinicius-bench/vinicius-bench-1080p.mp4` (70.0 s, 1920x1080, 30 fps, -14.2 LUFS, 16.8 MB, 3 thumbnails). Not uploaded. |
+| Full-length film (7-9 min) | Not done - the pilot storyboard is 158 words. A full film needs `football-script.mjs` (Ollama) or a hand-written storyboard of 1250-2000 words with 30-45 scenes, with 2-3 different music tracks across chapters. |
 | YouTube upload for the channel | Not done - model it on `deploy/publish-nature.mjs`; needs the channel token in the env file. |
 | Analytics loop | Code exists (`finance-feedback.mjs`); needs the token with `yt-analytics.readonly`. |
 | Shorts cutter | Not done - cut 3 vertical moments per film with captions. |
 
-Order to build: validator -> renderer -> first film -> upload -> feedback loop.
+Order to build: validator -> renderer -> pilot film (done) -> full film ->
+audio/SFX polish -> upload -> feedback loop.
 
 ## 8. First three films to test
 
@@ -151,8 +184,12 @@ Order to build: validator -> renderer -> first film -> upload -> feedback loop.
 
 ## 9. Honest limits
 
-- This is a plan and a research engine, not a published channel. No football
-  film is rendered or uploaded yet.
+- No football film is uploaded yet. One 70 s pilot is rendered locally in
+  `exports/football/vinicius-bench/`. It is a proof of style, not a full
+  film, and it uses 3 credited Wikimedia photos plus drawn boards and type.
+- The pilot was checked with still frames only. No one has listened to the
+  Kokoro voice read or watched the motion end to end yet. Play the file and
+  judge the sound, pace and motion before upload.
 - Learning needs data. The feedback loop improves only after real uploads
   produce retention and CTR numbers.
 - Tifo's results come from a small professional team and years of work. A
