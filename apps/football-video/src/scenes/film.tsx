@@ -16,11 +16,12 @@ function chipFg(s: SceneData, p: {bg: string; ink: string; accent: string; paper
 }
 
 const PALETTES: Record<string, {bg: string; ink: string; accent: string; paper: string}> = {
-  green:  {bg: '#1E7A46', ink: '#FFF1DC', accent: '#FFD23F', paper: '#FFF1DC'},
+  green:  {bg: '#337640', ink: '#FFF1DC', accent: '#FFD23F', paper: '#FFF1DC'},
   purple: {bg: '#5B42C4', ink: '#FFF1DC', accent: '#FFD23F', paper: '#FFF1DC'},
-  desk:   {bg: '#7A5A3A', ink: '#FFF1DC', accent: '#FFD23F', paper: '#FFF1DC'},
-  pink:  {bg: '#F04F7E', ink: '#101C3D', accent: '#FFD23F', paper: '#FFF1DC'},
-  blue:  {bg: '#1F4FD8', ink: '#FFF1DC', accent: '#FFD23F', paper: '#101C3D'},
+  desk:   {bg: '#575757', ink: '#FFF1DC', accent: '#C6976A', paper: '#FFF1DC'},
+  pink:  {bg: '#C52A63', ink: '#FFF1DC', accent: '#FADF5A', paper: '#FFF1DC'},
+  magenta:{bg: '#C52A63', ink: '#FFF1DC', accent: '#FADF5A', paper: '#FFF1DC'},
+  blue:  {bg: '#0B7ECF', ink: '#FFF1DC', accent: '#FADF5A', paper: '#101C3D'},
   yellow:{bg: '#FFD23F', ink: '#101C3D', accent: '#F04F7E', paper: '#FFF1DC'},
   red:   {bg: '#E63B3B', ink: '#FFF1DC', accent: '#FFD23F', paper: '#101C3D'},
   teal:  {bg: '#0D8F8A', ink: '#FFF1DC', accent: '#FFD23F', paper: '#101C3D'},
@@ -83,7 +84,7 @@ function* titleCard(stage: any, s: any, p: any, sceneStart: any) {
   if (caption && s.caption) stage.add(<Txt ref={caption} text={''} fontFamily={SANS} fontWeight={700} fontSize={40} fill={p.paper} x={0} y={barY + 86} textAlign={'center'} width={1500} />);
   if (s.badge) stage.add(<Rect ref={bigRef} layout={false} width={260} height={100} radius={8} fill={p.accent} x={640} y={-360} rotation={6} opacity={0} children={<Txt text={s.badge} fontFamily={DISPLAY} fontSize={44} fill={'#141414'} />} />);
 
-  yield* chain(waitFor(0.05), chips().x(-680, 0.4, Ease));
+  yield* chain(waitFor(0.05), chips().x(-680, 0.25, Ease));
   for (let i = 0; i < lines.length; i++) {
     yield* chain(waitFor(i === 0 ? 0.1 : 0.18), (wordRefs[i] as any)().opacity(1, 0.2));
     yield* typeText(wordRefs[i], lines[i], Math.max(0.6, lines[i].length / 9));
@@ -111,7 +112,7 @@ function* photoFull(stage: any, s: any, p: any, sceneStart: any) {
   stage.add(<Txt ref={word} text={''} fontFamily={DISPLAY} fontSize={wSize} fill={p.paper} x={0} y={300} opacity={0} scale={0.85} />);
   if (cap && s.caption) stage.add(<Txt ref={cap} text={''} fontFamily={SANS} fontWeight={700} fontSize={34} fill={p.paper} x={0} y={468} opacity={0} textAlign={'center'} width={1700} />);
 
-  yield* all(photo().opacity(1, 0.6, Ease), chip().x(-690, 0.4, Ease));
+  yield* all(photo().opacity(1, 0.4, Ease), chip().x(-690, 0.25, Ease));
   yield* all(word().opacity(1, 0.35), word().scale(1, 0.4, easeOutBack));
   yield* typeText(word, wordText, Math.max(0.7, wordText.length / 9));
   if (cap && s.caption) yield* typeText(cap, s.caption, Math.max(0.8, s.caption.length / 10));
@@ -136,7 +137,7 @@ function* photoRight(stage: any, s: any, p: any, sceneStart: any) {
   });
   if (caption && s.caption) stage.add(<Txt ref={caption} text={''} fontFamily={SANS} fontWeight={700} fontSize={36} fill={p.ink} x={420} y={340} width={900} />);
 
-  yield* all(frame().opacity(1, 0.4, Ease), photo().opacity(1, 0.6, Ease), chip().x(360, 0.4, Ease));
+  yield* all(frame().opacity(1, 0.3, Ease), photo().opacity(1, 0.4, Ease), chip().x(360, 0.25, Ease));
   for (let i = 0; i < lines.length; i++) {
     yield* typeText(lineRefs[i], lines[i], Math.max(0.5, lines[i].length / 10));
   }
@@ -162,7 +163,7 @@ function* headlineWall(stage: any, s: any, p: any, sceneStart: any) {
   });
   if (s.caption) stage.add(<Txt text={s.caption} fontFamily={SANS} fontWeight={700} fontSize={38} fill={p.paper} x={0} y={470} textAlign={'center'} width={1700} />);
 
-  yield* chip().x(-680, 0.4, Ease);
+  yield* chip().x(-680, 0.25, Ease);
   for (let i = 0; i < headlines.length; i++) {
     yield* all(cardRefs[i]().opacity(1, 0.3), cardRefs[i]().scale(1, 0.35, easeOutBack));
     const head: any = headlines[i];
@@ -185,7 +186,7 @@ function* statBurst(stage: any, s: any, p: any, sceneStart: any) {
   stage.add(<Txt ref={label} text={''} fontFamily={SANS} fontWeight={700} fontSize={52} fill={p.paper} x={0} y={230} textAlign={'center'} width={1600} />);
   if (note && s.note) stage.add(<Txt ref={note} text={''} fontFamily={SANS} fontWeight={600} fontSize={34} fill={p.ink} x={0} y={360} textAlign={'center'} width={1500} />);
 
-  yield* chip().x(-560, 0.4, Ease);
+  yield* chip().x(-560, 0.25, Ease);
   yield* all(num().opacity(1, 0.3), num().scale(1, 0.45, easeOutBack));
   yield* typeText(num, value, 0.9);
   if (s.values?.[0]?.label) yield* typeText(label, String(s.values[0].label).toUpperCase(), 1.0);
@@ -226,7 +227,7 @@ function* tacticBoard(stage: any, s: any, p: any, sceneStart: any) {
   if (caption && s.caption) stage.add(<Txt ref={caption} text={''} fontFamily={SANS} fontWeight={700} fontSize={38} fill={p.paper} x={-560} y={290} textAlign={'center'} width={680} />);
   if (s.boardLabel) stage.add(<Chip text={s.boardLabel} bg={p.accent} fg={'#141414'} x={360} y={470} size={26} />);
 
-  yield* all(pitch().opacity(1, 0.4, Ease), chip().x(-560, 0.4, Ease));
+  yield* all(pitch().opacity(1, 0.3, Ease), chip().x(-560, 0.25, Ease));
   yield* typeText(title, lines.join('\n'), Math.max(0.8, lines.join(' ').length / 9));
   yield* all(...arrowRefs.map((ref: any, i: number) => chain(waitFor(0.1 + i * 0.12), ref().end(1, 0.7, Ease))));
   if (caption && s.caption) yield* typeText(caption, s.caption, Math.max(0.8, s.caption.length / 10));
@@ -251,7 +252,7 @@ function* docStamp(stage: any, s: any, p: any, sceneStart: any) {
   stage.add(<Rect ref={stamp} width={520} height={230} radius={16} stroke={p.accent} lineWidth={12} fill={'#141414'} x={470} y={170} rotation={-9} scale={3.2} opacity={0} children={<Txt text={s.badge ?? '2032'} fontFamily={DISPLAY} fontSize={74} fill={p.accent} />} />);
   if (caption && s.caption) stage.add(<Txt ref={caption} text={''} fontFamily={SANS} fontWeight={700} fontSize={38} fill={p.paper} x={470} y={430} textAlign={'center'} width={560} />);
 
-  yield* all(doc().opacity(1, 0.4, Ease), chip().x(-680, 0.4, Ease));
+  yield* all(doc().opacity(1, 0.3, Ease), chip().x(-680, 0.25, Ease));
   for (let i = 0; i < lines.length; i++) yield* typeText(lineRefs[i], lines[i], Math.max(0.5, lines[i].length / 10));
   yield* all(stamp().opacity(1, 0.35), stamp().scale(1, 0.5, easeOutBack));
   if (caption && s.caption) yield* typeText(caption, s.caption, Math.max(0.7, s.caption.length / 10));
@@ -299,9 +300,66 @@ function* endCard(stage: any, s: any, p: any, sceneStart: any) {
   stage.add(<Rect ref={cta} layout padding={[18, 36]} radius={8} fill={p.ink} x={0} y={260} opacity={0} children={<Txt text={s.cta ?? 'TELL ME IN THE COMMENTS'} fontFamily={DISPLAY} fontSize={52} fill={'#FFF4E4'} letterSpacing={1} />} />);
   if (s.caption) stage.add(<Txt text={s.caption} fontFamily={SANS} fontWeight={700} fontSize={38} fill={p.ink} x={0} y={430} textAlign={'center'} width={1600} />);
 
-  yield* chip().x(-680, 0.4, Ease);
+  yield* chip().x(-680, 0.25, Ease);
   yield* typeText(question, (s.question ?? '').replace(/\n/g, ' '), Math.max(1.0, (s.question ?? '').length / 9));
   yield* cta().opacity(1, 0.35);
+  yield* holdAndExit(stage, s, sceneStart);
+}
+
+function* searchMockup(stage: any, s: any, p: any, sceneStart: any) {
+  const chip = createRef<Rect>();
+  const card = createRef<Rect>();
+  const bar = createRef<Rect>();
+  const query = createRef<Txt>();
+  const results = (s.lines ?? []).map(() => createRef<Txt>());
+  const qText = s.word ?? s.lines?.[0] ?? '';
+
+  stage.add(<Rect width={1920} height={1080} fill={p.bg} />);
+  stage.add(<Chip ref={chip} text={s.kicker ?? 'SEARCH'} bg={p.ink} fg={chipFg(s, p)} x={-680} y={-430} size={30} />);
+  stage.add(<Rect ref={card} width={1320} height={720} radius={24} fill={'#FFFFFF'} x={0} y={40} opacity={0} />);
+  stage.add(<Rect ref={bar} width={1180} height={70} radius={35} fill={'#F1F3F4'} stroke={'#DADCE0'} lineWidth={2} x={0} y={-260} opacity={0} />);
+  stage.add(<Txt ref={query} text={''} fontFamily={SANS} fontWeight={600} fontSize={34} fill={'#202124'} x={-520} y={-260} textAlign={'left'} width={1080} />);
+  (s.lines ?? []).forEach((line: string, i: number) => {
+    stage.add(<Txt ref={results[i]} text={''} fontFamily={SANS} fontWeight={500} fontSize={30} fill={'#1A0DAB'} x={-560} y={-120 + i * 90} textAlign={'left'} width={1120} />);
+  });
+  if (s.caption) stage.add(<Txt text={s.caption} fontFamily={SANS} fontWeight={600} fontSize={34} fill={p.paper} x={0} y={470} textAlign={'center'} width={1700} />);
+
+  yield* all(card().opacity(1, 0.4, Ease), chip().x(-680, 0.25, Ease));
+  yield* bar().opacity(1, 0.25);
+  yield* typeText(query, qText, Math.max(0.8, qText.length / 9));
+  for (let i = 0; i < (s.lines ?? []).length; i++) {
+    yield* typeText(results[i], String(s.lines[i]), 0.7);
+  }
+  yield* holdAndExit(stage, s, sceneStart);
+}
+
+function* statsCard(stage: any, s: any, p: any, sceneStart: any) {
+  const chip = createRef<Rect>();
+  const circle = createRef<Rect>();
+  const photo = createRef<Img>();
+  const lines = s.lines ?? [];
+  const size = displaySize(lines, 900, 72, 40);
+  const lineRefs = lines.map(() => createRef<Txt>());
+  const caption = s.caption ? createRef<Txt>() : null;
+
+  stage.add(<Rect width={1920} height={1080} fill={p.bg} />);
+  // crowd silhouettes
+  for (let i = 0; i < 14; i++) {
+    stage.add(<Circle width={60 + (i % 3) * 10} height={90 + (i % 4) * 8} fill={p.ink} opacity={0.12} x={-900 + i * 135} y={420} />);
+  }
+  stage.add(<Circle ref={circle} width={460} height={460} fill={p.accent} x={-620} y={-40} opacity={0} />);
+  stage.add(<Img ref={photo} src={s.photoSrc ?? ''} width={420} height={420} radius={210} x={-620} y={-40} opacity={0} />);
+  stage.add(<Chip ref={chip} text={s.kicker ?? 'THE STATS'} bg={p.ink} fg={chipFg(s, p)} x={-680} y={-430} size={30} />);
+  lines.forEach((line: string, i: number) => {
+    stage.add(<Txt ref={lineRefs[i]} text={''} fontFamily={SANS} fontWeight={700} fontSize={size} fill={p.paper} x={260} y={-260 + i * (size * 1.35)} width={1180} textAlign={'left'} />);
+  });
+  if (caption && s.caption) stage.add(<Txt ref={caption} text={''} fontFamily={SANS} fontWeight={600} fontSize={36} fill={p.ink} x={260} y={260} width={1180} />);
+
+  yield* all(circle().opacity(1, 0.4, Ease), photo().opacity(1, 0.6, Ease), chip().x(-680, 0.25, Ease));
+  for (let i = 0; i < lines.length; i++) {
+    yield* typeText(lineRefs[i], lines[i], Math.max(0.6, lines[i].length / 9));
+  }
+  if (caption && s.caption) yield* typeText(caption, s.caption, Math.max(0.7, s.caption.length / 10));
   yield* holdAndExit(stage, s, sceneStart);
 }
 
@@ -325,6 +383,8 @@ export default makeScene2D('film', function* (view) {
       case 'tactic_board': yield* tacticBoard(stage(), s, p, sceneStart); break;
       case 'doc_stamp': yield* docStamp(stage(), s, p, sceneStart); break;
       case 'split_two': yield* splitTwo(stage(), s, p, sceneStart); break;
+      case 'stats_card': yield* statsCard(stage(), s, p, sceneStart); break;
+      case 'search_mockup': yield* searchMockup(stage(), s, p, sceneStart); break;
       case 'end_card': yield* endCard(stage(), s, p, sceneStart); break;
       default: yield* waitFor(Number(s.duration ?? 4));
     }

@@ -266,19 +266,18 @@
       "chapter": "The proof",
       "narration": "By 2026, he had thirty-one Champions League goals and thirty-one assists. Only Neymar has more goals in the competition among Brazilians.",
       "visual": {
-        "layout": "stat_burst",
+        "layout": "stats_card",
         "palette": "teal",
         "kicker": "CHAMPIONS LEAGUE • REAL MADRID",
-        "values": [
-          {
-            "value": "31",
-            "label": "Goals • second-highest Brazilian in the competition"
-          },
-          {
-            "value": "31",
-            "label": "Assists • equals Cristiano Ronaldo's club record"
-          }
+        "lines": [
+          "31 CHAMPIONS LEAGUE GOALS.",
+          "31 ASSISTS. EQUALS RONALDO'S CLUB RECORD."
         ],
+        "caption": "Only Neymar has more Champions League goals among Brazilian players.",
+        "photo": {
+          "file": "04-cc-by-sa-4-0-brahim-diaz-vinicius-junior-brazil-v-morocco-13-june-2026-12.jpg",
+          "treatment": "gold"
+        },
         "caption": "Only Neymar has more Champions League goals among Brazilian players."
       }
     },
@@ -534,6 +533,23 @@
     },
     {
       "scene_id": 20,
+      "chapter": "The reports",
+      "narration": "Search his name today and the results are loud: Real Madrid, bench, Mourinho, contract, PSG.",
+      "visual": {
+        "layout": "search_mockup",
+        "palette": "pink",
+        "kicker": "GOOGLE SEARCH",
+        "word": "Vinícius Júnior transfer",
+        "lines": [
+          "PSG eye Vinícius Junior amid uncertainty over Real Madrid future",
+          "Transfer Rumors: Man Utd's Vinicius Jr Plan",
+          "Vinicius Jr Swerves Arsenal in Real Madrid Exit"
+        ],
+        "caption": "The reports are loud. The decision is still Madrid's."
+      }
+    },
+    {
+      "scene_id": 21,
       "chapter": "The question",
       "narration": "So what comes next: a comeback at Real Madrid, or the biggest sale of the summer? Tell me in the comments.",
       "visual": {
