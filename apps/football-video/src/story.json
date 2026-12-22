@@ -1,0 +1,379 @@
+{
+  "assetBase": "/assets/vinicius-bench",
+  "total": 125.267,
+  "scenes": [
+    {
+      "id": 1,
+      "start": 0,
+      "duration": 8.467,
+      "layout": "title_card",
+      "palette": "pink",
+      "kicker": "REAL MADRID • 6 AUGUST 2026",
+      "lines": [
+        "TIED TO",
+        "2032."
+      ],
+      "word": "2032",
+      "caption": "Vinícius Júnior signed a new Real Madrid contract, running to 30 June 2032."
+    },
+    {
+      "id": 2,
+      "start": 8.467,
+      "duration": 4.267,
+      "layout": "photo_full",
+      "palette": "pink",
+      "photoSrc": "/assets/vinicius-bench/06-cc-by-sa-4-0-vinicius-junior-brazil-v-morocco-13-june-2026-93__ink.jpg",
+      "kicker": "FOUR MONTHS LATER • DECEMBER 2026",
+      "word": "BENCHED?",
+      "caption": "Vinícius Jr. was left on the bench again for Real Madrid (ESPN, 21 Dec 2026)."
+    },
+    {
+      "id": 3,
+      "start": 12.733,
+      "duration": 5.867,
+      "layout": "headline_wall",
+      "palette": "navy",
+      "kicker": "DECEMBER 2026",
+      "word": "BENCHED AGAIN",
+      "caption": "Mourinho defended the call. Mbappé scored twice.",
+      "headlines": [
+        {
+          "source": "ESPN • 20 DEC",
+          "text": "Mourinho defends Vini Jr. benching as Mbappé brace lifts Real Madrid"
+        },
+        {
+          "source": "ESPN • 21 DEC",
+          "text": "Vinícius Jr. left on the bench again for Real Madrid"
+        },
+        {
+          "source": "SPORTS ILLUSTRATED • 21 DEC",
+          "text": "Mourinho gives blunt explanation for benching Vinícius Jr"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "start": 18.6,
+      "duration": 6.8,
+      "layout": "photo_right",
+      "palette": "yellow",
+      "photoSrc": "/assets/vinicius-bench/04-cc-by-sa-4-0-brahim-diaz-vinicius-junior-brazil-v-morocco-13-june-2026-12__noir.jpg",
+      "kicker": "THE QUESTION",
+      "lines": [
+        "WHY BENCH",
+        "HIM?"
+      ],
+      "caption": "Madrid agreed a reported €46 million deal for him in 2017.",
+      "badge": "€46M"
+    },
+    {
+      "id": 5,
+      "start": 25.4,
+      "duration": 9.467,
+      "layout": "photo_right",
+      "palette": "magenta",
+      "photoSrc": "/assets/vinicius-bench/01-cc-by-sa-2-0-vinicius-jr-2018__blue.jpg",
+      "kicker": "FLAMENGO • 2017",
+      "lines": [
+        "SIXTEEN.",
+        "€46 MILLION."
+      ],
+      "caption": "Real Madrid agreed a reported €46m deal with Flamengo for a 16-year-old."
+    },
+    {
+      "id": 6,
+      "start": 34.867,
+      "duration": 4.8,
+      "layout": "title_card",
+      "palette": "teal",
+      "kicker": "THE BET",
+      "lines": [
+        "RECKLESS",
+        "THEN GENIUS."
+      ],
+      "caption": "Five years later, the teenager was scoring in Champions League finals."
+    },
+    {
+      "id": 7,
+      "start": 39.667,
+      "duration": 7.4,
+      "layout": "stat_burst",
+      "palette": "blue",
+      "kicker": "CHAMPIONS LEAGUE FINAL • 2022",
+      "caption": "Vinícius scored the only goal of the final.",
+      "values": [
+        {
+          "value": "1–0",
+          "label": "Real Madrid v Liverpool"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "start": 47.067,
+      "duration": 6.667,
+      "layout": "photo_right",
+      "palette": "navy",
+      "photoSrc": "/assets/vinicius-bench/04-cc-by-sa-4-0-brahim-diaz-vinicius-junior-brazil-v-morocco-13-june-2026-12__gold.jpg",
+      "kicker": "2024",
+      "lines": [
+        "THE BEST,",
+        "2024."
+      ],
+      "caption": "He scored in the 2024 Champions League final and was named The Best FIFA Men's Player.",
+      "badge": "2022 + 2024"
+    },
+    {
+      "id": 9,
+      "start": 53.733,
+      "duration": 10.3,
+      "layout": "stat_burst",
+      "palette": "pink",
+      "kicker": "CHAMPIONS LEAGUE • REAL MADRID",
+      "caption": "Only Neymar has more Champions League goals among Brazilian players.",
+      "values": [
+        {
+          "value": "31",
+          "label": "Goals • second-highest Brazilian in the competition"
+        },
+        {
+          "value": "31",
+          "label": "Assists • equals Cristiano Ronaldo's club record"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "start": 64.033,
+      "duration": 4.8,
+      "layout": "title_card",
+      "palette": "navy",
+      "kicker": "SO WHAT IS WRONG?",
+      "lines": [
+        "NOT QUALITY.",
+        "FIT."
+      ],
+      "caption": "At Madrid, the problem is not how well he plays. It is where he plays."
+    },
+    {
+      "id": 11,
+      "start": 68.833,
+      "duration": 6.267,
+      "layout": "tactic_board",
+      "palette": "cream",
+      "kicker": "THE LEFT SIDE",
+      "lines": [
+        "TWO LEFT WINGERS.",
+        "ONE LEFT SIDE."
+      ],
+      "caption": "Vinícius starts wide and cuts inside. Mbappé wants the same grass.",
+      "markers": [
+        {
+          "x": 6,
+          "y": 50,
+          "label": "GK",
+          "team": "away"
+        },
+        {
+          "x": 20,
+          "y": 82,
+          "label": "RB",
+          "team": "away"
+        },
+        {
+          "x": 18,
+          "y": 62,
+          "label": "CB",
+          "team": "away"
+        },
+        {
+          "x": 18,
+          "y": 38,
+          "label": "CB",
+          "team": "away"
+        },
+        {
+          "x": 20,
+          "y": 18,
+          "label": "LB",
+          "team": "away"
+        },
+        {
+          "x": 40,
+          "y": 68,
+          "label": "CM",
+          "team": "away"
+        },
+        {
+          "x": 36,
+          "y": 50,
+          "label": "DM",
+          "team": "away"
+        },
+        {
+          "x": 40,
+          "y": 32,
+          "label": "CM",
+          "team": "away"
+        },
+        {
+          "x": 62,
+          "y": 82,
+          "label": "RW",
+          "team": "away"
+        },
+        {
+          "x": 64,
+          "y": 18,
+          "label": "VINI",
+          "team": "home",
+          "highlight": true
+        },
+        {
+          "x": 74,
+          "y": 46,
+          "label": "MBAPPÉ",
+          "team": "home",
+          "highlight": true
+        }
+      ],
+      "arrows": [
+        {
+          "x1": 64,
+          "y1": 18,
+          "x2": 84,
+          "y2": 38,
+          "curve": 10
+        },
+        {
+          "x1": 74,
+          "y1": 46,
+          "x2": 84,
+          "y2": 28,
+          "curve": -6
+        }
+      ],
+      "boardLabel": "REAL MADRID • 4-3-3"
+    },
+    {
+      "id": 12,
+      "start": 75.1,
+      "duration": 6.1,
+      "layout": "stat_burst",
+      "palette": "yellow",
+      "kicker": "DECEMBER 2026 • THE STAT",
+      "caption": "Yahoo Sports, 21 Dec 2026: one stat shows the key reason Diomandé was favoured at Real Madrid.",
+      "values": [
+        {
+          "value": "ONE STAT",
+          "label": "Why Yan Diomandé was favoured ahead of Vinícius Jr."
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "start": 81.2,
+      "duration": 6.433,
+      "layout": "photo_right",
+      "palette": "red",
+      "photoSrc": "/assets/vinicius-bench/06-cc-by-sa-4-0-vinicius-junior-brazil-v-morocco-13-june-2026-93__magenta.jpg",
+      "kicker": "10 OCTOBER 2026",
+      "lines": [
+        "FOUR GAMES",
+        "GONE."
+      ],
+      "caption": "Sent off for pulling an opponent's hair. Suspended for four games.",
+      "badge": "RED CARD"
+    },
+    {
+      "id": 14,
+      "start": 87.633,
+      "duration": 5.367,
+      "layout": "split_two",
+      "palette": "cream",
+      "photoSrc": "/assets/vinicius-bench/01-cc-by-sa-2-0-vinicius-jr-2018__original.jpg",
+      "photo2Src": "/assets/vinicius-bench/04-cc-by-sa-4-0-brahim-diaz-vinicius-junior-brazil-v-morocco-13-june-2026-12__original.jpg",
+      "lines": [
+        "ADD IT UP."
+      ],
+      "caption": "The bet, the goals, the ban, and a manager under pressure.",
+      "photoCaption": "2017 • THE €46M BET",
+      "photo2Caption": "2026 • THE BENCH"
+    },
+    {
+      "id": 15,
+      "start": 93,
+      "duration": 7.567,
+      "layout": "headline_wall",
+      "palette": "red",
+      "kicker": "22 DECEMBER 2026 • THE REPORTS",
+      "word": "THE REPORTS",
+      "caption": "Reports link PSG, Manchester United and Arsenal with the winger.",
+      "headlines": [
+        {
+          "source": "ROUNDTABLE.IO • 22 DEC",
+          "text": "PSG Eye Vinicius Junior Amid Uncertainty Over Real Madrid Future"
+        },
+        {
+          "source": "SPORTS ILLUSTRATED • 17 DEC",
+          "text": "Transfer Rumors: Man Utd's Vinicius Jr Plan"
+        },
+        {
+          "source": "SPORTS ILLUSTRATED • 18 DEC",
+          "text": "Vinicius Jr Swerves Arsenal in Real Madrid Exit"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "start": 100.567,
+      "duration": 8.633,
+      "layout": "doc_stamp",
+      "palette": "navy",
+      "kicker": "THE TURN",
+      "lines": [
+        "WHY LOCK HIM",
+        "UNTIL 2032?"
+      ],
+      "word": "2032",
+      "caption": "Signed 6 August 2026. Runs to 30 June 2032."
+    },
+    {
+      "id": 17,
+      "start": 109.2,
+      "duration": 5.533,
+      "layout": "title_card",
+      "palette": "yellow",
+      "kicker": "THE REAL PROBLEM",
+      "lines": [
+        "THEY HOLD",
+        "THE CONTRACT.",
+        "HE HOLDS THE TALENT."
+      ],
+      "caption": "One side has the pen. The other side has the feet."
+    },
+    {
+      "id": 18,
+      "start": 114.733,
+      "duration": 3.933,
+      "layout": "title_card",
+      "palette": "red",
+      "kicker": "SO WHAT NEXT?",
+      "lines": [
+        "ONE MUST MOVE.",
+        "ONE MUST EXPLAIN."
+      ],
+      "caption": "A comeback at Madrid, or the biggest sale of the summer?"
+    },
+    {
+      "id": 19,
+      "start": 118.667,
+      "duration": 6.6,
+      "layout": "end_card",
+      "palette": "cream",
+      "question": "COMEBACK AT MADRID?\nOR THE BIGGEST SALE OF THE SUMMER?",
+      "cta": "TELL ME IN THE COMMENTS",
+      "tag": "Independent illustrated story • No match footage • Photos: All-Pro Reels (CC BY-SA 2.0), Bryan Berlin (CC BY-SA 4.0), Wikimedia Commons"
+    }
+  ]
+}

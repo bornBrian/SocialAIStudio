@@ -1,0 +1,23 @@
+{
+  "name": "football-video",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Football Plays film renderer (Revideo): collage-style illustrated football films",
+  "scripts": {
+    "postinstall": "node scripts/patch-renderer.cjs",
+    "render": "tsc && node dist/render.js"
+  },
+  "dependencies": {
+    "@revideo/2d": "0.11.0",
+    "@revideo/core": "0.11.0",
+    "@revideo/ffmpeg": "0.11.0",
+    "@revideo/renderer": "0.11.0"
+  },
+  "devDependencies": {
+    "@revideo/ui": "0.11.0",
+    "@revideo/vite-plugin": "0.11.0",
+    "@types/node": "^24.19.5",
+    "typescript": "5.9.3",
+    "vite": "8.1.2"
+  }
+}

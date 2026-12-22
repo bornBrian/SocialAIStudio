@@ -161,8 +161,8 @@ Steps 1-2 work today. Steps 3-4 need the items in section 7.
 | Web miner (facts, news, licensed images) | Done, tested on "Vinícius Júnior" |
 | Outlier mining for football | Ready - run `mine-outliers.mjs --niche football` |
 | Storyboard validator for football | Done - channel-driven checks in `football-studio.mjs` (visual types, banned phrases, title length, packaging options, sources, word count for full films; pilot mode skips the word minimum). |
-| Football renderer | Done - `apps/renderer/src/FootballStory.tsx` + `football-studio.mjs`, tested with the 70 s pilot film. |
-| Pilot film | Done - `exports/football/vinicius-bench/vinicius-bench-1080p.mp4` (70.0 s, 1920x1080, 30 fps, -14.2 LUFS, 16.8 MB, 3 thumbnails). Not uploaded. |
+| Football renderer v1 (Remotion) | Superseded by the Revideo collage renderer in section 10. |
+| Pilot film v1 (Remotion, dark green boards) | Rejected on 22 Dec: too dark, weak story flow, not like Tifo. Kept only as a record in `exports/football/vinicius-bench/`. Replaced by the Revideo collage system (section 10). |
 | Full-length film (7-9 min) | Not done - the pilot storyboard is 158 words. A full film needs `football-script.mjs` (Ollama) or a hand-written storyboard of 1250-2000 words with 30-45 scenes, with 2-3 different music tracks across chapters. |
 | YouTube upload for the channel | Not done - model it on `deploy/publish-nature.mjs`; needs the channel token in the env file. |
 | Analytics loop | Code exists (`finance-feedback.mjs`); needs the token with `yt-analytics.readonly`. |
@@ -199,3 +199,74 @@ audio/SFX polish -> upload -> feedback loop.
 - Monetisation: YPP needs 1,000 subscribers and 4,000 public watch hours in
   12 months. The channel has 2.76K subscribers today, so watch hours are the
   gate.
+
+
+## 10. Course correction: Revideo collage system (22 December 2026)
+
+The first pilot was rejected. It had dark green boards, random facts in loose
+order and no real-photo presence. This section replaces it.
+
+### What Tifo really looks like (from `docs/FOOTBALL-VISUAL-STUDY.md`)
+
+- Flat, saturated colour backgrounds (pink, blue, yellow, red, teal, navy, cream).
+- Real photos everywhere, turned graphic: duotone, noir, and an inked
+  poster look ("drawn but real"). Big dot grids and paper textures.
+- Collage shapes: rotated photo cards with ink shadows, stickers, price tags,
+  stamps, giant faint numbers, headline cards.
+- Huge condensed caps (Anton, OFL) with very few words per frame, plus
+  Barlow Condensed (OFL) for captions, chips and labels.
+- Bold flat boards and maps with thick lines and pill markers.
+- Fast scenes tied to the narration; one story, one question, an order that
+  builds (claim -> proof -> problem -> turn -> question).
+
+### New files
+
+| File | Role |
+| --- | --- |
+| `apps/football-video/` | Revideo 0.11 project (1920x1080, 30 fps). `src/scenes/film.tsx` has 9 layouts: `title_card`, `photo_full`, `photo_right`, `headline_wall`, `stat_burst`, `tactic_board`, `doc_stamp`, `split_two`, `end_card`. Fonts: Anton + Barlow Condensed (OFL). Background and overlays move. |
+| `apps/football-video/scripts/patch-renderer.cjs` | Windows fix: drops Chromium's `--single-process` flag (it crashes headless Chrome on Windows). Runs after `npm install`. |
+| `deploy/football-revideo.mjs` | Full pipeline: validate -> Kokoro voice -> photo treatments -> timeline -> `src/story.json` -> Revideo render -> music mix (-14 LUFS) -> mux -> SRT -> thumbnails -> report. |
+| `deploy/football-assets.py` | Photo treatments (`original`, `noir`, `blue`, `gold`, `magenta`, `teal`, `ink`) and overlays (dot grids, paper, grain). |
+| `deploy/football-trends.mjs` | Trend radar: 20 Google News RSS queries (48 h window), entity clusters scored by volume, source spread, recency and tension words; plus Tifo's newest uploads. Writes `data/football/trends/trends-YYYY-MM-DD.json`. |
+| `deploy/tifo_still_study.py` | Downloads Tifo's public preview stills + transcript for study (no reuse). |
+| `data/football/stories/vinicius-bench/revideo.json` | Act 1 storyboard, 19 scenes, 301 words, ordered story flow, each scene with a layout and data. |
+| `docs/FOOTBALL-VISUAL-STUDY.md` | The visual teardown and the rule table. |
+
+### Commands
+
+```
+node deploy/football-trends.mjs                          # what is hot today
+node deploy/football-web-mine.mjs --topic "<topic>"      # facts, news, licensed images
+node deploy/football-revideo.mjs --slug <slug>           # make the film
+node deploy/football-revideo.mjs --slug <slug> --skip-render   # voice + assets + timeline only
+node deploy/football-revideo.mjs --slug <slug> --voice-only
+```
+
+The first Revideo run needs `cd apps/football-video && npm install` once
+(Revideo + Puppeteer Chrome, about 200 MB).
+
+### Trend radar sample (22 Dec 2026, 457 headlines)
+
+Top clusters: Transfer (noise), Real Madrid (33 in 24 h), Chelsea, Manchester
+United (relegation fight, Amorim turmoil), Barcelona, Man City, Arsenal —
+and the two-name cluster "Real Madrid + Vinícius Júnior" (7 in 24 h, 9
+sources: benched again, Diomandé stat, PSG/Man Utd/Arsenal links). Tifo's hot
+films that day: Real Madrid & Vinicius (428K), Schalke (391K), Millwall (290K),
+Man Utd bottom at Christmas (277K). The radar picks the strongest two-name
+conflict; the writer still checks that a research pack exists.
+
+### Status (honest)
+
+- **Done:** Revideo film Act 1, 19 scenes, 125.3 s, 1920x1080, 30 fps,
+  Kokoro narration, Mixkit music, SRT, 3 thumbnails, report. File:
+  `exports/football/vinicius-bench-revideo/vinicius-bench-revideo-1080p.mp4`
+  (not in Git).
+- **Checked:** still frames from every scene (layout, palette, text fit,
+  photos). Fixed: missing backgrounds, invisible chip text, broken ink
+  treatment, card text overlap, board arrows, split-caption overlap, end-card
+  CTA. Not checked: the full motion in one sitting, and the sound by ear.
+- **Not done:** the full 6-7 minute film (Act 2-4, about 1000 more words),
+  photo cut-outs (we use framed photos, not removed backgrounds), per-chapter
+  music, SFX, the footbaplays YouTube upload, and the analytics loop.
+- **Not done:** "current topic" selection is manual after running the radar;
+  the radar does not yet write the research pack automatically.
