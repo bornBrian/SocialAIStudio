@@ -93,11 +93,27 @@
   ],
   "music": {
     "trackId": "mixkit-614",
-    "volume": 0.16
+    "volume": 0.1
   },
   "scenes": [
     {
       "scene_id": 1,
+      "chapter": "Proverb",
+      "narration": "You only throw stones at trees that bear fruit. You only criticise someone you have big expectations for.",
+      "visual": {
+        "layout": "title_card",
+        "palette": "green",
+        "kicker": "PROVERB",
+        "lines": [
+          "You only throw stones",
+          "at trees that bear fruit."
+        ],
+        "word": "EXPECTATIONS",
+        "caption": "You only criticise someone you have big expectations for."
+      }
+    },
+    {
+      "scene_id": 2,
       "chapter": "Cold open",
       "narration": "On the sixth of August, 2026, Real Madrid tied Vinícius Júnior to the club until 2032.",
       "visual": {
@@ -113,7 +129,7 @@
       }
     },
     {
-      "scene_id": 2,
+      "scene_id": 3,
       "chapter": "Cold open",
       "narration": "Four months later, he watched from the bench. So what changed?",
       "visual": {
@@ -129,12 +145,12 @@
       }
     },
     {
-      "scene_id": 3,
+      "scene_id": 4,
       "chapter": "Cold open",
       "narration": "In December, Mourinho left him on the bench again. Kylian Mbappé scored twice.",
       "visual": {
         "layout": "headline_wall",
-        "palette": "navy",
+        "palette": "teal",
         "kicker": "DECEMBER 2026",
         "word": "BENCHED AGAIN",
         "caption": "Mourinho defended the call. Mbappé scored twice.",
@@ -155,12 +171,12 @@
       }
     },
     {
-      "scene_id": 4,
+      "scene_id": 5,
       "chapter": "The question",
       "narration": "The result bought Mourinho time. The question did not go away: why bench the star you paid millions for?",
       "visual": {
         "layout": "photo_right",
-        "palette": "yellow",
+        "palette": "teal",
         "kicker": "THE QUESTION",
         "lines": [
           "WHY BENCH",
@@ -175,12 +191,12 @@
       }
     },
     {
-      "scene_id": 5,
+      "scene_id": 6,
       "chapter": "The bet",
       "narration": "Go back to 2017. Madrid agreed a reported forty-six million euro deal with Flamengo. Vinícius was sixteen years old.",
       "visual": {
         "layout": "photo_right",
-        "palette": "magenta",
+        "palette": "pink",
         "kicker": "FLAMENGO • 2017",
         "lines": [
           "SIXTEEN.",
@@ -194,12 +210,12 @@
       }
     },
     {
-      "scene_id": 6,
+      "scene_id": 7,
       "chapter": "The bet",
       "narration": "The bet looked reckless then. It looked like genius five years later.",
       "visual": {
         "layout": "title_card",
-        "palette": "teal",
+        "palette": "purple",
         "kicker": "THE BET",
         "lines": [
           "RECKLESS",
@@ -209,12 +225,12 @@
       }
     },
     {
-      "scene_id": 7,
+      "scene_id": 8,
       "chapter": "The proof",
       "narration": "In 2022, his goal won Madrid the Champions League final: one nil against Liverpool.",
       "visual": {
         "layout": "stat_burst",
-        "palette": "blue",
+        "palette": "red",
         "kicker": "CHAMPIONS LEAGUE FINAL • 2022",
         "values": [
           {
@@ -226,7 +242,7 @@
       }
     },
     {
-      "scene_id": 8,
+      "scene_id": 9,
       "chapter": "The proof",
       "narration": "In 2024, he scored in the final again, and was named The Best FIFA Men's Player.",
       "visual": {
@@ -246,12 +262,12 @@
       }
     },
     {
-      "scene_id": 9,
+      "scene_id": 10,
       "chapter": "The proof",
       "narration": "By 2026, he had thirty-one Champions League goals and thirty-one assists. Only Neymar has more goals in the competition among Brazilians.",
       "visual": {
         "layout": "stat_burst",
-        "palette": "pink",
+        "palette": "teal",
         "kicker": "CHAMPIONS LEAGUE • REAL MADRID",
         "values": [
           {
@@ -267,12 +283,12 @@
       }
     },
     {
-      "scene_id": 10,
+      "scene_id": 11,
       "chapter": "The problem",
       "narration": "So this was never a question of quality. It is a question of fit.",
       "visual": {
         "layout": "title_card",
-        "palette": "navy",
+        "palette": "green",
         "kicker": "SO WHAT IS WRONG?",
         "lines": [
           "NOT QUALITY.",
@@ -282,12 +298,12 @@
       }
     },
     {
-      "scene_id": 11,
+      "scene_id": 12,
       "chapter": "The problem",
       "narration": "Look at the left side. Vinícius starts wide and cuts inside. Mbappé wants the same grass.",
       "visual": {
         "layout": "tactic_board",
-        "palette": "cream",
+        "palette": "red",
         "kicker": "THE LEFT SIDE",
         "lines": [
           "TWO LEFT WINGERS.",
@@ -384,7 +400,7 @@
       }
     },
     {
-      "scene_id": 12,
+      "scene_id": 13,
       "chapter": "The problem",
       "narration": "By December, one stat was used to justify picking a younger man. Yan Diomandé.",
       "visual": {
@@ -401,12 +417,12 @@
       }
     },
     {
-      "scene_id": 13,
+      "scene_id": 14,
       "chapter": "The problem",
       "narration": "Then remember October. Vinícius was sent off for pulling an opponent's hair. Four games suspended.",
       "visual": {
         "layout": "photo_right",
-        "palette": "red",
+        "palette": "cream",
         "kicker": "10 OCTOBER 2026",
         "lines": [
           "FOUR GAMES",
@@ -421,12 +437,12 @@
       }
     },
     {
-      "scene_id": 14,
+      "scene_id": 15,
       "chapter": "The problem",
       "narration": "Add it all up: the bet, the goals, the suspension, and a manager under pressure.",
       "visual": {
         "layout": "split_two",
-        "palette": "cream",
+        "palette": "blue",
         "lines": [
           "ADD IT UP."
         ],
@@ -444,12 +460,12 @@
       }
     },
     {
-      "scene_id": 15,
+      "scene_id": 16,
       "chapter": "The reports",
       "narration": "No wonder the reports are loud. PSG eye him. Manchester United have a plan. Arsenal are mentioned too.",
       "visual": {
         "layout": "headline_wall",
-        "palette": "red",
+        "palette": "navy",
         "kicker": "22 DECEMBER 2026 • THE REPORTS",
         "word": "THE REPORTS",
         "caption": "Reports link PSG, Manchester United and Arsenal with the winger.",
@@ -470,12 +486,12 @@
       }
     },
     {
-      "scene_id": 16,
+      "scene_id": 17,
       "chapter": "The turn",
       "narration": "But here is the wall: Madrid signed him until 2032. If they do not need him, why lock him down for six more years?",
       "visual": {
         "layout": "doc_stamp",
-        "palette": "navy",
+        "palette": "pink",
         "kicker": "THE TURN",
         "lines": [
           "WHY LOCK HIM",
@@ -486,12 +502,12 @@
       }
     },
     {
-      "scene_id": 17,
+      "scene_id": 18,
       "chapter": "The turn",
       "narration": "That is the real problem. Madrid hold the contract. Vinícius holds the talent.",
       "visual": {
         "layout": "title_card",
-        "palette": "yellow",
+        "palette": "cream",
         "kicker": "THE REAL PROBLEM",
         "lines": [
           "THEY HOLD",
@@ -502,12 +518,12 @@
       }
     },
     {
-      "scene_id": 18,
+      "scene_id": 19,
       "chapter": "The question",
       "narration": "One of them must move. The other must explain why.",
       "visual": {
         "layout": "title_card",
-        "palette": "red",
+        "palette": "yellow",
         "kicker": "SO WHAT NEXT?",
         "lines": [
           "ONE MUST MOVE.",
@@ -517,7 +533,7 @@
       }
     },
     {
-      "scene_id": 19,
+      "scene_id": 20,
       "chapter": "The question",
       "narration": "So what comes next: a comeback at Real Madrid, or the biggest sale of the summer? Tell me in the comments.",
       "visual": {
