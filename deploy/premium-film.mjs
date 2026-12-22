@@ -477,13 +477,16 @@ async function main(argv) {
     const thumb = brief.thumbnail ?? {};
     const picks = Array.isArray(thumb.picks) && thumb.picks.length ? thumb.picks : [1, 2, 3];
     for (let index = 0; index < picks.length; index += 1) {
-      const shot = rendered[Number(picks[index]) - 1];
+      const pickIndex = Number(picks[index]) - 1;
+      const shot = rendered[pickIndex];
       if (!shot) continue;
       const letter = String.fromCharCode(97 + index);
       const base = path.join(outDir, `${slug}-thumb-${letter}`);
-      // Use the graded shot segment when it exists (the source clip may be gone).
-      const thumbSource = shot.segment && (await exists(shot.segment)) ? shot.segment : shot.clipInfo.absPath;
-      const thumbAt = shot.segment && (await exists(shot.segment)) ? Math.min(5, Math.max(0.5, shot.duration * 0.4)) : Number(shot.at) + Math.min(4, shot.duration * 0.45);
+      // Always take the frame from the finished film: source clips and
+      // per-shot segments can be cleaned up before this step runs.
+      const shotStart = rendered.slice(0, pickIndex).reduce((sum, s) => sum + s.duration - transition, 0);
+      const thumbSource = outFile;
+      const thumbAt = Math.max(0.5, shotStart + Math.min(4, shot.duration * 0.45));
       const thumbRun = await run("python", [
         path.join(ROOT, "deploy", "make-thumbnail.py"),
         "--video", thumbSource,
