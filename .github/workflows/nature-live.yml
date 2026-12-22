@@ -1,14 +1,20 @@
 name: Drift Into Nature - cloud 4K live stream
 
-# Streams the newest 4K film(s) to YouTube Live from a GitHub Actions runner.
-# No PC is involved: the film comes from the Actions cache, FFmpeg pushes it to
-# YouTube over RTMP, and the broadcast is closed cleanly when the window ends.
+# ONE 24 HOUR STREAM EVERY DAY (no PC involved).
 #
-# Windows (UTC):
-#   16:00 UTC - 21:30 UTC  = 19:00 EAT - 00:30 EAT  (Europe evening + US afternoon)
-#   22:00 UTC - 03:30 UTC  = 01:00 EAT - 06:30 EAT  (US evening / night + Europe night)
+# A GitHub job stops at 6 hours. So the 24h stream is ONE YouTube broadcast
+# (16:00 UTC to 16:00 UTC = 19:00 EAT to 19:00 EAT) kept live by a chain of
+# cloud blocks. Five scheduled runs each stream up to 5.5 hours. When a block
+# ends before 16:00 UTC, the broadcast stays live (auto stop is off) and the
+# next block reconnects to the same stream key and continues the same watch
+# page. At 16:00 UTC the broadcast completes and the next day starts a new one.
+# Block start times (UTC): 16:00, 21:00, 02:00, 07:00, 12:00. A run that starts
+# while another block still runs waits in the queue and starts right after it,
+# so the chain runs 16:00 -> 21:30 -> 03:00 -> 08:30 -> 14:00 -> 16:00.
+# Reconnect gaps at handover are 1-2 minutes.
 #
-# The film cache holds only the newest film made that morning (04:00 UTC).
+# The film comes from the Actions cache, FFmpeg pushes it to YouTube over RTMP.
+# The cache holds only the newest film made that morning (04:00 UTC).
 # So every day the live streams play a NEW film, never yesterday's.
 #
 # Live streaming needs BOTH: the NATURE_LIVE_STREAM repository variable = true
@@ -18,7 +24,10 @@ name: Drift Into Nature - cloud 4K live stream
 on:
   schedule:
     - cron: "0 16 * * *"
-    - cron: "0 22 * * *"
+    - cron: "0 21 * * *"
+    - cron: "0 2 * * *"
+    - cron: "0 7 * * *"
+    - cron: "0 12 * * *"
   workflow_dispatch:
     inputs:
       go_live:
@@ -27,10 +36,15 @@ on:
         default: false
         type: boolean
       hours:
-        description: "Stream length in hours (0.1-5.5)"
+        description: "Stream length in hours for this block (0.1-5.5)"
         required: true
         default: "5.5"
         type: string
+      chain:
+        description: "24h chain: keep one broadcast live from 16:00 to 16:00 UTC across blocks"
+        required: true
+        default: true
+        type: boolean
       title:
         description: "Optional live title (blank = default)"
         required: false
@@ -55,6 +69,7 @@ jobs:
       NATURE_YOUTUBE_CLIENT_SECRET: ${{ secrets.NATURE_YOUTUBE_CLIENT_SECRET }}
       NATURE_YOUTUBE_REFRESH_TOKEN: ${{ secrets.NATURE_YOUTUBE_REFRESH_TOKEN }}
       HOURS: ${{ github.event_name == 'workflow_dispatch' && inputs.hours || '5.5' }}
+      CHAIN: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.chain == true)) && 'true' || 'false' }}
       TITLE_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.title || '' }}
       TITLE_FALLBACK: "4K Nature Live | Calm Waterfalls, Forests & Ocean — Relaxing Scenery"
 
@@ -122,9 +137,12 @@ jobs:
       - name: Stream to YouTube Live
         run: |
           set -euo pipefail
-          node deploy/nature-live-stream.mjs --live --playlist live-films.txt --hours "$HOURS" --title "$TITLE" 2>&1 | tee live-run.log
+          CHAIN_FLAG=""
+          if [ "$CHAIN" = "true" ]; then CHAIN_FLAG="--chain"; fi
+          echo "Chain mode: $CHAIN"
+          node deploy/nature-live-stream.mjs --live --playlist live-films.txt --hours "$HOURS" --title "$TITLE" $CHAIN_FLAG 2>&1 | tee live-run.log
 
-      - name: Save the reusable stream id
+      - name: Save the live state (reusable stream id and active 24h broadcast)
         if: always()
         run: |
           set -euo pipefail
@@ -134,9 +152,15 @@ jobs:
           if git diff --cached --quiet; then
             exit 0
           fi
-          git commit -m "chore(nature): save live stream id [skip ci]"
-          git pull --rebase --autostash origin main || true
-          git push origin HEAD:main || true
+          git commit -m "chore(nature): save live state [skip ci]"
+          for attempt in 1 2 3; do
+            git pull --rebase --autostash origin main || true
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::warning::Could not push live-state.json. The next block will check YouTube before it continues."
 
       - name: Upload live report
         if: always()

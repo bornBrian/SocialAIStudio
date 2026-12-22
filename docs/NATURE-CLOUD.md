@@ -44,8 +44,17 @@ Script: `deploy/nature-live-stream.mjs`
 - Creates the broadcast, binds it to a reusable stream key, checks every 30 s
   that YouTube still shows the stream as live, stops cleanly at the end of the
   window, and completes the broadcast. The stream key is never printed.
-- Windows (UTC): 16:00 (Europe evening + US afternoon) and 22:00
-  (US evening/night + Europe night), 5.5 hours each.
+- One 24 hour stream every day: one YouTube broadcast from 16:00 UTC to
+  16:00 UTC (19:00 EAT to 19:00 EAT). A GitHub job stops at 6 hours, so five
+  cloud blocks (cron 16:00, 21:00, 02:00, 07:00, 12:00 UTC) keep the same
+  broadcast live. Each block streams up to 5.5 hours; when it ends before
+  16:00 UTC the broadcast stays live (auto stop is off) and the next block
+  reconnects to the same stream key and continues the same watch page. The
+  gap at each handover is 1-2 minutes. The active broadcast and its window
+  are stored in `data/nature/live-state.json`.
+- A live stream longer than 12 hours may not be saved as a replay, and DVR
+  rewind may be limited. The full film is still uploaded daily as a normal
+  video, so no content is lost.
 
 Required: repository variable `NATURE_LIVE_STREAM = true` (or manual run with
 `go_live = true`) and the same `NATURE_YOUTUBE_*` secrets.
