@@ -23,7 +23,7 @@
  */
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, stat, writeFile, copyFile } from "node:fs/promises";
+import { mkdir, readFile, rm, stat, unlink, writeFile, copyFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -150,14 +150,29 @@ function motionFilter(motion, width, height, fps, duration) {
   // memory/time). Natural footage motion carries the shot.
   const padW = Math.round((width * 1.08) / 2) * 2;
   const padH = Math.round((height * 1.08) / 2) * 2;
-  const leftFirst = motion === "pan_left" || motion === "slow_zoom_out";
-  const start = leftFirst ? 0.78 : 0.22;
-  const end = leftFirst ? 0.22 : 0.78;
-  const x = `(iw-ow)*(${start}+(${end}-${start})*min(1,t/${Math.max(1, duration).toFixed(2)}))`;
-  return `scale=${padW}:${padH}:flags=bilinear,crop=${width}:${height}:x='${x}':y='(ih-oh)/2'`;
+  const vertical = motion === "drift_up" || motion === "drift_down";
+  const firstLow = motion === "pan_left" || motion === "slow_zoom_out" || motion === "drift_up";
+  const start = firstLow ? 0.78 : 0.22;
+  const end = firstLow ? 0.22 : 0.78;
+  const move = `(${start}+(${end}-${start})*min(1,t/${Math.max(1, duration).toFixed(2)}))`;
+  if (vertical) {
+    return `scale=${padW}:${padH}:flags=bilinear,crop=${width}:${height}:x='(iw-ow)/2':y='(ih-oh)*${move}'`;
+  }
+  return `scale=${padW}:${padH}:flags=bilinear,crop=${width}:${height}:x='(iw-ow)*${move}':y='(ih-oh)/2'`;
 }
 
-async function renderShot({ shot, index, clipInfo, brief, width, height, fps, segFile, lutPath }) {
+async function pool(items, concurrency, worker) {
+  let next = 0;
+  async function runner() {
+    while (next < items.length) {
+      const index = next++;
+      await worker(items[index], index);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(concurrency, items.length)) }, runner));
+}
+
+async function renderShot({ shot, index, clipInfo, brief, width, height, fps, segFile, lutPath, threads = 4 }) {
   const speed = Math.max(0.3, Math.min(1.0, Number(shot.speed ?? 1.0)));
   const sourceDuration = Math.max(2.5, Math.min(shot.duration * speed, clipInfo.duration - shot.at - 0.35));
   const outDuration = sourceDuration / speed;
@@ -181,7 +196,7 @@ async function renderShot({ shot, index, clipInfo, brief, width, height, fps, se
     "-an", "-vf", vf,
     "-r", String(fps),
     ...encoderArgs("30M", fps),
-    "-threads", "4",
+    "-threads", String(threads),
     "-video_track_timescale", "30000",
     segFile,
   ]);
@@ -190,7 +205,7 @@ async function renderShot({ shot, index, clipInfo, brief, width, height, fps, se
   return { ...shot, duration: outDuration, segment: segFile, clipInfo, speed };
 }
 
-async function xfadeGroup({ shots, transition, groupFile, width, height, fps, lutPath, title, total, fadeOut, intermediate = true }) {
+async function xfadeGroup({ shots, transition, groupFile, width, height, fps, lutPath, title, total, fadeOut, fadeIn = null, intermediate = true }) {
   const inputs = shots.flatMap((shot) => ["-i", shot.segment]);
   const parts = [];
   let prev = "[0:v]";
@@ -224,7 +239,8 @@ async function xfadeGroup({ shots, transition, groupFile, width, height, fps, lu
       );
     }
   }
-  if (fadeOut && total) tail.push(`fade=t=out:st=${Math.max(0, total - 2).toFixed(2)}:d=2.0`);
+  if (fadeIn) tail.push(`fade=t=in:st=0:d=${Number(fadeIn).toFixed(2)}`);
+  if (fadeOut && total) tail.push(`fade=t=out:st=${Math.max(0, total - Number(fadeOut)).toFixed(2)}:d=${Number(fadeOut).toFixed(2)}`);
   const outLabel = "[vout]";
   parts.push(`${prev}${tail.length ? `${tail.join(",")},` : ""}format=yuv420p${outLabel}`);
   const bitrate = intermediate ? "30M" : title?.bitrate ?? "20M";
@@ -272,52 +288,88 @@ async function main(argv) {
   }
   let shots = brief.shots.slice(0, options.maxShots ?? brief.shots.length);
   const lutPath = brief.grade?.lut && (await exists(path.join(ROOT, brief.grade.lut))) ? path.join(ROOT, brief.grade.lut) : null;
-  const rendered = [];
-  for (let index = 0; index < shots.length; index += 1) {
-    const shot = shots[index];
+  // Shots render in parallel pools so a long film fits in one cloud job.
+  const shotConcurrency = Math.max(1, Math.min(6, Number(process.env.PREMIUM_SHOT_CONCURRENCY) || 3));
+  const shotThreads = Math.max(1, Math.floor((Number(process.env.PREMIUM_CORES) || 4) / shotConcurrency));
+  console.log(`Shot render pool: ${shotConcurrency} at once, ${shotThreads} thread(s) each`);
+  const slots = new Array(shots.length).fill(null);
+  await pool(shots, shotConcurrency, async (shot, index) => {
     const clip = sources.get(path.basename(shot.clip)) ?? ((await exists(path.resolve(ROOT, shot.clip))) ? { absPath: path.resolve(ROOT, shot.clip), title: path.basename(shot.clip), license: "local" } : null);
     if (!clip || !(await exists(clip.absPath))) {
       console.log(`  skip shot ${index + 1}: clip missing ${shot.clip}`);
-      continue;
+      return;
     }
     const info = await probeVideo(clip.absPath);
     if (!info || info.width < width || info.height < height) {
       console.log(`  skip shot ${index + 1}: ${shot.clip} is ${info?.width}x${info?.height}, not ${width}x${height}`);
-      continue;
+      return;
     }
     const clipInfo = { ...clip, ...info };
     const segFile = path.join(segDir, `shot-${String(index + 1).padStart(3, "0")}.mp4`);
     if (options.skipShots && (await exists(segFile))) {
       const segInfo = await probeVideo(segFile);
       if (segInfo?.duration > 0.5) {
-        rendered.push({ ...shot, duration: Math.min(shot.duration, segInfo.duration), segment: segFile, clipInfo });
-        continue;
+        slots[index] = { ...shot, duration: Math.min(shot.duration, segInfo.duration), segment: segFile, clipInfo };
+        return;
       }
     }
-    rendered.push(await renderShot({ shot, index, clipInfo, brief, width, height, fps, segFile, lutPath }));
-  }
+    slots[index] = await renderShot({ shot, index, clipInfo, brief, width, height, fps, segFile, lutPath, threads: shotThreads });
+  });
+  const rendered = slots.filter(Boolean);
   if (!rendered.length) throw new Error("No valid 4K shots were rendered. Check the clip library and brief.");
+  // Free disk space early for long films: the source clips are not needed again.
+  if (brief.cleanupSources === true) {
+    for (const shot of rendered) await unlink(shot.clipInfo.absPath).catch(() => {});
+  }
   const total = Math.round((rendered.reduce((sum, shot) => sum + shot.duration, 0) - transition * (rendered.length - 1)) * 1000) / 1000;
   console.log(`Shots: ${rendered.length}, total ${total.toFixed(1)}s (${(total / 60).toFixed(1)} min), ${width}x${height}@${fps}`);
 
   const silentVideo = path.join(workDir, "silent.mp4");
   let finalVideo = silentVideo;
   if (!options.noFinal) {
-    // Step 1: combine shots in groups of 8, then combine groups with the title.
-    const groups = [];
-    for (let i = 0; i < rendered.length; i += 8) groups.push(rendered.slice(i, i + 8));
-    for (let g = 0; g < groups.length; g += 1) {
-      const groupFile = path.join(groupDir, `group-${String(g + 1).padStart(2, "0")}.mp4`);
-      await xfadeGroup({ shots: groups[g], transition, groupFile, width, height, fps, lutPath });
-      groups[g] = { segment: groupFile, duration: groups[g].reduce((sum, s) => sum + s.duration, 0) - transition * (groups[g].length - 1) };
-      console.log(`  group ${g + 1}/${((rendered.length + 7) / 8) | 0} combined`);
-    }
+    // Step 1: combine shots in groups with cross-dissolves. Each group gets a short
+    // fade at its edges. Groups combine with a stream copy (fast, no re-encode),
+    // so a 25 minute film needs only one picture encode pass.
+    const groupSize = Math.max(2, Number(brief.output?.groupSize) || 8);
+    const groupShots = [];
+    for (let i = 0; i < rendered.length; i += groupSize) groupShots.push(rendered.slice(i, i + groupSize));
     const title = brief.openingTitle ?? { line1: brief.headline ?? "DRIFT INTO NATURE", line2: brief.tagline ?? "", seconds: 5, bitrate: brief.output?.videoBitrate ?? "20M" };
     title.bitrate = brief.output?.videoBitrate ?? "20M";
     const titleFile = path.join(workDir, "video-final.mp4");
-    await xfadeGroup({ shots: groups, transition, groupFile: titleFile, width, height, fps, lutPath, title, total, fadeOut: true, intermediate: false });
+    if (groupShots.length === 1) {
+      await xfadeGroup({ shots: groupShots[0], transition, groupFile: titleFile, width, height, fps, lutPath, title, total, fadeOut: 2.0, intermediate: false });
+    } else {
+      const groupFiles = groupShots.map((_, g) => path.join(groupDir, `group-${String(g + 1).padStart(2, "0")}.mp4`));
+      const groupConcurrency = Math.max(1, Math.min(4, Number(process.env.PREMIUM_GROUP_CONCURRENCY) || 2));
+      let done = 0;
+      await pool(groupShots, groupConcurrency, async (shotsInGroup, g) => {
+        const duration = shotsInGroup.reduce((sum, s) => sum + s.duration, 0) - transition * (shotsInGroup.length - 1);
+        await xfadeGroup({
+          shots: shotsInGroup,
+          transition,
+          groupFile: groupFiles[g],
+          width,
+          height,
+          fps,
+          lutPath,
+          title: g === 0 ? title : null,
+          total: duration,
+          fadeOut: g === groupShots.length - 1 ? 2.0 : 0.8,
+          fadeIn: g === 0 ? null : 0.8,
+          intermediate: true,
+        });
+        done += 1;
+        console.log(`  group ${g + 1}/${groupShots.length} combined (${duration.toFixed(1)}s, ${done}/${groupShots.length} done)`);
+      });
+      const listFile = path.join(workDir, "groups.txt");
+      await writeFile(listFile, groupFiles.map((f) => `file '${path.basename(f)}'`).join("\n") + "\n", "utf8");
+      const concat = await run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", listFile, "-c", "copy", titleFile], { cwd: groupDir });
+      if (concat.code !== 0) throw new Error(`Group concat failed: ${concat.stderr.slice(-400)}`);
+    }
     finalVideo = titleFile;
     console.log("  final picture combined");
+    await rm(segDir, { recursive: true, force: true }).catch(() => {});
+    await rm(groupDir, { recursive: true, force: true }).catch(() => {});
   }
 
   // Audio mix: music loop + ambience loops + transition swells.
@@ -429,15 +481,18 @@ async function main(argv) {
       if (!shot) continue;
       const letter = String.fromCharCode(97 + index);
       const base = path.join(outDir, `${slug}-thumb-${letter}`);
+      // Use the graded shot segment when it exists (the source clip may be gone).
+      const thumbSource = shot.segment && (await exists(shot.segment)) ? shot.segment : shot.clipInfo.absPath;
+      const thumbAt = shot.segment && (await exists(shot.segment)) ? Math.min(5, Math.max(0.5, shot.duration * 0.4)) : Number(shot.at) + Math.min(4, shot.duration * 0.45);
       const thumbRun = await run("python", [
         path.join(ROOT, "deploy", "make-thumbnail.py"),
-        "--video", shot.clipInfo.absPath,
-        "--at", String(Number(shot.at) + Math.min(4, shot.duration * 0.45)),
+        "--video", thumbSource,
+        "--at", String(thumbAt),
         "--title", String(thumb.headline ?? brief.headline ?? ""),
         "--subtitle", String(thumb.subline ?? ""),
         "--tag", String(thumb.tag ?? "4K ULTRA HD"),
         "--channel", String(brief.channelName ?? "DRIFT INTO NATURE"),
-        "--style", "center",
+        "--style", String(thumb.style ?? "center"),
         "--mood", String(thumb.mood ?? "vivid"),
         "--out", base,
       ]);
