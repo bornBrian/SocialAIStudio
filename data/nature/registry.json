@@ -401,6 +401,176 @@
       "kind": "pexels",
       "id": "33330113",
       "usedIn": "nature-4k-vol-5-norway"
+    },
+    {
+      "kind": "pexels",
+      "id": "11880215",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "32730916",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "5021870",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "7397652",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "14346222",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "4061054",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "8312073",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "33175426",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "33079484",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "41322675",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "33245569",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "33921806",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "15708450",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "3971604",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "8065155",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "32693706",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "29033105",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "33438475",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "15493905",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "15399066",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "33872539",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "2028814",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "34711323",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "17977640",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "7247077",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "15708452",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "36761976",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "38511576",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "29003611",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "34718595",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "32687427",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "4395389",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "31262157",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "kind": "pexels",
+      "id": "15708448",
+      "usedIn": "nature-4k-vol-6-switzerland"
     }
   ],
   "usedMusic": [
@@ -428,6 +598,11 @@
       "trackId": "mixkit-594",
       "title": "River Flow",
       "usedIn": "nature-4k-vol-5-norway"
+    },
+    {
+      "trackId": "mixkit-607",
+      "title": "Forest Walk",
+      "usedIn": "nature-4k-vol-6-switzerland"
     }
   ],
   "usedSfx": [
@@ -478,6 +653,14 @@
     {
       "id": "mixkit-sfx-2461",
       "usedIn": "nature-4k-vol-5-norway"
+    },
+    {
+      "id": "mixkit-sfx-2450",
+      "usedIn": "nature-4k-vol-6-switzerland"
+    },
+    {
+      "id": "mixkit-sfx-2451",
+      "usedIn": "nature-4k-vol-6-switzerland"
     }
   ],
   "films": [
@@ -523,7 +706,18 @@
       "music": "mixkit-594",
       "country": "norway",
       "countryName": "Norway"
+    },
+    {
+      "slug": "nature-4k-vol-6-switzerland",
+      "title": "Deep Sleep Switzerland 4K — Alps & Lakes | Nature Relaxation (No Talking)",
+      "videoId": "fiLGVb8xdk0",
+      "url": "https://www.youtube.com/watch?v=fiLGVb8xdk0",
+      "publishedAt": "2026-12-23T12:08:42.986Z",
+      "durationSeconds": 1570.083,
+      "music": "mixkit-607",
+      "country": "switzerland",
+      "countryName": "Switzerland"
     }
   ],
-  "updatedAt": "2026-12-22T12:10:27.009Z"
+  "updatedAt": "2026-12-23T12:08:43.055Z"
 }
