@@ -993,12 +993,14 @@
           "slot": "15:00",
           "hour": 15,
           "date": "2026-12-23",
-          "status": "running",
+          "status": "failed",
           "campaignId": "clearskin-ai-auto-20261223-1500",
           "topicId": "skincare-myths",
           "format": "cinematic-story",
           "angleId": "myths-more",
-          "startedAt": "2026-12-23T16:24:47.273Z"
+          "startedAt": "2026-12-23T16:24:47.273Z",
+          "lastError": "Campaign process exited with code 1. Rendered and verified: clearskin-campaign-modern-2026-12-23T16-34-13-924Z.mp4 (1080x1920, 19.6s) | Campaign lock released: /home/runner/work/SocialAIStudio/SocialAIStudio/services/orchestrator/.campaign.lock | CAMPAIGN FAILED (CreativeQualityError): Creative quality gate failed: Audio clipping at 0.3 dBFS.",
+          "finishedAt": "2026-12-23T16:34:26.704Z"
         },
         {
           "slot": "21:00",
