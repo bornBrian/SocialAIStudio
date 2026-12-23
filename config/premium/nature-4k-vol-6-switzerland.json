@@ -1,0 +1,476 @@
+{
+  "schemaVersion": 1,
+  "slug": "nature-4k-vol-6-switzerland",
+  "chapter": 6,
+  "channel": {
+    "slug": "into-nature",
+    "handle": "@Into_Nature12",
+    "name": "Drift Into Nature"
+  },
+  "channelName": "DRIFT INTO NATURE",
+  "headline": "DRIFT INTO NATURE",
+  "tagline": "SWITZERLAND 4K — ULTRA HD RELAXING FILM",
+  "uploadTitle": "Deep Sleep Switzerland 4K — Alps & Lakes | Nature Relaxation (No Talking)",
+  "headline2": "4K ULTRA HD",
+  "description": "Deep Sleep in Switzerland: calm 4K scenes of Alps, Lakes, Alpine Villages with a soft ambient score. No talking, no distractions.\n\nA 26-minute Switzerland nature film for 4K TVs, OLED screens and quiet evenings. This volume shows clear Sky over River and Mountains in Switzerland, stunning Timelapse of Swiss Mountains and Lakes, drone Footage of a Town on the Valley, drone Footage of Snow Capped Mountains, time Lapse of Moving Clouds over a Mountain Landscape, a Drone Footage of Residential Houses in a Mountain, drone Footage of a Waterfall, aerial View of Swiss Mountain Railway Bridge, aerial View of Swiss Alps Scenic Landscape, sunrise Over Lake Lucerne in Winter, drone View of Majestic Swiss Alps Landscape, breathtaking 4K Aerial View of Swiss Alpine Lake, a valley with mountains and a river running through it, drone Footage of Swiss Alps, flowing Water in the River in a Town by the Mountain, scenic Waterfall and Rainbow in Swiss Landscape, aerial View of Alpine Village and Majestic Mountains, scenic Swiss Alps Drone View in Summer, drone Footage of Mountains and Lakes in Switzerland, drone Footage of the Town of Interlaken, Switzerland, scenic Alpine Drone Footage of Swiss Lake, a Village In Between Valleys, aerial View of Winter Alps and Matterhorn, aerial view of a village in the mountains, aerial Shot of a Landscape, a beautiful mountain landscape with a waterfall, scenic Alpine Valley with Viaduct and Mountains, aerial View of Swiss Alpine Valley and Stream, breathtaking View of Lake Lucerne in Summer, breathtaking Aerial View of Snowy Alpine Mountains, aerial View of Serene Swiss Lake in Summer, waterfalls on a Rocky Mountain, majestic Matterhorn Timelapse in Swiss Alps, a valley with a village in the middle of it. Slow, smooth camera motion and vivid colour.\n\nPresented in real 4K UHD (3840x2160), 24 fps, SDR. Use it to relax, to work in the background, or to check colour and contrast on a new 4K screen.\n\nPopular right now: sleep, 4K OLED screens and calm music. This film has real 4K nature scenes, soft music and no talking.\n\nEvery scene is licensed stock footage edited, colour graded and scored for Drift Into Nature. Footage is stock, not filmed on location. Credits and licences are below.\n\nIf you enjoy this film, subscribe for new 4K nature films.",
+  "tags": [
+    "switzerland 4k",
+    "switzerland nature",
+    "switzerland relaxation",
+    "switzerland 4k video",
+    "switzerland nature film",
+    "4k nature film",
+    "4k uhd",
+    "nature relaxation",
+    "relaxing nature 4k",
+    "4k oled test",
+    "4k tv screen test",
+    "drift into nature",
+    "alps 4k",
+    "lakes 4k",
+    "alpine villages 4k"
+  ],
+  "hashtags": [
+    "#4k",
+    "#switzerland",
+    "#naturefilm",
+    "#relaxing",
+    "#ultrahd",
+    "#sleep"
+  ],
+  "marketing": {
+    "planDate": "2026-12-23",
+    "trendKeywords": [
+      "sleep",
+      "oled",
+      "music",
+      "asmr",
+      "calm",
+      "peaceful"
+    ],
+    "titlePlan": {
+      "formula": "{Hook} • {Scenes} in 4K | {Searched phrase} (No Talking)",
+      "hook": "Deep Sleep",
+      "secondHook": "Stress Relief",
+      "hooks": [
+        "Deep Sleep",
+        "Stress Relief",
+        "Study & Focus"
+      ],
+      "searchPhrase": "nature relaxation",
+      "searchPhrases": [
+        "rain sounds for sleeping",
+        "4k nature",
+        "rain sounds",
+        "sleep sounds",
+        "forest rain",
+        "ocean waves 4k",
+        "waterfall 4k",
+        "nature asmr",
+        "night rain",
+        "cozy rain",
+        "nature relaxation",
+        "nature relaxation films",
+        "nature asmr sleep",
+        "4k nature video",
+        "ocean waves 4k video ultra hd",
+        "rain sounds for sleeping no ads",
+        "cozy rainy day",
+        "sleep sounds no ads",
+        "ocean waves 4k video",
+        "waterfall 4k background"
+      ],
+      "scenePhraseIdeas": [
+        "rain sounds for sleeping",
+        "rain sounds",
+        "forest rain",
+        "ocean waves 4k",
+        "waterfall 4k",
+        "night rain",
+        "cozy rain",
+        "ocean waves 4k video ultra hd",
+        "rain sounds for sleeping no ads",
+        "cozy rainy day"
+      ],
+      "winningTitles": [
+        "The OLED Test for Bright Color and Fine Detail | 16K HDR 120fps Dolby Vision Demo (8K/4K Video TV) — 1001021 views (8K Earth)",
+        "Ghibli Inspired Rainy Mountain Café | Cozy Rain Ambiance — 789462 views (Araphen)",
+        "Best OLED TEST 120fps HDR Video | 16K Dolby Vision for 8K Video • 4K Video Ultra HD TVs — 787237 views (8K Earth)",
+        "OLED TEST Dolby Vision HDR Video | 16K 120fps for 8K Video • 4K Video Ultra HD TVs — 773742 views (8K Earth)",
+        "Unbeatable HDR Clarity | Premium OLED Display Demo for 4K HDR &amp; 8K Video Ultra HD TVs — 764015 views (8K Earth)",
+        "Coziest HEAVY RAIN Camping 🌧️ in a GIANT Inflatable Tent | Relaxing fireplace in a hot tent ASMR — 732652 views (Go4x4)",
+        "ASMR Pillow Fitting &amp; Nap Service☁️ relaxing pillow sounds, sleep treatment — 696079 views (Latte ASMR)",
+        "Colors That Will Blow Your Mind | 16K HDR OLED Demo (120fps) 8K Video • 4K Video Ultra HD TVs — 693909 views (8K Earth)"
+      ]
+    },
+    "hook": "Deep Sleep",
+    "secondHook": "Stress Relief"
+  },
+  "categoryId": "15",
+  "transition": {
+    "type": "fade",
+    "seconds": 1
+  },
+  "openingTitle": {
+    "line1": "DRIFT INTO NATURE",
+    "line2": "SWITZERLAND IN 4K ULTRA HD",
+    "seconds": 5
+  },
+  "slowmo": {
+    "mode": "blend"
+  },
+  "thumbnail": {
+    "headline": "SWITZERLAND",
+    "subline": "Alps • Lakes • Deep Sleep",
+    "tag": "4K",
+    "style": "center",
+    "mood": "dark",
+    "picks": [
+      1,
+      17,
+      34
+    ]
+  },
+  "output": {
+    "width": 3840,
+    "height": 2160,
+    "fps": 24,
+    "videoBitrate": "18M",
+    "groupSize": 8
+  },
+  "preferClips": [],
+  "music": {
+    "trackIds": [
+      "mixkit-607"
+    ],
+    "volume": 0.6
+  },
+  "ambience": {
+    "clips": [
+      "Mixkit-SFX-2450.mp3",
+      "Mixkit-SFX-2451.mp3"
+    ],
+    "volume": 0.1
+  },
+  "sfx": {
+    "swell": "assets/sfx/finance/whoosh.wav",
+    "volume": 0.015
+  },
+  "grade": {
+    "useLut": false,
+    "lut": "assets/lut/nature-punch.cube",
+    "contrast": 1.09,
+    "saturation": 1.26,
+    "gamma": 0.98
+  },
+  "sourceDir": "assets/footage/nature-country",
+  "cleanupSources": true,
+  "shots": [
+    {
+      "clip": "Pexels-11880215.mp4",
+      "pexelsId": "11880215",
+      "title": "Clear Sky over River and Mountains in Switzerland",
+      "at": 0.4,
+      "duration": 33,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-32730916.mp4",
+      "pexelsId": "32730916",
+      "title": "Stunning Timelapse of Swiss Mountains and Lakes",
+      "at": 0.4,
+      "duration": 38.1,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-5021870.mp4",
+      "pexelsId": "5021870",
+      "title": "Drone Footage of a Town on the Valley",
+      "at": 0.4,
+      "duration": 43.4,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-7397652.mp4",
+      "pexelsId": "7397652",
+      "title": "Drone Footage of Snow Capped Mountains",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-14346222.mp4",
+      "pexelsId": "14346222",
+      "title": "Time Lapse of Moving Clouds over a Mountain Landscape",
+      "at": 0.4,
+      "duration": 11.7,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-4061054.mp4",
+      "pexelsId": "4061054",
+      "title": "A Drone Footage of Residential Houses in a Mountain",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-8312073.mp4",
+      "pexelsId": "8312073",
+      "title": "Drone Footage of a Waterfall",
+      "at": 0.4,
+      "duration": 41.4,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-33175426.mp4",
+      "pexelsId": "33175426",
+      "title": "Aerial View of Swiss Mountain Railway Bridge",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-33079484.mp4",
+      "pexelsId": "33079484",
+      "title": "Aerial View of Swiss Alps Scenic Landscape",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-41322675.mp4",
+      "pexelsId": "41322675",
+      "title": "Sunrise Over Lake Lucerne in Winter",
+      "at": 0.4,
+      "duration": 31.4,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-33245569.mp4",
+      "pexelsId": "33245569",
+      "title": "Drone View of Majestic Swiss Alps Landscape",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-33921806.mp4",
+      "pexelsId": "33921806",
+      "title": "Breathtaking 4K Aerial View of Swiss Alpine Lake",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-15708450.mp4",
+      "pexelsId": "15708450",
+      "title": "A valley with mountains and a river running through it",
+      "at": 0.4,
+      "duration": 12.3,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-3971604.mp4",
+      "pexelsId": "3971604",
+      "title": "Drone Footage of Swiss Alps",
+      "at": 0.4,
+      "duration": 42.6,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-8065155.mp4",
+      "pexelsId": "8065155",
+      "title": "Flowing Water in the River in a Town by the Mountain",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-32693706.mp4",
+      "pexelsId": "32693706",
+      "title": "Scenic Waterfall and Rainbow in Swiss Landscape",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-29033105.mp4",
+      "pexelsId": "29033105",
+      "title": "Aerial View of Alpine Village and Majestic Mountains",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-33438475.mp4",
+      "pexelsId": "33438475",
+      "title": "Scenic Swiss Alps Drone View in Summer",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-15493905.mp4",
+      "pexelsId": "15493905",
+      "title": "Drone Footage of Mountains and Lakes in Switzerland",
+      "at": 0.4,
+      "duration": 26.6,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-15399066.mp4",
+      "pexelsId": "15399066",
+      "title": "Drone Footage of the Town of Interlaken, Switzerland",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-33872539.mp4",
+      "pexelsId": "33872539",
+      "title": "Scenic Alpine Drone Footage of Swiss Lake",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-2028814.mp4",
+      "pexelsId": "2028814",
+      "title": "A Village In Between Valleys",
+      "at": 0.4,
+      "duration": 47.4,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-34711323.mp4",
+      "pexelsId": "34711323",
+      "title": "Aerial View of Winter Alps and Matterhorn",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-17977640.mp4",
+      "pexelsId": "17977640",
+      "title": "Aerial view of a village in the mountains",
+      "at": 0.4,
+      "duration": 41,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-7247077.mp4",
+      "pexelsId": "7247077",
+      "title": "Aerial Shot of a Landscape",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-15708452.mp4",
+      "pexelsId": "15708452",
+      "title": "A beautiful mountain landscape with a waterfall",
+      "at": 0.4,
+      "duration": 20.8,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-36761976.mp4",
+      "pexelsId": "36761976",
+      "title": "Scenic Alpine Valley with Viaduct and Mountains",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-38511576.mp4",
+      "pexelsId": "38511576",
+      "title": "Aerial View of Swiss Alpine Valley and Stream",
+      "at": 0.4,
+      "duration": 59,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-29003611.mp4",
+      "pexelsId": "29003611",
+      "title": "Breathtaking View of Lake Lucerne in Summer",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-34718595.mp4",
+      "pexelsId": "34718595",
+      "title": "Breathtaking Aerial View of Snowy Alpine Mountains",
+      "at": 0.4,
+      "duration": 29.7,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-32687427.mp4",
+      "pexelsId": "32687427",
+      "title": "Aerial View of Serene Swiss Lake in Summer",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-4395389.mp4",
+      "pexelsId": "4395389",
+      "title": "Waterfalls on a Rocky Mountain",
+      "at": 0.4,
+      "duration": 59.7,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-31262157.mp4",
+      "pexelsId": "31262157",
+      "title": "Majestic Matterhorn Timelapse in Swiss Alps",
+      "at": 0.4,
+      "duration": 20.6,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-15708448.mp4",
+      "pexelsId": "15708448",
+      "title": "A valley with a village in the middle of it",
+      "at": 0.4,
+      "duration": 25,
+      "speed": 0.45,
+      "motion": "pan_left"
+    }
+  ]
+}
