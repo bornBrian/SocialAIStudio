@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "topicScores": {
-    "daily-sunscreen": 165.2,
-    "gentle-cleansing": 167.87,
-    "hydration": 122.48,
-    "dark-spots-routine": 69.63,
-    "skin-barrier": 309.36,
-    "skincare-myths": 142.91
+    "daily-sunscreen": 165.6,
+    "gentle-cleansing": 168.69,
+    "hydration": 121.49,
+    "dark-spots-routine": 72.07,
+    "skin-barrier": 283.18,
+    "skincare-myths": 142.95
   },
   "formatHistory": [
     "myth-vs-fact",
@@ -46,7 +46,7 @@
             "views": 92,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-22T16:39:27.750Z"
+            "studiedAt": "2026-12-23T01:09:44.817Z"
           }
         },
         "tiktok": {
@@ -63,7 +63,7 @@
         "views": 92,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-22T16:39:27.750Z"
+        "studiedAt": "2026-12-23T01:09:44.817Z"
       },
       "score": 92
     },
@@ -91,7 +91,7 @@
             "views": 117,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-22T16:39:27.750Z"
+            "studiedAt": "2026-12-23T01:09:44.817Z"
           }
         },
         "tiktok": {
@@ -108,7 +108,7 @@
         "views": 117,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-22T16:39:27.750Z"
+        "studiedAt": "2026-12-23T01:09:44.817Z"
       },
       "score": 117
     },
@@ -136,7 +136,7 @@
             "views": 187,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-22T16:39:27.750Z"
+            "studiedAt": "2026-12-23T01:09:44.817Z"
           }
         },
         "tiktok": {
@@ -153,7 +153,7 @@
         "views": 187,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-22T16:39:27.750Z"
+        "studiedAt": "2026-12-23T01:09:44.817Z"
       },
       "score": 187
     },
@@ -181,7 +181,7 @@
             "views": 7,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-22T16:39:27.750Z"
+            "studiedAt": "2026-12-23T01:09:44.817Z"
           }
         },
         "tiktok": {
@@ -198,7 +198,7 @@
         "views": 7,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-22T16:39:27.750Z"
+        "studiedAt": "2026-12-23T01:09:44.817Z"
       },
       "score": 7
     },
@@ -235,7 +235,7 @@
             "views": 474,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-22T16:39:27.750Z"
+            "studiedAt": "2026-12-23T01:09:44.817Z"
           }
         },
         "tiktok": {
@@ -252,7 +252,7 @@
         "views": 474,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-22T16:39:27.750Z"
+        "studiedAt": "2026-12-23T01:09:44.817Z"
       },
       "score": 474
     },
@@ -289,7 +289,7 @@
             "views": 138,
             "likes": 1,
             "comments": 0,
-            "studiedAt": "2026-12-22T16:39:27.750Z"
+            "studiedAt": "2026-12-23T01:09:44.817Z"
           }
         },
         "tiktok": {
@@ -306,7 +306,7 @@
         "views": 138,
         "likes": 1,
         "comments": 0,
-        "studiedAt": "2026-12-22T16:39:27.750Z"
+        "studiedAt": "2026-12-23T01:09:44.817Z"
       },
       "score": 143
     },
@@ -343,7 +343,7 @@
             "views": 240,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-22T16:39:27.750Z"
+            "studiedAt": "2026-12-23T01:09:44.817Z"
           }
         },
         "tiktok": {
@@ -360,7 +360,7 @@
         "views": 240,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-22T16:39:27.750Z"
+        "studiedAt": "2026-12-23T01:09:44.817Z"
       },
       "score": 240
     },
@@ -394,10 +394,10 @@
           "url": "https://www.youtube.com/shorts/8S05btFswi4",
           "reasons": [],
           "metrics": {
-            "views": 221,
+            "views": 222,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-22T16:39:27.750Z"
+            "studiedAt": "2026-12-23T01:09:44.817Z"
           }
         },
         "tiktok": {
@@ -411,12 +411,12 @@
       },
       "createdAt": "2026-12-19T19:12:38.509Z",
       "metrics": {
-        "views": 221,
+        "views": 222,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-22T16:39:27.750Z"
+        "studiedAt": "2026-12-23T01:09:44.817Z"
       },
-      "score": 221
+      "score": 222
     },
     {
       "id": "clearskin-ai-auto-20261219-2100",
@@ -451,7 +451,7 @@
             "views": 54,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-22T16:39:27.750Z"
+            "studiedAt": "2026-12-23T01:09:44.817Z"
           }
         },
         "tiktok": {
@@ -468,7 +468,7 @@
         "views": 54,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-22T16:39:27.750Z"
+        "studiedAt": "2026-12-23T01:09:44.817Z"
       },
       "score": 54
     },
@@ -505,7 +505,7 @@
             "views": 142,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-22T16:39:27.750Z"
+            "studiedAt": "2026-12-23T01:09:44.817Z"
           }
         },
         "tiktok": {
@@ -522,7 +522,7 @@
         "views": 142,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-22T16:39:27.750Z"
+        "studiedAt": "2026-12-23T01:09:44.817Z"
       },
       "score": 142
     },
@@ -559,7 +559,7 @@
             "views": 40,
             "likes": 0,
             "comments": 0,
-            "studiedAt": "2026-12-22T16:39:27.750Z"
+            "studiedAt": "2026-12-23T01:09:44.817Z"
           }
         },
         "tiktok": {
@@ -576,7 +576,7 @@
         "views": 40,
         "likes": 0,
         "comments": 0,
-        "studiedAt": "2026-12-22T16:39:27.750Z"
+        "studiedAt": "2026-12-23T01:09:44.817Z"
       },
       "score": 40
     }
@@ -980,14 +980,36 @@
           "status": "pending"
         }
       ]
+    },
+    "2026-12-23": {
+      "slots": [
+        {
+          "slot": "09:00",
+          "hour": 9,
+          "date": "2026-12-23",
+          "status": "pending"
+        },
+        {
+          "slot": "15:00",
+          "hour": 15,
+          "date": "2026-12-23",
+          "status": "pending"
+        },
+        {
+          "slot": "21:00",
+          "hour": 21,
+          "date": "2026-12-23",
+          "status": "pending"
+        }
+      ]
     }
   },
   "formatScores": {
-    "myth-vs-fact": 141.67,
-    "cinematic-story": 59.32,
-    "relatable-meme": 251.66
+    "myth-vs-fact": 138.46,
+    "cinematic-story": 59.33,
+    "relatable-meme": 250.71
   },
-  "lastStudiedAt": "2026-12-22T16:39:27.750Z",
+  "lastStudiedAt": "2026-12-23T01:09:44.817Z",
   "creativeMemory": {
     "campaignHistory": {
       "schemaVersion": 1,
