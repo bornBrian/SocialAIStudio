@@ -1,6 +1,6 @@
 import { easeOutCubic, easeOutBack, linear } from '@revideo/core';
 import { makeScene2D, Rect, Txt, Img, Path, Circle, Line, Node } from '@revideo/2d';
-import { createRef, all, chain, waitFor, useScene, useTime } from '@revideo/core';
+import { createRef, all, any, chain, waitFor, useScene, useTime } from '@revideo/core';
 import { JSX } from '@revideo/2d/lib/jsx-runtime';
 import storyData from '../story.json';
 
@@ -49,7 +49,7 @@ function* typeText(ref: any, text: string, duration: number) {
 function* holdAndExit(stage: any, s: SceneData, sceneStart: any) {
   const dur = Number(s.duration ?? 5);
   const elapsed = useTime() - sceneStart;
-  const wait = Math.max(0.1, dur - elapsed - 0.9);
+  const wait = Math.max(0.1, dur - elapsed - 0.6);
   yield* waitFor(wait);
   yield* all(stage.opacity(0, 0.6, Ease));
 }
@@ -581,26 +581,37 @@ export default makeScene2D('film', function* (view) {
     view.add(<Node ref={stage} opacity={1} />);
     const sceneStart = useTime();
     stage().add(<Rect width={1920} height={1080} fill={p.bg} />);
-    switch (s.layout) {
-      case 'title_card': yield* titleCard(stage(), s, p, sceneStart); break;
-      case 'photo_full': yield* photoFull(stage(), s, p, sceneStart); break;
-      case 'photo_right': yield* photoRight(stage(), s, p, sceneStart); break;
-      case 'headline_wall': yield* headlineWall(stage(), s, p, sceneStart); break;
-      case 'stat_burst': yield* statBurst(stage(), s, p, sceneStart); break;
-      case 'tactic_board': yield* tacticBoard(stage(), s, p, sceneStart); break;
-      case 'doc_stamp': yield* docStamp(stage(), s, p, sceneStart); break;
-      case 'split_two': yield* splitTwo(stage(), s, p, sceneStart); break;
-      case 'stats_card': yield* statsCard(stage(), s, p, sceneStart); break;
-      case 'search_mockup': yield* searchMockup(stage(), s, p, sceneStart); break;
-      case 'jersey_back': yield* jerseyBack(stage(), s, p, sceneStart); break;
-      case 'jersey_title': yield* jerseyTitle(stage(), s, p, sceneStart); break;
-      case 'calendar_flip': yield* calendarFlip(stage(), s, p, sceneStart); break;
-      case 'phone_call': yield* phoneCall(stage(), s, p, sceneStart); break;
-      case 'form_card': yield* formCard(stage(), s, p, sceneStart); break;
-      case 'tifo_end': yield* tifoEnd(stage(), s, p, sceneStart); break;
-      case 'end_card': yield* endCard(stage(), s, p, sceneStart); break;
-      default: yield* holdAndExit(stage, s, sceneStart);
-    }
+    const dur = Number(s.duration ?? 5);
+    const runScene = (function* () {
+      switch (s.layout) {
+        case 'title_card': yield* titleCard(stage(), s, p, sceneStart); break;
+        case 'photo_full': yield* photoFull(stage(), s, p, sceneStart); break;
+        case 'photo_right': yield* photoRight(stage(), s, p, sceneStart); break;
+        case 'headline_wall': yield* headlineWall(stage(), s, p, sceneStart); break;
+        case 'stat_burst': yield* statBurst(stage(), s, p, sceneStart); break;
+        case 'tactic_board': yield* tacticBoard(stage(), s, p, sceneStart); break;
+        case 'doc_stamp': yield* docStamp(stage(), s, p, sceneStart); break;
+        case 'split_two': yield* splitTwo(stage(), s, p, sceneStart); break;
+        case 'stats_card': yield* statsCard(stage(), s, p, sceneStart); break;
+        case 'search_mockup': yield* searchMockup(stage(), s, p, sceneStart); break;
+        case 'jersey_back': yield* jerseyBack(stage(), s, p, sceneStart); break;
+        case 'jersey_title': yield* jerseyTitle(stage(), s, p, sceneStart); break;
+        case 'calendar_flip': yield* calendarFlip(stage(), s, p, sceneStart); break;
+        case 'phone_call': yield* phoneCall(stage(), s, p, sceneStart); break;
+        case 'form_card': yield* formCard(stage(), s, p, sceneStart); break;
+        case 'tifo_end': yield* tifoEnd(stage(), s, p, sceneStart); break;
+        case 'end_card': yield* endCard(stage(), s, p, sceneStart); break;
+        case 'kinetic_typography':
+        case 'timeline':
+        case 'portrait_card':
+        case 'split_comparison':
+        case 'map_animation':
+          yield* titleCard(stage(), s, p, sceneStart); break;
+        default: yield* titleCard(stage(), s, p, sceneStart);
+      }
+    })();
+    // Bound each scene to its declared duration so the total matches the storyboard.
+    yield* any(runScene, waitFor(dur));
     stage().remove();
   }
 });

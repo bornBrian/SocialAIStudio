@@ -20,3 +20,5 @@ export const project = makeProject({
     },
   },
 });
+
+export default project;
