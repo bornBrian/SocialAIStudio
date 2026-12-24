@@ -2,12 +2,5 @@
   "schemaVersion": 1,
   "reusableStreamId": "IQ3oNabEn-oFD6IPnNCo1A1797893248033475",
   "updatedAt": "2026-12-22T06:46:33.015Z",
-  "activeBroadcast": {
-    "id": "9MSU3m6-Lm4",
-    "title": "Deep Sleep Switzerland 4K | LIVE 4K 2026-12-23",
-    "url": "https://www.youtube.com/watch?v=9MSU3m6-Lm4",
-    "windowStart": "2026-12-23T16:00:00.000Z",
-    "windowEnd": "2026-12-24T16:00:00.000Z",
-    "updatedAt": "2026-12-24T08:27:13.026Z"
-  }
+  "activeBroadcast": null
 }
