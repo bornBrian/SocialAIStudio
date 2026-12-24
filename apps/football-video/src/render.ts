@@ -16,7 +16,7 @@ async function render() {
       // Let the OS assign a free port so the render does not depend on
       // any fixed port being available on the host.
       viteBasePort: 0,
-      viteServerOptions: { strictPort: true },
+      viteServerOptions: { strictPort: false },
       puppeteer: {
         args: ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--disable-setuid-sandbox'],
       },
