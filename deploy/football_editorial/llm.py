@@ -1,0 +1,301 @@
+"""Real LLM providers. GitHub Models is the first candidate.
+
+No template provider exists in this module. Any failure raises LLMError so the
+pipeline can stop and fail closed. Tokens are never logged.
+"""
+
+import json
+import os
+import subprocess
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+
+class LLMError(RuntimeError):
+    def __init__(self, kind, message, attempts=0, status=None):
+        super().__init__(message)
+        self.kind = kind
+        self.message = message
+        self.attempts = attempts
+        self.status = status
+
+
+def _resolve_token(explicit=None):
+    """Return (token, source_name). Never returns or logs the token in messages."""
+    if explicit:
+        return explicit, "argument"
+    for name in ("FOOTBALL_LLM_TOKEN", "GITHUB_TOKEN", "GH_TOKEN"):
+        value = os.environ.get(name)
+        if value:
+            return value.strip(), "env:" + name
+    # Local convenience only: use the already logged-in gh CLI if present.
+    if os.environ.get("FOOTBALL_LLM_ALLOW_GH_CLI", "1") == "1":
+        try:
+            out = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, timeout=10)
+            if out.returncode == 0 and out.stdout.strip():
+                return out.stdout.strip(), "gh_cli"
+        except Exception:
+            pass
+    return None, None
+
+
+def _endpoint_url(endpoint):
+    endpoint = endpoint.strip()
+    if endpoint.endswith("/chat/completions"):
+        return endpoint
+    return endpoint.rstrip("/") + "/chat/completions"
+
+
+def _endpoint_host(endpoint):
+    try:
+        return urllib.parse.urlparse(endpoint).netloc
+    except Exception:
+        return ""
+
+
+class OpenAICompatibleProvider:
+    """Minimal OpenAI-compatible chat completions client using only stdlib."""
+
+    provider_name = "openai_compatible"
+
+    def __init__(self, endpoint=None, token=None, model=None, timeout=180,
+                 max_transport_attempts=3, extra_headers=None, allow_gh_cli=True):
+        self.endpoint = (
+            endpoint
+            or os.environ.get("FOOTBALL_LLM_ENDPOINT")
+            or "https://models.github.ai/inference/chat/completions"
+        )
+        self.model = (
+            model
+            or os.environ.get("FOOTBALL_LLM_MODEL")
+            or "openai/gpt-4o-mini"
+        )
+        self.timeout = timeout
+        self.max_transport_attempts = max_transport_attempts
+        self.extra_headers = dict(extra_headers or {})
+        if os.environ.get("FOOTBALL_LLM_HEADERS"):
+            try:
+                env_headers = json.loads(os.environ["FOOTBALL_LLM_HEADERS"])
+                if isinstance(env_headers, dict):
+                    self.extra_headers.update({str(k): str(v) for k, v in env_headers.items()})
+            except Exception:
+                pass
+        old_allow = os.environ.get("FOOTBALL_LLM_ALLOW_GH_CLI")
+        if not allow_gh_cli:
+            os.environ["FOOTBALL_LLM_ALLOW_GH_CLI"] = "0"
+        try:
+            self._token, self.token_source = _resolve_token(token)
+        finally:
+            if not allow_gh_cli:
+                if old_allow is None:
+                    os.environ.pop("FOOTBALL_LLM_ALLOW_GH_CLI", None)
+                else:
+                    os.environ["FOOTBALL_LLM_ALLOW_GH_CLI"] = old_allow
+        self.host = _endpoint_host(self.endpoint)
+
+    def describe(self):
+        return {
+            "provider": self.provider_name,
+            "endpoint_host": self.host,
+            "model": self.model,
+            "token_source": self.token_source,
+        }
+
+    def _request_once(self, payload, headers, timeout):
+        req = urllib.request.Request(
+            self.endpoint,
+            data=json.dumps(payload).encode("utf-8"),
+            headers=headers,
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw = resp.read().decode("utf-8", "ignore")
+                status = getattr(resp, "status", 200)
+                req_id = None
+                if getattr(resp, "headers", None):
+                    req_id = resp.headers.get("x-request-id") or resp.headers.get("x-github-request-id")
+                return raw, status, req_id, dict(resp.headers or {})
+        except urllib.error.HTTPError as e:
+            body = ""
+            try:
+                body = e.read().decode("utf-8", "ignore")[:500]
+            except Exception:
+                pass
+            error = LLMError(
+                "http_error",
+                "LLM endpoint returned HTTP %s" % e.code,
+                status=e.code,
+            )
+            error.retry_after = None
+            error.body_preview = body
+            if e.headers:
+                ra = e.headers.get("Retry-After") or e.headers.get("retry-after")
+                if ra:
+                    error.retry_after = ra
+            raise error
+
+    def generate(self, messages, max_tokens=4096, temperature=0.25, timeout=None):
+        """Call the chat completions endpoint. Raise LLMError on any failure."""
+        if not self._token:
+            raise LLMError(
+                "configuration",
+                "No LLM token found. Set GITHUB_TOKEN (with models: read), GH_TOKEN or FOOTBALL_LLM_TOKEN.",
+            )
+        url = _endpoint_url(self.endpoint)
+        self.endpoint = url
+        self.host = _endpoint_host(url)
+        payload = {
+            "model": self.model,
+            "messages": messages,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+        }
+        headers = {
+            "Authorization": "Bearer " + self._token,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": "FootbaPlaysEditorial/2.0",
+        }
+        headers.update(self.extra_headers)
+        timeout = timeout or self.timeout
+        last_error = None
+        for attempt in range(1, self.max_transport_attempts + 1):
+            try:
+                raw, status, req_id, resp_headers = self._request_once(payload, headers, timeout)
+            except LLMError as e:
+                last_error = e
+                if e.status == 429:
+                    wait = 5
+                    if getattr(e, "retry_after", None):
+                        try:
+                            wait = float(str(e.retry_after).strip())
+                        except Exception:
+                            wait = 5
+                    wait = max(1.0, min(wait, 30.0))
+                    if attempt < self.max_transport_attempts:
+                        time.sleep(wait)
+                        continue
+                    raise LLMError(
+                        "rate_limit",
+                        "LLM endpoint rate-limited the request (HTTP 429) after %d attempt(s)." % attempt,
+                        attempts=attempt, status=429,
+                    )
+                if e.status and 500 <= e.status < 600:
+                    if attempt < self.max_transport_attempts:
+                        time.sleep(min(2.0 * attempt, 10.0))
+                        continue
+                    raise LLMError(
+                        "server_error",
+                        "LLM endpoint failed with HTTP %s after %d attempt(s)." % (e.status, attempt),
+                        attempts=attempt, status=e.status,
+                    )
+                if e.status in (401, 403):
+                    raise LLMError(
+                        "auth",
+                        "LLM endpoint rejected the token (HTTP %s). Check the token and the models: read permission."
+                        % e.status,
+                        attempts=attempt, status=e.status,
+                    )
+                raise LLMError(
+                    "http_error",
+                    "LLM endpoint returned HTTP %s: %s" % (e.status, getattr(e, "body_preview", "")[:200]),
+                    attempts=attempt, status=e.status,
+                )
+            except Exception as e:
+                last_error = e
+                if attempt < self.max_transport_attempts:
+                    time.sleep(min(2.0 * attempt, 8.0))
+                    continue
+                raise LLMError(
+                    "network",
+                    "LLM request failed after %d attempt(s): %s" % (attempt, type(e).__name__),
+                    attempts=attempt,
+                )
+
+            # Parse the OpenAI-style response.
+            if not raw or not raw.strip():
+                if attempt < self.max_transport_attempts:
+                    time.sleep(min(2.0 * attempt, 8.0))
+                    continue
+                raise LLMError("invalid_response", "LLM endpoint returned an empty response.", attempts=attempt)
+            try:
+                body = json.loads(raw)
+            except Exception:
+                # Fail closed: a non-JSON body (proxy page, plain text) is not a model response.
+                if attempt < self.max_transport_attempts and raw.strip().upper() in ("OK",):
+                    time.sleep(min(1.5 * attempt, 5.0))
+                    continue
+                raise LLMError(
+                    "invalid_response",
+                    "LLM endpoint returned a non-JSON body starting with %r." % raw[:60],
+                    attempts=attempt,
+                )
+            if not isinstance(body, dict) or "choices" not in body:
+                raise LLMError(
+                    "invalid_response",
+                    "LLM response has no choices array.",
+                    attempts=attempt,
+                )
+            try:
+                message = body["choices"][0]["message"]
+                content = message.get("content")
+            except Exception:
+                raise LLMError("invalid_response", "LLM response has an unexpected structure.", attempts=attempt)
+            if isinstance(content, list):
+                parts = []
+                for part in content:
+                    if isinstance(part, dict) and "text" in part:
+                        parts.append(part["text"])
+                    elif isinstance(part, str):
+                        parts.append(part)
+                content = "".join(parts)
+            if not isinstance(content, str) or not content.strip():
+                raise LLMError("invalid_response", "LLM response content is empty.", attempts=attempt)
+            usage = body.get("usage") if isinstance(body.get("usage"), dict) else {}
+            return {
+                "content": content,
+                "model": body.get("model") or self.model,
+                "request_id": req_id,
+                "usage": {
+                    "prompt_tokens": usage.get("prompt_tokens"),
+                    "completion_tokens": usage.get("completion_tokens"),
+                    "total_tokens": usage.get("total_tokens"),
+                },
+                "attempts": attempt,
+                "transport_status": status,
+            }
+        if isinstance(last_error, LLMError):
+            raise last_error
+        raise LLMError("network", "LLM request failed.")
+
+
+class GitHubModelsProvider(OpenAICompatibleProvider):
+    """GitHub Models inference endpoint. Needs a token with models: read."""
+
+    provider_name = "github_models"
+
+    def __init__(self, token=None, model=None, endpoint=None, **kwargs):
+        super().__init__(
+            endpoint=endpoint or os.environ.get("FOOTBALL_LLM_ENDPOINT")
+            or "https://models.github.ai/inference/chat/completions",
+            token=token,
+            model=model or os.environ.get("FOOTBALL_LLM_MODEL") or "openai/gpt-4o-mini",
+            **kwargs,
+        )
+
+
+def make_provider(name=None, **kwargs):
+    """Create a provider by name.
+
+    Supported: 'github_models' (default) or 'openai_compatible' (for a local
+    test endpoint configured by the operator). There is no template provider.
+    """
+    name = (name or os.environ.get("FOOTBALL_LLM_PROVIDER") or "github_models").strip().lower()
+    if name in ("github", "github_models", "github-models"):
+        return GitHubModelsProvider(**kwargs)
+    if name in ("openai", "openai_compatible", "openai-compatible"):
+        return OpenAICompatibleProvider(**kwargs)
+    raise LLMError("configuration", "Unknown LLM provider '%s'. No template fallback exists." % name)
