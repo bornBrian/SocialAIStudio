@@ -1,0 +1,143 @@
+name: FootbaPlays - editorial engine (Milestone 2)
+
+# Runs the Milestone 2 editorial engine checks on GitHub-hosted runners.
+# - editorial-tests: unit and evidence tests (no network LLM calls).
+# - llm-smoke: tests GitHub Models inside a real Actions runner with models: read.
+# - editorial-run: regenerates the research, claims and narrative package for one
+#   existing backlog story using GitHub Models. Publishing is disabled.
+#
+# No paid services, no cards, no Cloudflare R2. Tokens are never printed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Story slug to regenerate (optional; empty skips editorial-run)"
+        required: false
+        default: ""
+        type: string
+      max_attempts:
+        description: "Maximum LLM validation attempts"
+        required: false
+        default: "4"
+        type: string
+
+permissions:
+  contents: read
+  models: read
+
+concurrency:
+  group: footbaplays-editorial
+  cancel-in-progress: false
+
+jobs:
+  editorial-tests:
+    name: Editorial engine tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Milestone 2 tests
+        run: python deploy/football-editorial-tests.py
+
+  llm-smoke:
+    name: GitHub Models runner test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test GitHub Models API in this runner
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FOOTBALL_LLM_ALLOW_GH_CLI: "0"
+        run: |
+          set -euo pipefail
+          python deploy/football-editorial.py smoke \
+            --provider github_models \
+            --out data/football/editorial/llm-smoke-github-models-runner.json
+          cat data/football/editorial/llm-smoke-github-models-runner.json
+
+      - name: Upload LLM smoke result
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: footbaplays-editorial-llm-smoke
+          path: data/football/editorial/llm-smoke-github-models-runner.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  editorial-run:
+    name: Regenerate one story package with GitHub Models
+    needs: [editorial-tests, llm-smoke]
+    if: ${{ inputs.slug != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SLUG: ${{ inputs.slug }}
+      MAX_ATTEMPTS: ${{ inputs.max_attempts }}
+      FOOTBALL_LLM_ALLOW_GH_CLI: "0"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Rebuild claims and narrative for the selected story
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -f "data/football/editorial/stories/${SLUG}/research.json"
+          python deploy/football-editorial.py claims "${SLUG}"
+          python deploy/football-editorial.py narrative "${SLUG}" \
+            --provider github_models \
+            --max-attempts "${MAX_ATTEMPTS}"
+          # Fail closed if no narrative or script was written.
+          test -s "data/football/editorial/stories/${SLUG}/narrative.json"
+          test -s "data/football/editorial/stories/${SLUG}/script.txt"
+          python - <<'PY'
+          import json, os
+          slug = os.environ["SLUG"]
+          base = f"data/football/editorial/stories/{slug}"
+          n = json.load(open(f"{base}/narrative.json", encoding="utf-8"))
+          print("title:", n["title"])
+          print("words:", n["narration_word_count"])
+          print("structure:", n["structure_name"])
+          print("model:", n["model"]["model"], "via", n["model"]["provider"])
+          print("template_fallback:", n["model"]["is_template_fallback"])
+          assert n["model"]["is_template_fallback"] is False
+          assert n["quality"]["verdict"] == "pass"
+          PY
+
+      - name: Upload editorial package
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: footbaplays-editorial-package
+          path: |
+            data/football/editorial/stories/${{ inputs.slug }}/research.json
+            data/football/editorial/stories/${{ inputs.slug }}/sources.json
+            data/football/editorial/stories/${{ inputs.slug }}/claims.json
+            data/football/editorial/stories/${{ inputs.slug }}/claims.md
+            data/football/editorial/stories/${{ inputs.slug }}/narrative.json
+            data/football/editorial/stories/${{ inputs.slug }}/script.txt
+            data/football/editorial/stories/${{ inputs.slug }}/report.md
+          if-no-files-found: warn
+          retention-days: 14
