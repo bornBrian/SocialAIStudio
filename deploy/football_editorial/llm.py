@@ -26,7 +26,7 @@ def _resolve_token(explicit=None):
     """Return (token, source_name). Never returns or logs the token in messages."""
     if explicit:
         return explicit, "argument"
-    for name in ("FOOTBALL_LLM_TOKEN", "GITHUB_TOKEN", "GH_TOKEN"):
+    for name in ("FOOTBALL_LLM_TOKEN", "GROQ_API_KEY", "GITHUB_TOKEN", "GH_TOKEN"):
         value = os.environ.get(name)
         if value:
             return value.strip(), "env:" + name
@@ -255,6 +255,13 @@ class OpenAICompatibleProvider:
             if not isinstance(content, str) or not content.strip():
                 raise LLMError("invalid_response", "LLM response content is empty.", attempts=attempt)
             usage = body.get("usage") if isinstance(body.get("usage"), dict) else {}
+            rate_limit = {}
+            for key in ("x-ratelimit-limit-requests", "x-ratelimit-remaining-requests",
+                        "x-ratelimit-limit-tokens", "x-ratelimit-remaining-tokens",
+                        "retry-after"):
+                val = resp_headers.get(key) if isinstance(resp_headers, dict) else None
+                if val is not None:
+                    rate_limit[key] = val
             return {
                 "content": content,
                 "model": body.get("model") or self.model,
@@ -264,6 +271,7 @@ class OpenAICompatibleProvider:
                     "completion_tokens": usage.get("completion_tokens"),
                     "total_tokens": usage.get("total_tokens"),
                 },
+                "rate_limit": rate_limit,
                 "attempts": attempt,
                 "transport_status": status,
             }
@@ -287,13 +295,30 @@ class GitHubModelsProvider(OpenAICompatibleProvider):
         )
 
 
+class GroqProvider(OpenAICompatibleProvider):
+    """Groq free-tier inference endpoint. Uses an API key (no card required)."""
+
+    provider_name = "groq"
+
+    def __init__(self, token=None, model=None, endpoint=None, **kwargs):
+        super().__init__(
+            endpoint=endpoint or os.environ.get("FOOTBALL_LLM_ENDPOINT")
+            or "https://api.groq.com/openai/v1/chat/completions",
+            token=token,
+            model=model or os.environ.get("FOOTBALL_LLM_MODEL") or "openai/gpt-oss-120b",
+            **kwargs,
+        )
+
+
 def make_provider(name=None, **kwargs):
     """Create a provider by name.
 
     Supported: 'github_models' (default) or 'openai_compatible' (for a local
     test endpoint configured by the operator). There is no template provider.
     """
-    name = (name or os.environ.get("FOOTBALL_LLM_PROVIDER") or "github_models").strip().lower()
+    name = (name or os.environ.get("FOOTBALL_LLM_PROVIDER") or "groq").strip().lower()
+    if name in ("groq",):
+        return GroqProvider(**kwargs)
     if name in ("github", "github_models", "github-models"):
         return GitHubModelsProvider(**kwargs)
     if name in ("openai", "openai_compatible", "openai-compatible"):

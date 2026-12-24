@@ -24,7 +24,6 @@ on:
 
 permissions:
   contents: read
-  models: read
 
 concurrency:
   group: footbaplays-editorial
@@ -40,7 +39,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -48,7 +47,7 @@ jobs:
         run: python deploy/football-editorial-tests.py
 
   llm-smoke:
-    name: GitHub Models runner test
+    name: Groq LLM smoke test
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -56,27 +55,27 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
-      - name: Test GitHub Models API in this runner
+      - name: Test Groq API in this runner
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           FOOTBALL_LLM_ALLOW_GH_CLI: "0"
         run: |
           set -euo pipefail
           python deploy/football-editorial.py smoke \
-            --provider github_models \
-            --out data/football/editorial/llm-smoke-github-models-runner.json
-          cat data/football/editorial/llm-smoke-github-models-runner.json
+            --provider groq \
+            --out data/football/editorial/llm-smoke-groq-runner.json
+          cat data/football/editorial/llm-smoke-groq-runner.json
 
       - name: Upload LLM smoke result
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: footbaplays-editorial-llm-smoke
-          path: data/football/editorial/llm-smoke-github-models-runner.json
+          name: footbaplays-editorial-groq-smoke
+          path: data/football/editorial/llm-smoke-groq-runner.json
           if-no-files-found: warn
           retention-days: 14
 
@@ -95,19 +94,19 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: Rebuild claims and narrative for the selected story
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
           set -euo pipefail
           test -f "data/football/editorial/stories/${SLUG}/research.json"
           python deploy/football-editorial.py claims "${SLUG}"
           python deploy/football-editorial.py narrative "${SLUG}" \
-            --provider github_models \
+            --provider groq \
             --max-attempts "${MAX_ATTEMPTS}"
           # Fail closed if no narrative or script was written.
           test -s "data/football/editorial/stories/${SLUG}/narrative.json"
