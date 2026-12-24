@@ -1,0 +1,214 @@
+name: FootbaPlays - remote documentary render
+
+# Renders the FootbaPlays documentary entirely on GitHub-hosted infrastructure.
+# No dependency on any local PC, port or process.
+# Publishing is disabled: this workflow only renders and uploads an artifact.
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Documentary topic / storyboard to render"
+        required: true
+        default: "Vinicius Junior"
+        type: choice
+        options:
+          - "Vinicius Junior"
+      workers:
+        description: "Number of render workers (1 is safest on free runners)"
+        required: true
+        default: "1"
+        type: choice
+        options:
+          - "1"
+          - "2"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: footbaplays-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    name: Render FootbaPlays documentary on Ubuntu
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    env:
+      TOPIC: ${{ inputs.topic }}
+      WORKERS: ${{ inputs.workers }}
+      OUT_DIR: ${{ github.workspace }}/render-output
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install system dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ffmpeg fonts-dejavu-core \
+            libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
+            libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
+            libgbm1 libasound2 libpango-1.0-0 libcairo2 libatspi2.0-0
+
+      - name: Check tools
+        run: |
+          set -euo pipefail
+          node --version
+          npm --version
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+          test -f apps/football-video/package.json
+          test -f apps/football-video/src/render.ts
+          test -f apps/football-video/src/scenes/film.tsx
+          test -f "tmp/football-storyboard/${TOPIC}/story.json"
+          echo "Topic: ${TOPIC}"
+
+      - name: Install renderer dependencies
+        working-directory: apps/football-video
+        run: |
+          set -euo pipefail
+          test -s package-lock.json
+          npm ci --no-audit --no-fund
+
+      - name: Ensure Chromium is available
+        working-directory: apps/football-video
+        run: |
+          set -euo pipefail
+          npx --no-install puppeteer browsers install chrome 2>&1 | tail -5 || true
+          node -e "const p=require('puppeteer'); console.log('puppeteer', p.product || 'ok')" 2>/dev/null || true
+
+      - name: Prepare storyboard and assets
+        run: |
+          set -euo pipefail
+          SLUG="$(echo "${TOPIC}" | tr '[:upper:]' '[:lower:]' | tr ' ' '-')"
+          echo "SLUG=${SLUG}" >> "$GITHUB_ENV"
+          # Select the completed storyboard for this topic.
+          cp "tmp/football-storyboard/${TOPIC}/story.json" apps/football-video/src/story.json
+          # Ensure the asset directory the storyboard expects exists.
+          mkdir -p "apps/football-video/public/assets/football-${SLUG}"
+          cp -r apps/football-video/public/assets/vinicius-bench/. "apps/football-video/public/assets/football-${SLUG}/" 2>/dev/null || true
+          # Verify storyboard is valid JSON and report expected duration.
+          node -e "
+            const d = require('./apps/football-video/src/story.json');
+            if (!d.scenes || !Array.isArray(d.scenes) || d.scenes.length === 0) { console.error('invalid storyboard'); process.exit(1); }
+            console.log('scenes=' + d.scenes.length);
+            console.log('expected_duration=' + (d.total || d.scenes.reduce((a,s)=>a+(s.duration||0),0)));
+          "
+          EXPECTED="$(node -e "const d=require('./apps/football-video/src/story.json'); console.log(d.total || d.scenes.reduce((a,s)=>a+(s.duration||0),0))")"
+          echo "EXPECTED_DURATION=${EXPECTED}" >> "$GITHUB_ENV"
+          echo "OUT_NAME=footbaplays-${SLUG}" >> "$GITHUB_ENV"
+
+      - name: Compile TypeScript
+        working-directory: apps/football-video
+        run: |
+          set -euo pipefail
+          npx tsc
+
+      - name: Render documentary
+        working-directory: apps/football-video
+        env:
+          OUT_NAME: ${{ env.OUT_NAME }}
+          OUT_DIR: ${{ env.OUT_DIR }}
+          WORKERS: ${{ env.WORKERS }}
+        run: |
+          set -euo pipefail
+          mkdir -p "${OUT_DIR}"
+          node dist/render.js 2>&1 | tee render.log
+          echo "--- render exit: ${PIPESTATUS[0]} ---"
+          test "${PIPESTATUS[0]}" -eq 0
+
+      - name: Verify rendered MP4 with FFprobe
+        run: |
+          set -euo pipefail
+          MP4="${OUT_DIR}/${OUT_NAME}.mp4"
+          echo "Expected MP4: ${MP4}"
+          test -s "${MP4}" || { echo "::error::MP4 not found or empty: ${MP4}"; exit 1; }
+          ffprobe -v error -show_format -show_streams "${MP4}" > ffprobe-report.txt
+          cat ffprobe-report.txt
+          # Extract values.
+          DUR="$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "${MP4}")"
+          WIDTH="$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of default=noprint_wrappers=1:nokey=1 "${MP4}")"
+          HEIGHT="$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of default=noprint_wrappers=1:nokey=1 "${MP4}")"
+          FPS="$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of default=noprint_wrappers=1:nokey=1 "${MP4}")"
+          VCODEC="$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of default=noprint_wrappers=1:nokey=1 "${MP4}")"
+          ACODEC="$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of default=noprint_wrappers=1:nokey=1 "${MP4}" || true)"
+          echo "duration=${DUR} resolution=${WIDTH}x${HEIGHT} fps=${FPS} vcodec=${VCODEC} acodec=${ACODEC}"
+          # Basic checks.
+          test -n "${WIDTH}" && test "${WIDTH}" = "1920" || { echo "::error::unexpected width ${WIDTH}"; exit 1; }
+          test -n "${HEIGHT}" && test "${HEIGHT}" = "1080" || { echo "::error::unexpected height ${HEIGHT}"; exit 1; }
+          test -n "${VCODEC}" || { echo "::error::no video stream"; exit 1; }
+          # Duration tolerance: within 5% of expected (or 10 seconds, whichever is larger).
+          node -e "
+            const dur = parseFloat(process.argv[1]);
+            const exp = parseFloat(process.argv[2]);
+            if (!isFinite(dur) || dur <= 0) { console.error('bad duration'); process.exit(1); }
+            const tol = Math.max(10, exp * 0.05);
+            console.log('measured=' + dur + ' expected=' + exp + ' tolerance=' + tol);
+            if (Math.abs(dur - exp) > tol) { console.error('duration mismatch'); process.exit(1); }
+          " "${DUR}" "${EXPECTED_DURATION}"
+          echo "FFprobe validation passed."
+
+      - name: Write render report
+        if: always()
+        run: |
+          set -euo pipefail
+          MP4="${OUT_DIR}/${OUT_NAME}.mp4"
+          {
+            echo "{"
+            echo "  \"topic\": \"${TOPIC}\","
+            echo "  \"slug\": \"${SLUG}\","
+            echo "  \"expected_duration\": ${EXPECTED_DURATION},"
+            if [ -s "${MP4}" ]; then
+              DUR="$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "${MP4}")"
+              SIZE="$(stat -c%s "${MP4}")"
+              echo "  \"mp4\": \"${MP4}\","
+              echo "  \"mp4_bytes\": ${SIZE},"
+              echo "  \"measured_duration\": ${DUR},"
+              echo "  \"status\": \"success\""
+            else
+              echo "  \"status\": \"failed\""
+            fi
+            echo "}"
+          } > render-report.json
+          cat render-report.json
+
+      - name: Upload documentary artifact
+        if: success()
+        uses: actions/upload-artifact@v6
+        with:
+          name: footbaplays-documentary
+          path: |
+            ${{ env.OUT_DIR }}/${{ env.OUT_NAME }}.mp4
+            render-report.json
+            ffprobe-report.txt
+            ${{ github.workspace }}/apps/football-video/render.log
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: footbaplays-render-logs
+          path: |
+            ${{ github.workspace }}/apps/football-video/render.log
+            ffprobe-report.txt
+            render-report.json
+          if-no-files-found: ignore
+          retention-days: 7
