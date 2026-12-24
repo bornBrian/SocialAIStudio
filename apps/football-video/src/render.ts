@@ -12,7 +12,7 @@ async function render() {
       outFile: `${name}.mp4` as `${string}.mp4`,
       outDir,
       workers: Number(process.env.WORKERS || 1),
-      logProgress: false,
+      logProgress: true,
       // Let the OS assign a free port so the render does not depend on
       // any fixed port being available on the host.
       viteBasePort: 0,
