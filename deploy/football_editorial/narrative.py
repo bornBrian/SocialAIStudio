@@ -258,7 +258,7 @@ def select_claims_for_prompt(claims, limit=30, research=None, return_trace=False
         return selected, trace
     return selected
 
-TARGET_MIN_WORDS = 500
+TARGET_MIN_WORDS = 400
 TARGET_MAX_WORDS = 1500
 SPEAKING_RATE_WPM = 150
 
