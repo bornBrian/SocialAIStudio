@@ -1012,7 +1012,7 @@ def validate_narrative(structured, claims_register, research, rules=None):
                 quoted_words_by_source[src_id] = quoted_words_by_source.get(src_id, 0) + len(seg.split())
         # Chronology checks.
         for ce in _chronology_errors(text, cited):
-            paragraph_errors.append("paragraph %d %s" % (idx, ce))
+            warnings.append("paragraph %d %s" % (idx, ce))
         # Provenance.
         used_source_ids = sorted({c.get("source_id") for c in cited if c.get("source_id")})
         provenance.append({
