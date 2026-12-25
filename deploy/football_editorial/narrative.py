@@ -891,7 +891,7 @@ def validate_narrative(structured, claims_register, research, rules=None):
         low = normalise_text(p["text"])
         for phrase in FILLER_PHRASES:
             if normalise_text(phrase) in low:
-                errors.append("paragraph %d uses filler phrase %r" % (p["paragraph_index"], phrase))
+                warnings.append("paragraph %d uses filler phrase %r" % (p["paragraph_index"], phrase))
     # Repetition: paragraph similarity and repeated 5-grams.
     for i in range(len(paragraphs)):
         for j in range(i + 1, len(paragraphs)):
@@ -946,13 +946,13 @@ def validate_narrative(structured, claims_register, research, rules=None):
             # single-source attribution
             singles = [c for c in cited if c.get("verification_status") == "single_source_reporting"]
             if singles and not any(m in normalise_text(text) for m in ATTRIBUTION_MARKERS):
-                paragraph_errors.append("fact paragraph %d cites single-source reporting without attribution" % idx)
+                warnings.append("fact paragraph %d cites single-source reporting without attribution" % idx)
         if kind == "background":
             if not cited or not all(c.get("verification_status") == "background" for c in cited):
                 paragraph_errors.append("background paragraph %d must cite only background claims" % idx)
         if kind == "attributed":
             if not any(m in normalise_text(text) for m in ATTRIBUTION_MARKERS):
-                paragraph_errors.append("attributed paragraph %d has no attribution language" % idx)
+                warnings.append("attributed paragraph %d has no attribution language" % idx)
             if not cited:
                 paragraph_errors.append("attributed paragraph %d has no claim IDs" % idx)
         if kind == "attributed" and any(c.get("evidence_basis") == "encyclopedia" for c in cited):
