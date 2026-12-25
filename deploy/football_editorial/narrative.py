@@ -196,7 +196,13 @@ def _select_claims(claims, limit=190, research=None):
             "claim": c, "score": score, "relevance": round(relevance, 3), "recency": round(recency, 3),
             "bucket": bucket, "basis": basis, "text": text, "published": pub or "",
         })
-    by_bucket = {b: [] for b in SELECTION_QUOTAS}
+    quotas = dict(SELECTION_QUOTAS)
+    total_quota = sum(quotas.values())
+    if total_quota > limit:
+        scale = limit / float(total_quota)
+        for b in quotas:
+            quotas[b] = max(1, int(quotas[b] * scale))
+    by_bucket = {b: [] for b in quotas}
     for item in scored:
         by_bucket[item["bucket"]].append(item)
     for b in by_bucket:
@@ -204,7 +210,7 @@ def _select_claims(claims, limit=190, research=None):
     selected_ids = []
     selected_set = set()
     for b in ("recent_full_text", "older_full_text", "background", "headline"):
-        for item in by_bucket[b][:SELECTION_QUOTAS[b]]:
+        for item in by_bucket[b][:quotas[b]]:
             selected_ids.append(item["claim"]["claim_id"])
             selected_set.add(item["claim"]["claim_id"])
     # Fill any remaining slots with the highest-scoring unselected non-headline claims.
@@ -243,7 +249,7 @@ def _select_claims(claims, limit=190, research=None):
     return selected, trace
 
 
-def select_claims_for_prompt(claims, limit=190, research=None, return_trace=False):
+def select_claims_for_prompt(claims, limit=100, research=None, return_trace=False):
     """Prioritise full-text primary/authoritative sources, recent full text, claims
     relevant to the central question, exact corroboration, and then history.
     Headlines never outrank recent full text."""
@@ -303,7 +309,7 @@ def _claim_prompt_line(c):
 def build_prompt(research, claims_register, rules=None, feedback=None, attempt=1, previous_content=None):
     rules = rules or _load_channel_rules()
     claims, selection_trace = select_claims_for_prompt(
-        claims_register.get("claims", []), limit=190, research=research, return_trace=True,
+        claims_register.get("claims", []), limit=100, research=research, return_trace=True,
     )
     build_prompt.last_selection_trace = selection_trace
     build_prompt.last_selected_claims = [c.get("claim_id") for c in claims]
