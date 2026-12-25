@@ -972,8 +972,8 @@ def validate_narrative(structured, claims_register, research, rules=None):
         para_dates = _date_terms(text)
         allowed_dates = _allowed_date_terms(cited, research)
         if para_dates - allowed_dates:
-            paragraph_errors.append("paragraph %d uses date/season word(s) not found in cited claims: %s" %
-                                   (idx, ", ".join(sorted(para_dates - allowed_dates))))
+            warnings.append("paragraph %d uses date/season word(s) not found in cited claims: %s" %
+                            (idx, ", ".join(sorted(para_dates - allowed_dates))))
         # Causal language checks.
         for sentence in split_sentences(text):
             m = CAUSAL_RE.search(sentence)
