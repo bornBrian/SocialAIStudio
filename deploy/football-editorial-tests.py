@@ -639,6 +639,125 @@ class LLMHandlingTests(unittest.TestCase):
                 if v is not None:
                     os.environ[k] = v
 
+    def test_groq_request_uses_completion_tokens_and_reasoning_effort(self):
+        ok_body = json.dumps({
+            "choices": [{"message": {"content": "A concise paragraph."}, "finish_reason": "stop"}],
+            "model": "openai/gpt-oss-120b",
+            "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15,
+                      "completion_tokens_details": {"reasoning_tokens": 2}},
+        })
+        server, url = self._server([(200, {"Content-Type": "application/json", "x-ratelimit-remaining-tokens": "99"}, ok_body)])
+        try:
+            p = self._provider(url)
+            res = p.generate(
+                [{"role": "user", "content": "hi"}],
+                max_completion_tokens=123, temperature=0.2,
+                reasoning_effort="low", reasoning_format="hidden",
+            )
+            self.assertEqual(res["content"], "A concise paragraph.")
+            self.assertEqual(res["finish_reason"], "stop")
+            self.assertEqual(res["usage"]["reasoning_tokens"], 2)
+            body = json.loads(_Handler.requests[0]["body"])
+            self.assertEqual(body.get("max_completion_tokens"), 123)
+            self.assertNotIn("max_tokens", body)
+            self.assertEqual(body.get("reasoning_effort"), "low")
+            self.assertEqual(body.get("reasoning_format"), "hidden")
+            self.assertNotIn("include_reasoning", body)
+            self.assertIn("x-ratelimit-remaining-tokens", res.get("rate_limit", {}))
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_groq_hidden_reasoning_config_is_valid(self):
+        # reasoning_format hidden must not be combined with include_reasoning.
+        ok_body = json.dumps({
+            "choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}],
+            "model": "openai/gpt-oss-120b", "usage": {},
+        })
+        server, url = self._server([(200, {"Content-Type": "application/json"}, ok_body)])
+        try:
+            p = self._provider(url)
+            p.generate([{"role": "user", "content": "hi"}],
+                       max_completion_tokens=10, reasoning_format="hidden")
+            body = json.loads(_Handler.requests[0]["body"])
+            self.assertEqual(body.get("reasoning_format"), "hidden")
+            self.assertNotIn("include_reasoning", body)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_empty_content_is_detected(self):
+        empty_body = json.dumps({
+            "choices": [{"message": {"content": ""}, "finish_reason": "length"}],
+            "model": "openai/gpt-oss-120b",
+            "usage": {"prompt_tokens": 5, "completion_tokens": 10, "total_tokens": 15,
+                      "completion_tokens_details": {"reasoning_tokens": 10}},
+        })
+        server, url = self._server([(200, {"Content-Type": "application/json", "x-request-id": "req_empty"}, empty_body)])
+        try:
+            p = self._provider(url, max_transport_attempts=1)
+            with self.assertRaises(LLMError) as ctx:
+                p.generate([{"role": "user", "content": "hi"}], max_completion_tokens=10)
+            self.assertIn(ctx.exception.kind, ("token_limit", "invalid_response"))
+            self.assertEqual(ctx.exception.kind, "token_limit")
+            self.assertEqual(getattr(ctx.exception, "finish_reason", None), "length")
+            self.assertEqual(getattr(ctx.exception, "request_id", None), "req_empty")
+            self.assertNotIn("SECRET_TOKEN_123", str(ctx.exception))
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_token_limit_termination_is_diagnosed(self):
+        # Alias check: finish_reason=length must be reported explicitly.
+        empty_body = json.dumps({
+            "choices": [{"message": {"content": None}, "finish_reason": "length"}],
+            "model": "openai/gpt-oss-120b",
+            "usage": {"completion_tokens_details": {"reasoning_tokens": 16}},
+        })
+        server, url = self._server([(200, {"Content-Type": "application/json"}, empty_body)])
+        try:
+            p = self._provider(url, max_transport_attempts=1)
+            with self.assertRaises(LLMError) as ctx:
+                p.generate([{"role": "user", "content": "hi"}], max_completion_tokens=16)
+            self.assertEqual(ctx.exception.kind, "token_limit")
+            self.assertIn("finish_reason=length", ctx.exception.message)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_non_empty_final_answer_passes(self):
+        ok_body = json.dumps({
+            "choices": [{"message": {"content": "Final answer text."}, "finish_reason": "stop"}],
+            "model": "openai/gpt-oss-120b", "usage": {},
+        })
+        server, url = self._server([(200, {"Content-Type": "application/json"}, ok_body)])
+        try:
+            p = self._provider(url)
+            res = p.generate([{"role": "user", "content": "hi"}], max_completion_tokens=64)
+            self.assertTrue(res["content"].strip())
+            self.assertEqual(res["finish_reason"], "stop")
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_no_credentials_leak_in_errors_or_artifacts(self):
+        server, url = self._server([(401, {}, "{}")])
+        try:
+            p = self._provider(url, max_transport_attempts=1)
+            with self.assertRaises(LLMError) as ctx:
+                p.generate([{"role": "user", "content": "hi"}])
+            self.assertNotIn("SECRET_TOKEN_123", str(ctx.exception))
+            self.assertNotIn("SECRET_TOKEN_123", repr(ctx.exception.__dict__))
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_no_fallback_provider_activated(self):
+        with self.assertRaises(LLMError):
+            make_provider("template")
+        with self.assertRaises(LLMError):
+            make_provider("fallback")
+
     def test_no_template_provider_exists(self):
         with self.assertRaises(LLMError):
             make_provider("template")

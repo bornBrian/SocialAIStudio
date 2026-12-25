@@ -137,7 +137,9 @@ class OpenAICompatibleProvider:
                     error.retry_after = ra
             raise error
 
-    def generate(self, messages, max_tokens=4096, temperature=0.25, timeout=None):
+    def generate(self, messages, max_tokens=4096, temperature=0.25, timeout=None,
+                 reasoning_effort=None, max_completion_tokens=None,
+                 reasoning_format=None, include_reasoning=None):
         """Call the chat completions endpoint. Raise LLMError on any failure."""
         if not self._token:
             raise LLMError(
@@ -147,12 +149,26 @@ class OpenAICompatibleProvider:
         url = _endpoint_url(self.endpoint)
         self.endpoint = url
         self.host = _endpoint_host(url)
-        payload = {
-            "model": self.model,
-            "messages": messages,
-            "temperature": temperature,
-            "max_tokens": max_tokens,
-        }
+        if max_completion_tokens is not None:
+            payload = {
+                "model": self.model,
+                "messages": messages,
+                "temperature": temperature,
+                "max_completion_tokens": max_completion_tokens,
+            }
+        else:
+            payload = {
+                "model": self.model,
+                "messages": messages,
+                "temperature": temperature,
+                "max_tokens": max_tokens,
+            }
+        if reasoning_effort:
+            payload["reasoning_effort"] = reasoning_effort
+        if reasoning_format:
+            payload["reasoning_format"] = reasoning_format
+        if include_reasoning is not None:
+            payload["include_reasoning"] = bool(include_reasoning)
         headers = {
             "Authorization": "Bearer " + self._token,
             "Content-Type": "application/json",
@@ -240,8 +256,12 @@ class OpenAICompatibleProvider:
                     attempts=attempt,
                 )
             try:
-                message = body["choices"][0]["message"]
+                choice = body["choices"][0]
+                message = choice.get("message") if isinstance(choice, dict) else None
+                if not isinstance(message, dict):
+                    message = {}
                 content = message.get("content")
+                finish_reason = choice.get("finish_reason") if isinstance(choice, dict) else None
             except Exception:
                 raise LLMError("invalid_response", "LLM response has an unexpected structure.", attempts=attempt)
             if isinstance(content, list):
@@ -252,9 +272,9 @@ class OpenAICompatibleProvider:
                     elif isinstance(part, str):
                         parts.append(part)
                 content = "".join(parts)
-            if not isinstance(content, str) or not content.strip():
-                raise LLMError("invalid_response", "LLM response content is empty.", attempts=attempt)
             usage = body.get("usage") if isinstance(body.get("usage"), dict) else {}
+            details = usage.get("completion_tokens_details") if isinstance(usage.get("completion_tokens_details"), dict) else {}
+            reasoning_tokens = details.get("reasoning_tokens")
             rate_limit = {}
             for key in ("x-ratelimit-limit-requests", "x-ratelimit-remaining-requests",
                         "x-ratelimit-limit-tokens", "x-ratelimit-remaining-tokens",
@@ -262,6 +282,25 @@ class OpenAICompatibleProvider:
                 val = resp_headers.get(key) if isinstance(resp_headers, dict) else None
                 if val is not None:
                     rate_limit[key] = val
+            if not isinstance(content, str) or not content.strip():
+                err = LLMError(
+                    "token_limit" if finish_reason == "length" else "invalid_response",
+                    "LLM response content is empty" + (" (finish_reason=%s)" % finish_reason if finish_reason else "") + ".",
+                    attempts=attempt,
+                    status=status,
+                )
+                err.finish_reason = finish_reason
+                err.usage = {
+                    "prompt_tokens": usage.get("prompt_tokens"),
+                    "completion_tokens": usage.get("completion_tokens"),
+                    "total_tokens": usage.get("total_tokens"),
+                    "reasoning_tokens": reasoning_tokens,
+                }
+                err.request_id = req_id
+                err.rate_limit = rate_limit
+                err.model_returned = body.get("model") or self.model
+                err.transport_status = status
+                raise err
             return {
                 "content": content,
                 "model": body.get("model") or self.model,
@@ -270,10 +309,12 @@ class OpenAICompatibleProvider:
                     "prompt_tokens": usage.get("prompt_tokens"),
                     "completion_tokens": usage.get("completion_tokens"),
                     "total_tokens": usage.get("total_tokens"),
+                    "reasoning_tokens": reasoning_tokens,
                 },
                 "rate_limit": rate_limit,
                 "attempts": attempt,
                 "transport_status": status,
+                "finish_reason": finish_reason,
             }
         if isinstance(last_error, LLMError):
             raise last_error
