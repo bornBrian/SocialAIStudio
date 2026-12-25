@@ -1304,6 +1304,9 @@ def generate_narrative(research, claims_register, provider=None, provider_name=N
             "topic": research.get("topic"),
             "category": research.get("category"),
             "story_id": research.get("story_id"),
+            "generation_method": "llm",
+            "llm_generated": True,
+            "provider": last_provider_meta.get("provider"),
             "model": {
                 "provider": last_provider_meta.get("provider"),
                 "endpoint_host": last_provider_meta.get("endpoint_host"),
@@ -1316,6 +1319,7 @@ def generate_narrative(research, claims_register, provider=None, provider_name=N
                 "validation_attempts": attempt,
                 "is_template_fallback": False,
                 "generated_by": "LLM",
+                "llm_generated": True,
             },
             "title": structured["title"].strip(),
             "logline": structured["logline"].strip(),
