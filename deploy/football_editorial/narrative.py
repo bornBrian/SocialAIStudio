@@ -1185,7 +1185,8 @@ def _friendly_provider_error(exc):
 
 
 def generate_narrative(research, claims_register, provider=None, provider_name=None,
-                       max_model_attempts=2, log=None):
+                       max_model_attempts=2, log=None,
+                       reasoning_effort=None, max_completion_tokens=8192):
     """Generate, validate and save the structured narrative. Fail closed on error."""
     provider = provider or make_provider(provider_name)
     rules = _load_channel_rules()
@@ -1226,7 +1227,18 @@ def generate_narrative(research, claims_register, provider=None, provider_name=N
         if log:
             log("LLM call attempt %d via %s (%s)" % (attempt, provider.provider_name, provider.model))
         try:
-            result = provider.generate(messages, max_tokens=4096, temperature=0.25)
+            result = provider.generate(
+                messages,
+                max_completion_tokens=max_completion_tokens,
+                temperature=0.25,
+                reasoning_effort=reasoning_effort,
+            )
+            if result.get("finish_reason") == "length":
+                raise NarrativeGenerationError(
+                    "LLM output was truncated by the token budget; no complete script was written.",
+                    errors=["finish_reason=length"], attempts=attempt,
+                    provider=last_provider_meta, kind="token_limit",
+                )
         except Exception as e:
             kind, message = _friendly_provider_error(e)
             meta = provider.describe()

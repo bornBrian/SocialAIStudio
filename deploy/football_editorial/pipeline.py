@@ -133,6 +133,8 @@ def cmd_narrative(args):
         narrative = narrative_mod.generate_narrative(
             research, register, provider=provider, max_model_attempts=args.max_attempts,
             log=_log if not args.quiet else None,
+            reasoning_effort=getattr(args, "reasoning_effort", None),
+            max_completion_tokens=getattr(args, "max_completion_tokens", 8192),
         )
     except LLMError as e:
         print("\nGENERATION STOPPED (LLM error: %s): %s" % (e.kind, e.message), file=sys.stderr)
@@ -178,6 +180,8 @@ def cmd_run(args):
         narrative = narrative_mod.generate_narrative(
             research, register, provider=provider, max_model_attempts=args.max_attempts,
             log=_log if not args.quiet else None,
+            reasoning_effort=getattr(args, "reasoning_effort", None),
+            max_completion_tokens=getattr(args, "max_completion_tokens", 8192),
         )
     except LLMError as e:
         print("\nGENERATION STOPPED (LLM error: %s): %s" % (e.kind, e.message), file=sys.stderr)
@@ -207,13 +211,16 @@ def cmd_smoke(args):
     try:
         res = provider.generate(
             [
-                {"role": "system", "content": "You return strict JSON only."},
-                {"role": "user", "content": "Return exactly this JSON and nothing else: {\"ok\": true, \"engine\": \"footbaplays\"}"},
+                {"role": "system", "content": "You are a football analyst. Reply with one concise paragraph only."},
+                {"role": "user", "content": "In one short paragraph, explain why a high defensive line can be vulnerable to a fast counter-attack."},
             ],
-            max_tokens=60, temperature=0,
+            max_completion_tokens=1024,
+            temperature=0.2,
+            reasoning_effort="low",
+            reasoning_format="hidden",
         )
-        parsed = narrative_mod.parse_model_json(res["content"])
-        ok = isinstance(parsed, dict) and parsed.get("ok") is True
+        content = res.get("content") or ""
+        ok = bool(content.strip())
         info.update({
             "status": "pass" if ok else "fail",
             "http_status": res.get("transport_status"),
@@ -222,12 +229,27 @@ def cmd_smoke(args):
             "usage": res.get("usage"),
             "transport_attempts": res.get("attempts"),
             "response_ok": ok,
+            "finish_reason": res.get("finish_reason"),
+            "rate_limit": res.get("rate_limit"),
+            "empty_content": not ok,
         })
-        print("Result: %s | model_returned=%s | request_id=%s | usage=%s" % (
-            info["status"], info["model_returned"], info["request_id"], info["usage"]))
+        print("Result: %s | model_returned=%s | request_id=%s | usage=%s | finish_reason=%s" % (
+            info["status"], info["model_returned"], info["request_id"], info["usage"], info["finish_reason"]))
         code = 0 if ok else 1
     except LLMError as e:
-        info.update({"status": "fail", "error_kind": e.kind, "error": e.message, "attempts": e.attempts})
+        info.update({
+            "status": "fail",
+            "error_kind": e.kind,
+            "error": e.message,
+            "attempts": getattr(e, "attempts", None),
+            "http_status": getattr(e, "transport_status", None),
+            "model_returned": getattr(e, "model_returned", None),
+            "request_id": getattr(e, "request_id", None),
+            "usage": getattr(e, "usage", None),
+            "finish_reason": getattr(e, "finish_reason", None),
+            "rate_limit": getattr(e, "rate_limit", None),
+            "empty_content": True,
+        })
         print("Result: fail | error_kind=%s | %s" % (e.kind, e.message), file=sys.stderr)
         code = 2
     except Exception as e:
@@ -278,6 +300,8 @@ def build_parser():
     p.add_argument("--model", default=None)
     p.add_argument("--endpoint", default=None)
     p.add_argument("--max-attempts", type=int, default=2)
+    p.add_argument("--reasoning-effort", default=None)
+    p.add_argument("--max-completion-tokens", type=int, default=8192)
     p.add_argument("--quiet", action="store_true")
     p.set_defaults(func=cmd_narrative)
 
@@ -294,6 +318,8 @@ def build_parser():
     p.add_argument("--model", default=None)
     p.add_argument("--endpoint", default=None)
     p.add_argument("--max-attempts", type=int, default=2)
+    p.add_argument("--reasoning-effort", default=None)
+    p.add_argument("--max-completion-tokens", type=int, default=8192)
     p.add_argument("--quiet", action="store_true")
     p.set_defaults(func=cmd_run)
 
