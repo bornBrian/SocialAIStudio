@@ -2,9 +2,10 @@ name: FootbaPlays - editorial engine (Milestone 2)
 
 # Runs the Milestone 2 editorial engine checks on GitHub-hosted runners.
 # - editorial-tests: unit and evidence tests (no network LLM calls).
-# - llm-smoke: tests the Groq endpoint inside a real Actions runner.
-# - editorial-run: rebuilds research, claims, dossier and narrative for one
-#   existing backlog story using Groq (openai/gpt-oss-120b). Publishing is disabled.
+# - llm-smoke: optional Groq endpoint smoke test; skipped when a story slug is supplied.
+# - editorial-run: validates the committed verified story package, writes all new
+#   artifacts to an isolated run output directory, and makes one production narrative
+#   generation with Groq (openai/gpt-oss-120b). Publishing is disabled.
 #
 # No paid services, no cards, no Cloudflare R2. Tokens are never printed.
 
@@ -12,12 +13,12 @@ on:
   workflow_dispatch:
     inputs:
       slug:
-        description: "Story slug to regenerate (optional; empty skips editorial-run)"
+        description: "Story slug to generate (optional; empty skips editorial-run)"
         required: false
         default: ""
         type: string
       max_attempts:
-        description: "Maximum LLM validation attempts"
+        description: "Maximum LLM validation attempts inside the single generation run"
         required: false
         default: "4"
         type: string
@@ -48,6 +49,7 @@ jobs:
 
   llm-smoke:
     name: Groq LLM smoke test
+    if: ${{ inputs.slug == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -80,8 +82,8 @@ jobs:
           retention-days: 14
 
   editorial-run:
-    name: Regenerate one story package with Groq
-    needs: [editorial-tests, llm-smoke]
+    name: Generate one verified story package with Groq
+    needs: [editorial-tests]
     if: ${{ inputs.slug != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -89,6 +91,8 @@ jobs:
       SLUG: ${{ inputs.slug }}
       MAX_ATTEMPTS: ${{ inputs.max_attempts }}
       FOOTBALL_LLM_ALLOW_GH_CLI: "0"
+      FOOTBALL_EDITORIAL_WORK_DIR: ${{ runner.temp }}/footbaplays-editorial-work
+      FOOTBALL_EDITORIAL_OUTPUT_DIR: ${{ runner.temp }}/footbaplays-editorial-work/${{ inputs.slug }}/output
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -98,33 +102,111 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Rebuild claims and narrative for the selected story
+      - name: Refuse duplicate generation execution
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_RUN_ATTEMPT:-1}" != "1" ]; then
+            echo "Only the first execution may generate a narrative for this workflow request." >&2
+            exit 1
+          fi
+
+      - name: Validate committed verified story package
+        run: |
+          set -euo pipefail
+          STORY="data/football/editorial/stories/${SLUG}"
+          for f in research.json sources.json claims.json claims.md; do
+            test -s "$STORY/$f"
+          done
+          python - <<'PY'
+          import json, os, shutil, sys
+          from pathlib import Path
+          sys.path.insert(0, "deploy")
+          from football_editorial import claims as claims_mod
+
+          slug = os.environ["SLUG"]
+          story = Path("data/football/editorial/stories") / slug
+          research = json.loads((story / "research.json").read_text(encoding="utf-8"))
+          claims = json.loads((story / "claims.json").read_text(encoding="utf-8"))
+          sources = json.loads((story / "sources.json").read_text(encoding="utf-8"))
+
+          assert research.get("slug") == slug
+          assert claims.get("slug") == slug
+          assert sources.get("slug") == slug
+          assert research.get("source_inventory") == sources.get("source_inventory"), "source inventory mismatch"
+
+          research_sources = {s.get("source_id"): s for s in research.get("sources") or []}
+          inv_sources = {s.get("source_id"): s for s in sources.get("source_inventory") or []}
+          assert research_sources, "research sources missing"
+          assert set(research_sources) == set(inv_sources), "source IDs mismatch"
+          for sid, src in research_sources.items():
+            assert src.get("excerpts"), "source text missing for %s" % sid
+            inv = inv_sources[sid]
+            for key in ("url", "publisher", "published_date", "source_tier", "has_full_text"):
+              assert src.get(key) == inv.get(key), (sid, key)
+
+          problems = claims_mod.claim_register_validation_problems(research, claims, require_fingerprint=True)
+          assert not problems, problems[:8]
+          assert claims_mod.claim_register_matches_research(claims, research)
+          analysis = claims_mod.identify_verified_essential_claims(research, claims)
+          assert not analysis.get("provenance_failures"), analysis.get("provenance_failures")
+          essential_ids = list(analysis.get("essential_claim_ids") or [])
+          assert essential_ids, "no verified essential claims"
+          assert set(essential_ids) == set(claims.get("verified_essential_claim_ids") or [])
+          records = {r.get("claim_id"): r for r in analysis.get("records") or []}
+          for cid in essential_ids:
+            rec = records.get(cid) or {}
+            assert rec.get("supported") and rec.get("essential") and rec.get("supporting_passage"), cid
+          print("committed package valid:", len(research_sources), "sources,",
+                len(claims.get("claims") or []), "claims,", len(essential_ids), "essential")
+
+          work_dir = Path(os.environ["FOOTBALL_EDITORIAL_WORK_DIR"]) / slug
+          work_dir.mkdir(parents=True, exist_ok=True)
+          shutil.copyfile(story / "research.json", work_dir / "research.json")
+          shutil.copyfile(story / "claims.json", work_dir / "claims.json")
+          assert (work_dir / "research.json").read_bytes() == (story / "research.json").read_bytes()
+          assert (work_dir / "claims.json").read_bytes() == (story / "claims.json").read_bytes()
+          output_dir = Path(os.environ["FOOTBALL_EDITORIAL_OUTPUT_DIR"])
+          assert not output_dir.exists(), "isolated output directory already exists: %s" % output_dir
+          print("input research:", work_dir / "research.json")
+          print("input claims:", work_dir / "claims.json")
+          print("output dir:", output_dir)
+          print("staged verified package into runner work cache")
+          PY
+
+      - name: Generate one documentary narrative with Groq
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
           set -euo pipefail
-          test -f "data/football/editorial/stories/${SLUG}/research.json"
-          python deploy/football-editorial.py research "${SLUG}"
-          python deploy/football-editorial.py claims "${SLUG}"
+          test ! -e "$FOOTBALL_EDITORIAL_OUTPUT_DIR"
           python deploy/football-editorial.py narrative "${SLUG}" \
             --provider groq \
+            --model openai/gpt-oss-120b \
             --max-attempts "${MAX_ATTEMPTS}"
-          # Fail closed if no narrative or script was written.
-          test -s "data/football/editorial/stories/${SLUG}/narrative.json"
-          test -s "data/football/editorial/stories/${SLUG}/script.txt"
+          # Fail closed if no narrative or script was written to the isolated output directory.
+          test -s "$FOOTBALL_EDITORIAL_OUTPUT_DIR/narrative.json"
+          test -s "$FOOTBALL_EDITORIAL_OUTPUT_DIR/script.txt"
+          test -s "$FOOTBALL_EDITORIAL_OUTPUT_DIR/selection-trace.json"
+          test -s "$FOOTBALL_EDITORIAL_OUTPUT_DIR/generation-receipt.json"
           python - <<'PY'
           import json, os
+          from pathlib import Path
           slug = os.environ["SLUG"]
-          base = f"data/football/editorial/stories/{slug}"
-          n = json.load(open(f"{base}/narrative.json", encoding="utf-8"))
-          claims = json.load(open(f"{base}/claims.json", encoding="utf-8"))
-          trace = json.load(open(f"{base}/selection-trace.json", encoding="utf-8"))
-          script = open(f"{base}/script.txt", encoding="utf-8").read()
+          out = Path(os.environ["FOOTBALL_EDITORIAL_OUTPUT_DIR"])
+          work = Path(os.environ["FOOTBALL_EDITORIAL_WORK_DIR"]) / slug
+          n = json.loads((out / "narrative.json").read_text(encoding="utf-8"))
+          claims = json.loads((work / "claims.json").read_text(encoding="utf-8"))
+          trace = json.loads((out / "selection-trace.json").read_text(encoding="utf-8"))
+          script = (out / "script.txt").read_text(encoding="utf-8")
+          assert (out / "generation-receipt.json").is_file()
+          assert (out / "factual-validation.json").is_file()
+          print("validated outputs:", out)
           print("title:", n["title"])
           print("words:", n["narration_word_count"])
           print("structure:", n["structure_name"])
           print("model:", n["model"]["model"], "via", n["model"]["provider"])
           print("request_id:", n["model"].get("request_id"))
+          print("usage:", n["model"].get("usage"))
           print("template_fallback:", n["model"]["is_template_fallback"])
           # Provenance and generation metadata assertions.
           assert n.get("generation_method") == "llm", n.get("generation_method")
@@ -146,6 +228,11 @@ jobs:
           assert script.strip()
           assert "template mode" not in script.lower()
           assert "generated by footbaplays" not in script.lower()
+          # Every verified essential claim must remain selected in the prompt trace.
+          essential_ids = set(claims.get("verified_essential_claim_ids") or [])
+          assert essential_ids, "verified essential claim IDs missing from the register"
+          selected = set(trace.get("selected_claim_ids") or [])
+          assert essential_ids <= selected, "verified essential claims were not selected into the prompt"
           # The recent Guardian report must be present and selected.
           guardian_ids = {
               c["claim_id"] for c in claims.get("claims", [])
@@ -153,7 +240,6 @@ jobs:
               and str(c.get("publication_date") or "").startswith("2026-12")
           }
           assert guardian_ids, "recent Guardian claims missing from the claims register"
-          selected = set(trace.get("selected_claim_ids") or [])
           assert guardian_ids & selected, "recent Guardian claims were not selected into the prompt"
           print("all editorial assertions passed")
           PY
@@ -168,21 +254,21 @@ jobs:
             data/football/editorial/stories/${{ inputs.slug }}/sources.json
             data/football/editorial/stories/${{ inputs.slug }}/claims.json
             data/football/editorial/stories/${{ inputs.slug }}/claims.md
-            data/football/editorial/stories/${{ inputs.slug }}/dossier.json
-            data/football/editorial/stories/${{ inputs.slug }}/dossier.md
-            data/football/editorial/stories/${{ inputs.slug }}/factual-validation.json
-            data/football/editorial/stories/${{ inputs.slug }}/factual-validation.md
-            data/football/editorial/stories/${{ inputs.slug }}/similarity-report.json
-            data/football/editorial/stories/${{ inputs.slug }}/similarity-report.md
-            data/football/editorial/stories/${{ inputs.slug }}/topic-contamination-report.json
-            data/football/editorial/stories/${{ inputs.slug }}/topic-contamination-report.md
-            data/football/editorial/stories/${{ inputs.slug }}/editorial-assessment.json
-            data/football/editorial/stories/${{ inputs.slug }}/editorial-assessment.md
-            data/football/editorial/stories/${{ inputs.slug }}/generation-receipt.json
-            data/football/editorial/stories/${{ inputs.slug }}/selection-trace.json
-            data/football/editorial/stories/${{ inputs.slug }}/failure-diagnostics.json
-            data/football/editorial/stories/${{ inputs.slug }}/narrative.json
-            data/football/editorial/stories/${{ inputs.slug }}/script.txt
-            data/football/editorial/stories/${{ inputs.slug }}/report.md
+            ${{ runner.temp }}/footbaplays-editorial-work/${{ inputs.slug }}/output/dossier.json
+            ${{ runner.temp }}/footbaplays-editorial-work/${{ inputs.slug }}/output/dossier.md
+            ${{ runner.temp }}/footbaplays-editorial-work/${{ inputs.slug }}/output/factual-validation.json
+            ${{ runner.temp }}/footbaplays-editorial-work/${{ inputs.slug }}/output/factual-validation.md
+            ${{ runner.temp }}/footbaplays-editorial-work/${{ inputs.slug }}/output/similarity-report.json
+            ${{ runner.temp }}/footbaplays-editorial-work/${{ inputs.slug }}/output/similarity-report.md
+            ${{ runner.temp }}/footbaplays-editorial-work/${{ inputs.slug }}/output/topic-contamination-report.json
+            ${{ runner.temp }}/footbaplays-editorial-work/${{ inputs.slug }}/output/topic-contamination-report.md
+            ${{ runner.temp }}/footbaplays-editorial-work/${{ inputs.slug }}/output/editorial-assessment.json
+            ${{ runner.temp }}/footbaplays-editorial-work/${{ inputs.slug }}/output/editorial-assessment.md
+            ${{ runner.temp }}/footbaplays-editorial-work/${{ inputs.slug }}/output/generation-receipt.json
+            ${{ runner.temp }}/footbaplays-editorial-work/${{ inputs.slug }}/output/selection-trace.json
+            ${{ runner.temp }}/footbaplays-editorial-work/${{ inputs.slug }}/output/failure-diagnostics.json
+            ${{ runner.temp }}/footbaplays-editorial-work/${{ inputs.slug }}/output/narrative.json
+            ${{ runner.temp }}/footbaplays-editorial-work/${{ inputs.slug }}/output/script.txt
+            ${{ runner.temp }}/footbaplays-editorial-work/${{ inputs.slug }}/output/report.md
           if-no-files-found: warn
           retention-days: 14

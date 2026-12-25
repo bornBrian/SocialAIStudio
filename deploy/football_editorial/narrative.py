@@ -10,6 +10,8 @@ import os
 import re
 import time
 from collections import Counter, defaultdict
+from pathlib import Path
+from urllib.parse import urlparse
 
 from .common import (
     EDITORIAL_DIR,
@@ -28,8 +30,24 @@ from .common import (
     write_json,
     write_text,
 )
+from .claims import (
+    ESSENTIAL_EVIDENCE_TOPICS,
+    TOPIC_RANK,
+    claim_register_validation_problems,
+    identify_verified_essential_claims,
+    resolve_latest_relevant_source,
+)
 from .dossier import build_dossier, write_dossier
-from .llm import LLMError, make_provider
+from .llm import (
+    COMBINED_TOKEN_BUDGET,
+    DEFAULT_MAX_COMPLETION_TOKENS,
+    LLMError,
+    MAX_COMPLETION_TOKENS,
+    PROMPT_TOKEN_BUDGET,
+    estimate_messages_tokens,
+    estimate_prompt_chars,
+    make_provider,
+)
 from .reports import build_failure_diagnostics, write_all_reports
 
 ROLE_DEFINITIONS = {
@@ -121,6 +139,15 @@ MIN_PARAGRAPHS = 10
 MAX_PARAGRAPHS = 32
 MIN_PARAGRAPH_WORDS = 8
 MAX_PARAGRAPH_WORDS = 150
+MAX_MODEL_ATTEMPTS = 4
+MIN_PROMPT_CLAIMS = 6
+MAX_RETRY_FEEDBACK_ITEMS = 3
+MAX_RETRY_FEEDBACK_CHAR_LIMIT = 400
+MAX_RETRY_ITEM_CHARS = 160
+MAX_DIAGNOSTIC_ERROR_ITEMS = 12
+MAX_DIAGNOSTIC_ERROR_CHARS = 300
+OLDER_CHRONOLOGY_TARGET = 4
+BACKGROUND_TARGET = 1
 
 STATUS_CODES = {
     "confirmed_fact": "CF",
@@ -209,7 +236,7 @@ def _basis_of(claim):
 
 
 def _claim_text(claim):
-    return claim.get("claim") or " ".join(claim.get("claim_keywords") or [])
+    return claim.get("claim") or ""
 
 
 def _extract_entities(text):
@@ -240,7 +267,7 @@ def _story_scope_tokens(research):
     return set(tokenize(text))
 
 
-def _select_claims(claims, limit=PROMPT_CLAIM_LIMIT, research=None):
+def _select_claims(claims, limit=PROMPT_CLAIM_LIMIT, research=None, preserve_claim_ids=None):
     """Select a compact, source-aware prompt register and return (claims, trace).
 
     Rules:
@@ -357,6 +384,16 @@ def _select_claims(claims, limit=PROMPT_CLAIM_LIMIT, research=None):
     selected_reason = {}
     selected_per_source = defaultdict(int)
     limit = max(1, int(limit))
+    scored_by_id = {it["claim"]["claim_id"]: it for it in scored}
+    # Verified essential claims are seeded before any bucket cap, date bucket or
+    # ordinary ranked pool limit. They do not consume ordinary bucket caps.
+    for cid in (preserve_claim_ids or []):
+        item = scored_by_id.get(cid)
+        if item is None or cid in selected_reason:
+            continue
+        selected_ids.append(cid)
+        selected_reason[cid] = "selected:verified_essential"
+        selected_per_source[item["claim"].get("source_id")] += 1
 
     def take(item, reason):
         cid = item["claim"]["claim_id"]
@@ -487,9 +524,11 @@ def _select_claims(claims, limit=PROMPT_CLAIM_LIMIT, research=None):
     return selected, trace
 
 
-def select_claims_for_prompt(claims_list, limit=PROMPT_CLAIM_LIMIT, research=None, return_trace=False):
+def select_claims_for_prompt(claims_list, limit=PROMPT_CLAIM_LIMIT, research=None, return_trace=False,
+                             preserve_claim_ids=None):
     """Public wrapper around the source-aware selector."""
-    selected, trace = _select_claims(claims_list, limit=limit, research=research)
+    selected, trace = _select_claims(claims_list, limit=limit, research=research,
+                                     preserve_claim_ids=preserve_claim_ids)
     if return_trace:
         return selected, trace
     return selected
@@ -509,20 +548,124 @@ def _claim_prompt_line(c):
     return "[%s|%s|%s] %s" % (c["claim_id"], status, "|".join(str(x) for x in meta), _claim_text(c))
 
 
-def _format_gaps(gaps, quality):
-    lines = []
-    for g in gaps or []:
-        lines.append("- " + str(g))
-    lines.append("- Research quality: " + json.dumps(quality or {}, ensure_ascii=False, separators=(",", ":")))
-    return "\n".join(lines)
+def _truncate_text(text, limit):
+    text = " ".join(str(text or "").split())
+    if len(text) <= limit:
+        return text
+    return text[:max(0, limit - 3)].rstrip() + "..."
 
 
-def build_prompt(research, claims_register, rules=None, feedback=None, attempt=1, previous_content=None):
-    rules = rules or _load_channel_rules()
-    selected, selection_trace = select_claims_for_prompt(
-        claims_register.get("claims", []), limit=PROMPT_CLAIM_LIMIT,
-        research=research, return_trace=True,
+def _feedback_priority(error_text):
+    low = str(error_text or "").lower()
+    checks = (
+        ("narration is too short", 0), ("narration is too long", 0),
+        ("invalid kind", 1), ("unknown claim ids", 2), ("cites non-fact", 2),
+        ("unverified/allegation/opinion", 2), ("cites unknown claim ids", 2),
+        ("not directly supported", 3), ("not found in its cited", 3),
+        ("markdown", 4), ("metadata leaked", 4), ("forbidden phrase", 4),
+        ("filler phrase", 4), ("repeated", 4),
     )
+    for needle, priority in checks:
+        if needle in low:
+            return priority
+    return 5
+
+
+def _bound_retry_feedback(feedback):
+    """Return a short prioritised list of validation errors; never unbounded."""
+    items = []
+    for raw in feedback or []:
+        text = _truncate_text(raw, MAX_RETRY_ITEM_CHARS)
+        if text:
+            items.append(text)
+    items.sort(key=_feedback_priority)
+    bounded = []
+    total = 0
+    for text in items:
+        if len(bounded) >= MAX_RETRY_FEEDBACK_ITEMS:
+            break
+        separator = 3 if bounded else 0
+        remaining = MAX_RETRY_FEEDBACK_CHAR_LIMIT - total - separator
+        if remaining < 40:
+            break
+        if len(text) > remaining:
+            text = _truncate_text(text, remaining)
+        bounded.append(text)
+        total += len(text) + separator
+    return bounded
+
+
+def _bound_diagnostic_errors(errors):
+    return [_truncate_text(e, MAX_DIAGNOSTIC_ERROR_CHARS)
+            for e in (errors or [])[:MAX_DIAGNOSTIC_ERROR_ITEMS]]
+
+
+def _short_gap_text(gap):
+    text = str(gap or "")
+    rules = (
+        (r"^(\d+) headline-only lead\(s\) are recorded;.*$",
+         r"\1 headline-only: attributed only, not fact."),
+        (r"^(\d+) Google News headline reference\(s\) remain unresolved aggregator links;.*$",
+         r"\1 unresolved Google News links: not canonical."),
+        (r"^Event date is explicit or resolved for (\d+) source\(s\);.*$",
+         r"event date known for \1 source only; never infer it."),
+        (r"^Full-text reporting ends on ([0-9-]+);.*$",
+         r"full text ends \1; later items headline-only, not fact."),
+        (r"^(\d+) Wikipedia page\(s\) are background only.*$",
+         r"Wikipedia: background only, never verification."),
+    )
+    for pattern, replacement in rules:
+        if re.match(pattern, text):
+            return re.sub(pattern, replacement, text)
+    return _truncate_text(text, 95)
+
+
+def _format_gaps(gaps, quality):
+    """Keep every research gap visible in a compact form."""
+    return "\n".join("- " + _short_gap_text(g) for g in (gaps or []))
+
+
+def _canonical_host(url):
+    try:
+        host = (urlparse(str(url or "")).netloc or "").lower().split("@")[-1]
+        return host.split(":")[0]
+    except Exception:
+        return ""
+
+
+def _latest_recent_source_info(research):
+    """Resolve the latest relevant Guardian full-text source from research metadata."""
+    return resolve_latest_relevant_source(research)
+
+
+def _claim_matches_essential_topics(claim):
+    haystack = normalise_text(" ".join([
+        _claim_text(claim),
+        " ".join(claim.get("claim_keywords") or []),
+    ]))
+    matched = []
+    for topic, terms in ESSENTIAL_EVIDENCE_TOPICS:
+        for term in terms:
+            if re.search(r"(?<![a-z0-9])" + re.escape(term) + r"[a-z]*(?![a-z0-9])", haystack):
+                matched.append(topic)
+                break
+    return matched
+
+
+def build_prompt(research, claims_register, rules=None, feedback=None, attempt=1,
+                 previous_content=None, prompt_token_budget=None):
+    """Build a compact prompt that always fits the configured prompt token budget.
+
+    Selected claims are compacted source-aware if needed. Retry feedback is
+    bounded and rebuilt from the same base; previous model content is never
+    appended.
+    """
+    rules = rules or _load_channel_rules()
+    essential_analysis = identify_verified_essential_claims(research, claims_register)
+    verified_records = list(essential_analysis.get("verified_essential_claims") or [])
+    verified_by_id = {r.get("claim_id"): r for r in verified_records}
+    all_claims = list(claims_register.get("claims") or [])
+    claims_by_id = {c.get("claim_id"): c for c in all_claims}
     story = research.get("backlog_story", {}) or {}
     topic = research.get("topic", "")
     category = research.get("category", "wider_game")
@@ -535,126 +678,407 @@ def build_prompt(research, claims_register, rules=None, feedback=None, attempt=1
     target_high = min(max_words - 150, 1320)
     if target_high < target_low:
         target_low, target_high = min_words, max_words
-    forbidden = "; ".join((rules.get("forbiddenPhrases") or FORBIDDEN_DEFAULT)[:40])
-    claims_text = "\n".join(_claim_prompt_line(c) for c in selected)
-    role_lines = "\n".join("- `%s`: %s" % (r, ROLE_DEFINITIONS[r]) for r in ALL_ROLES)
+    forbidden = ", ".join((rules.get("forbiddenPhrases") or FORBIDDEN_DEFAULT)[:40])
+    roles = (
+        "hook tension; question central question; context who/what/where/when; "
+        "background history; evidence developments + attribution; "
+        "conflict dispute only; analysis interpretation, hedged, no new facts; "
+        "consequences next; conclusion short answer."
+    )
+    gaps_text = _format_gaps(research.get("gaps", []), research.get("research_quality", {}))
+    kinds_text = ", ".join(PARAGRAPH_KINDS)
+    budget = int(prompt_token_budget if prompt_token_budget is not None else PROMPT_TOKEN_BUDGET)
+
+    def fail_pre_selection(message, kind="insufficient_evidence", validation_problems=None):
+        build_prompt.last_selection_trace = []
+        build_prompt.last_selected_claims = []
+        build_prompt.last_prompt_chars = 0
+        build_prompt.last_prompt_token_estimate = 0
+        build_prompt.last_prompt_token_budget = budget
+        build_prompt.last_dropped_claim_ids = []
+        build_prompt.last_compacted = False
+        build_prompt.last_compaction_info = {
+            "prompt_token_budget": budget,
+            "recent_source": essential_analysis.get("resolved_source"),
+            "essential_claim_ids": list(essential_analysis.get("essential_claim_ids") or []),
+            "essential_evidence": essential_analysis,
+            "validation_problems": validation_problems or [],
+            "retained_count": 0,
+            "excluded_count": 0,
+            "retained_claim_ids": [],
+            "excluded_claim_ids": [],
+            "retained_reasons": {},
+            "excluded_reasons": {},
+            "error": message,
+        }
+        raise NarrativeGenerationError(message, errors=[message], attempts=0, provider={},
+                                       kind=kind)
+
+    validation_problems = claim_register_validation_problems(research, claims_register)
+    if validation_problems:
+        reasons = {str(p.get("reason")) for p in validation_problems}
+        details = ", ".join(
+            "%s:%s" % (p.get("claim_id") or "-", p.get("reason"))
+            for p in validation_problems[:8]
+        )
+        if reasons <= {"missing_source_text", "claim_not_in_source_text"}:
+            validation_kind = "insufficient_evidence"
+            validation_message = (
+                "Claim register failed evidence verification: source text is missing or a claim is not "
+                "supported by source text (%s)." % details
+            )
+        else:
+            validation_kind = "invalid_claim_register"
+            validation_message = (
+                "Claim register failed provenance and completeness preconditions (%s)." % details
+            )
+        fail_pre_selection(validation_message, kind=validation_kind,
+                           validation_problems=validation_problems)
+
+    if essential_analysis.get("missing_source_text") and (
+            essential_analysis.get("records") or (essential_analysis.get("resolved_source") or {}).get("source_ids")):
+        fail_pre_selection(
+            "Essential evidence source text is missing or could not be verified for the latest relevant source; "
+            "the story's evidence package is insufficient for generation."
+        )
+    if essential_analysis.get("topic_candidate_count", 0) and not verified_records:
+        fail_pre_selection(
+            "No topic-matched claim from the latest relevant source passed source-text verification; "
+            "the story's evidence package is insufficient for generation."
+        )
+    missing_verified_ids = [cid for cid in verified_by_id if cid not in claims_by_id]
+    if missing_verified_ids:
+        fail_pre_selection(
+            "Verified essential claim IDs are missing from the claims register: %s." % ", ".join(sorted(missing_verified_ids))
+        )
+    for record in verified_records:
+        claim = claims_by_id.get(record.get("claim_id")) or {}
+        if (claim.get("source_id") != record.get("source_id") or
+                claim.get("source_url") != record.get("canonical_url") or
+                claim.get("publisher") != record.get("publisher") or
+                claim.get("publication_date") != record.get("publication_date") or
+                str(_claim_text(claim) or "").strip() != str(record.get("complete_claim_sentence") or "").strip()):
+            fail_pre_selection(
+                "Verified essential claim provenance does not match the claims register for %s." % record.get("claim_id")
+            )
+    preserve_ids = [r.get("claim_id") for r in verified_records]
+    selected, selection_trace = select_claims_for_prompt(
+        all_claims, limit=PROMPT_CLAIM_LIMIT, research=research, return_trace=True,
+        preserve_claim_ids=preserve_ids,
+    )
+    selected_ids_check = {c.get("claim_id") for c in selected}
+    missing_from_selection = [cid for cid in preserve_ids if cid not in selected_ids_check]
+    if missing_from_selection:
+        fail_pre_selection(
+            "Verified essential claim(s) missing from selector output: %s." % ", ".join(missing_from_selection)
+        )
 
     system = (
-        "You are the lead documentary scriptwriter for FootbaPlays, an independent football storytelling channel. "
-        "You write calm, knowing, dry, precise, fair British-English documentary narration for the ear. "
-        "You work only from the supplied claim register. You never invent facts, numbers, dates, quotes, names, places or events. "
-        "You return valid JSON only, with no Markdown, no code fences and no commentary."
+        "You are FootbaPlays' lead documentary scriptwriter. "
+        "Write calm, knowing, dry, precise, fair British-English narration. "
+        "Work only from the supplied claim register; never invent facts, numbers, dates, quotes, names, places or events. "
+        "Return valid JSON only, no Markdown, code fences or commentary."
     )
 
-    user = """Write a complete spoken documentary script for FootbaPlays.
-
+    template = """Complete spoken FootbaPlays documentary script.
 Topic: {topic}
 Category: {category}
-Central question the film must answer: {central_question}
+Central question: {central_question}
 
-TONE
-Calm, knowing, dry, precise, fair. Spoken prose for the ear: short to medium sentences, concrete detail, no hype, no filler, no greeting, no sign-off, no subscribe request. British English spelling. Each paragraph must add a distinct insight; never repeat an argument.
-
-CLAIM REGISTER ({claim_count} selected claims; format [ID|tag|source|publisher|published|event?|extra?] claim):
+CLAIMS ({claim_count} selected; format [ID|tag|source|publisher|published|event?|extra?] claim):
 {claims}
 
-TAGS
-CF = confirmed fact from a primary/official source. CR = independently corroborated reporting. SS = single-source reporting. BG = encyclopedia background only (never verification). AL = allegation (must be attributed). OP = opinion/analysis (must be attributed or framed as interpretation). UN = unverified (omit; never state as fact). HEADLINE = headline-only lead (never fact; may only appear in an attributed paragraph with the publisher named).
+TAGS & KINDS
+CF primary/official confirmed; CR corroborated; SS single-source; BG encyclopedia only (background); AL allegation (attribute); OP opinion (attribute/frame); UN unverified (omit); HEADLINE headline-only (attributed to publisher; never fact).
+Allowed paragraph kinds (exact values): {kinds}. Never use "question" or any other value as a paragraph kind.
 
-EVIDENCE RULES (hard requirements; validation rejects violations)
-- Use ONLY the selected claims. Every factual statement must be supported by the claim IDs you cite for that paragraph.
-- `fact`: cite at least one CF/CR/SS claim. Never cite AL/OP/UN or HEADLINE-only claims. BG may only accompany a CF/CR/SS claim, never stand alone. If a fact paragraph relies only on SS claims, name the publisher or use reporting attribution ("The Guardian reported", "according to", "said") in that paragraph. A documented report from a named publisher is still a `fact` paragraph when it carries that attribution: do not label all reporting `attributed`.
-- `background`: cite at least one claim. Use BG and/or fact-usable claims (CF/CR/SS). Never cite AL/OP/UN or HEADLINE-only.
-- `attributed`: cite at least one claim and include clear attribution language ("The Guardian reported", "according to", "said", "alleged", "denied", "argues"). Reserve for AL, OP, disputed or headline material.
-- `analysis`: cite at least one claim. Interpretation only: introduce NO new facts, numbers, dates, names or places. Frame causal claims with hedges ("may", "might", "suggests", "appears", "one reason"); unsupported cause-and-effect is rejected. Do not cite UN or HEADLINE-only claims.
-- `transition`: short bridge; no new facts, numbers, dates or names.
-- Every sentence in a `fact` or `background` paragraph must stay very close to its cited claims: reuse the key nouns, verbs, figures and names from those claims. Do not add commentary, adjectives, speculation or inference in factual sentences.
-- Paraphrase in natural spoken prose. Do not copy long runs of words from a claim; keep any verbatim run to 6 words or fewer unless it is a short quotation.
-- NUMBERS AND DATES: every digit, year, written-out number/ordinal, month and weekday in a paragraph must appear in that paragraph's cited claims (or an explicit event date shown on those claims). Never calculate a new number. If a fact is not in the claim you want to cite, either cite the claim that contains it or leave it out.
-- NAMES AND PLACES: every named person, place, club, organisation or publisher in a paragraph must appear in its cited claims or be the cited publisher's name. Never invent a scene, place, date or weather detail for the opening hook; open with a documented fact from cited claims.
-- CAUSAL LANGUAGE: in `fact` and `background` paragraphs, do not write "because", "due to", "led to", "resulted in", "forced", "driven by", etc. unless the cited claim states that same causal link.
-- QUOTES: prefer paraphrase. Any direct quotation must match a cited claim verbatim, be 8 words or fewer, and be at most one short quotation per source (research excerpts already consume part of the 25-word per-source quote budget).
-- FORBIDDEN PHRASES: {forbidden}. Also avoid filler such as "the evidence suggests", "that matters because", "the open question is", "a cautionary tale", "a case study in", "the limits of brand power", "modern football's volatility", "only time will tell", "remains to be seen", "when all is said and done".
-- Never write claim IDs, source IDs, URLs, "source", "claims register", "this script", "in this documentary", "in this video", "generated by" or any production/source-management text in the spoken narration.
-- No Markdown: no headings, bullets, numbering, asterisks, links or block quotes. Plain spoken text only.
+EVIDENCE RULES (hard; validation rejects)
+- Cite ONLY selected claims. Factual sentences reuse cited claims' key nouns/verbs/figures/names; no commentary, adjectives, speculation or inference.
+- fact: cite >=1 CF/CR/SS; never AL/OP/UN/HEADLINE; BG only with CF/CR/SS, never alone. SS always needs attribution (name publisher or "The Guardian reported", "according to", "said"); reported claims and allegations are never established fact.
+- background: cite >=1 claim; BG/CF/CR/SS only; never AL/OP/UN/HEADLINE; history is past, not current news.
+- attributed: cite >=1 claim with attribution ("reported", "according to", "said", "alleged", "denied", "argues"); for AL/OP/disputed/headline material; allegations stay attributed.
+- analysis: cite >=1 claim; interpretation only; NO new facts/numbers/dates/names/places; hedge causes (may/might/suggests); never UN/HEADLINE.
+- transition: short bridge; no new facts/numbers/dates/names.
+- Numbers/dates: every digit, written number/ordinal, month and weekday must appear in cited claims or their event date; never calculate numbers.
+- Names/places: every named person/place/club/organisation/publisher must appear in cited claims or be the cited publisher; never invent scenes, dates or weather.
+- Causal words (because/due to/led to/forced/driven by/etc.) in fact/background only if a cited claim states that link.
+- Quotes: paraphrase preferred; direct quotes match a cited claim verbatim, <=8 words, one per source max.
+- Forbidden phrases: {forbidden}. Avoid filler ("the evidence suggests", "only time will tell", "remains to be seen").
+- Never write claim IDs, source IDs, URLs, "source", "claims register", "this script", "in this video", "generated by" or production text in narration.
+- No Markdown (headings/bullets/numbering/asterisks/links/quotes); plain text only. Return only the JSON object; no code fences.
 
-RESEARCH GAPS (do not hide or fill them with invention)
+GAPS (never invent)
 {gaps}
 
-REQUIRED ROLES (all eight mandatory; `conflict` optional only if evidence contains a genuine dispute or contradictory accounts)
-{role_lines}
+ROLES (8 mandatory; conflict optional for a real dispute)
+{roles}
 
-STRUCTURE AND LENGTH
-- Use 8 sections, one for each required role in this logical order: hook, question, context, background, evidence, analysis, consequences, conclusion. First section MUST be `hook`, last section MUST be `conclusion`. Add a 9th `conflict` section only if genuinely needed (between evidence and analysis). Each section needs a short internal `label` and `purpose` (production notes, not spoken).
-- Write 16 paragraphs normally (2 per section); use up to 18 if needed. Hard limits: 10-32 paragraphs.
-- Each paragraph: 50-85 words, 3-5 full sentences. The question section may be one or two focused sentences (25-55 words). Keep hook and conclusion focused (1-2 paragraphs each).
-- Include at least 4 `fact` paragraphs, at least 2 `background` paragraphs, and at least 2 `analysis` paragraphs. Use `attributed` only where genuinely needed and `transition` sparingly. Validation requires at least 2 fact, 1 background and 1 analysis paragraph.
-- Total spoken narration MUST be {min_words}-{max_words} words. Aim for {target_low}-{target_high} words; never pad or repeat. Check your total before returning JSON.
-- Suggested spoken word budgets (8 sections): hook 80-130, question 25-55, context 95-145, background 110-165, evidence 220-320 (3 paragraphs), analysis 130-190 (2 paragraphs), consequences 95-145, conclusion 65-105. With `conflict`, add 80-120.
+STRUCTURE
+- 8 sections in order: hook, question, context, background, evidence, analysis, consequences, conclusion. Hook first, conclusion last; optional conflict 9th; labels/purposes not spoken.
+- 16 paragraphs (2/section), up to 18; hard limits 10-32. Each 50-85 words, 3-5 sentences (question 25-55). Include >=4 fact, >=2 background, >=2 analysis; attributed sparingly, transition rarely. Validation minimums: 2 fact, 1 background, 1 analysis.
+- Total spoken narration MUST be {min_words}-{max_words} words; aim {target_low}-{target_high}; never pad or repeat; check before returning JSON.
 
-STYLE FOR A STRONG DOCUMENTARY
-- Hook: open with the sharpest documented fact or tension, grounded in the cited claim. No invented scene-setting.
-- Question: state one central question clearly and let the script answer it.
-- Background: give the historical context that makes the present situation legible.
-- Evidence: build the documented developments in order; attribute single-source reporting naturally in `fact` paragraphs.
-- Analysis: separate interpretation from evidence; explain incentives, ownership and league economics without pretending opinions are facts; hedge any causal claim.
-- Consequences and conclusion: say what is known, what remains uncertain, and answer or reframe the central question. Do not end with "only time will tell".
+STYLE
+Calm, dry, precise, fair British English; short-to-medium sentences, concrete detail, no hype/greeting/sign-off/subscribe request. Write an original analytical narrative, not a rewritten article or disconnected facts. Distinguish facts, reported claims, analysis and history; explain wider football-business, league-stability and club-sustainability implications only from cited evidence; never invent scenes, dialogue, quotes, motives, statistics or chronology. Never repeat. Open with the sharpest documented fact; build history in order; keep interpretation separate; end with what is known, what is uncertain and an answer.
 
-TITLE AND METADATA
-- `title`: max 70 characters, accurate, paid off by the film (no clickbait).
-- `logline`: one sentence. `thesis`: one sentence stating the documentary's argument. `central_question`: the question the film answers. `structure_name`: a short name fitted to this story.
-- `packaging_titles`: 3 accurate titles, each max 70 characters, not clickbait.
-- `pronunciation`: object with phonetic guides for the 1-4 hardest names/terms (capitalised syllables with hyphens, e.g. "kee-LYAN em-bah-PAY"); never just repeat the name lowercased.
+METADATA
+- title max 70 chars, accurate, paid off by the film, no clickbait.
+- logline, thesis, central_question, structure_name: one sentence/short phrase.
+- packaging_titles: 3 accurate titles, max 70 chars each.
+- pronunciation: phonetic guides for 1-4 hardest names (e.g. "kee-LYAN em-bah-PAY"), not the name repeated.
 
-OUTPUT JSON SHAPE (exact keys, return only this JSON object)
-{{
-  "title": "...",
-  "logline": "...",
-  "packaging_titles": ["...", "...", "..."],
-  "structure_name": "...",
-  "thesis": "...",
-  "central_question": "...",
-  "pronunciation": {{"Name": "SYL-la-ble"}},
-  "sections": [
-    {{
-      "role": "hook",
-      "label": "short internal label",
-      "purpose": "short internal purpose",
-      "paragraphs": [
-        {{"text": "spoken narration ...", "kind": "fact", "claim_ids": ["C001"]}}
-      ]
-    }}
-  ]
-}}
+OUTPUT JSON (exact keys; return only this JSON)
+{{"title":"...","logline":"...","packaging_titles":["...","...","..."],"structure_name":"...","thesis":"...","central_question":"...","pronunciation":{{"Name":"SYL-la-ble"}},"sections":[{{"role":"hook","label":"short label","purpose":"short purpose","paragraphs":[{{"text":"spoken narration ...","kind":"fact","claim_ids":["C001"]}}]}}]}}
 
 Attempt {attempt}.
-""".format(
-        topic=topic, category=category, central_question=central_question,
-        claim_count=len(selected), claims=claims_text,
-        gaps=_format_gaps(research.get("gaps", []), research.get("research_quality", {})),
-        role_lines=role_lines, min_words=min_words, max_words=max_words,
-        target_low=target_low, target_high=target_high, forbidden=forbidden, attempt=attempt,
+"""
+
+    feedback_lines = _bound_retry_feedback(feedback)
+    feedback_text = ""
+    if feedback_lines:
+        feedback_text = (
+            "\n\nRETRY: return the complete JSON from this claim register and fix these prioritised errors "
+            "(paragraph numbers refer to your previous response); add no new facts, numbers or claim IDs; "
+            "total narration %d-%d words (aim %d-%d):\n- " % (
+                min_words, max_words, target_low, target_high)
+            + "\n- ".join(feedback_lines)
+        )
+
+    def render(claim_list):
+        claims_text = "\n".join(_claim_prompt_line(c) for c in claim_list)
+        user = template.format(
+            topic=topic, category=category, central_question=central_question,
+            claim_count=len(claim_list), claims=claims_text,
+            gaps=gaps_text, roles=roles, min_words=min_words, max_words=max_words,
+            target_low=target_low, target_high=target_high, forbidden=forbidden,
+            attempt=attempt, kinds=kinds_text,
+        )
+        user += feedback_text
+        return [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ]
+
+    bucket_by_id = {t.get("claim_id"): t.get("bucket") for t in selection_trace}
+    score_by_id = {t.get("claim_id"): t.get("score", 0.0) for t in selection_trace}
+    recent_info = essential_analysis.get("resolved_source") or _latest_recent_source_info(research)
+    recent_ids = set(recent_info.get("source_ids") or [])
+    recent_basis = recent_info.get("basis")
+    selected_ids = {c.get("claim_id") for c in selected}
+
+    def classify(claim):
+        cid = claim.get("claim_id")
+        bucket = bucket_by_id.get(cid)
+        basis = _basis_of(claim)
+        is_recent = claim.get("source_id") in recent_ids and basis == "full_text"
+        corroborated = bool(claim.get("corroborated_by")) or claim.get("verification_status") in (
+            "confirmed_fact", "corroborated_reporting")
+        if cid in verified_by_id:
+            rec = verified_by_id[cid]
+            topics = list(rec.get("essential_topics") or [])
+            return {
+                "tier": 0, "name": "verified_essential",
+                "reason": "verified_essential:%s:%s" % (rec.get("classification"), ",".join(topics)),
+                "topic_rank": min((TOPIC_RANK[t] for t in topics), default=99),
+                "topics": topics, "corroborated": corroborated,
+                "evidence_classification": rec.get("classification"),
+            }
+        if is_recent:
+            return {"tier": 4, "name": "recent_full_text_context", "reason": "recent_full_text_context",
+                    "topic_rank": 99, "topics": [], "corroborated": corroborated}
+        if corroborated and basis == "full_text":
+            return {"tier": 1, "name": "corroborating_full_text", "reason": "corroborating_full_text",
+                    "topic_rank": 0, "topics": [], "corroborated": corroborated}
+        if bucket == "older_full_text" or basis == "full_text":
+            return {"tier": 2, "name": "older_full_text_chronology", "reason": "older_full_text_chronology",
+                    "topic_rank": 0, "topics": [], "corroborated": corroborated}
+        if bucket == "background" or basis == "encyclopedia":
+            return {"tier": 3, "name": "background_context", "reason": "background_context",
+                    "topic_rank": 0, "topics": [], "corroborated": corroborated}
+        if bucket == "headline" or basis == "headline_only":
+            return {"tier": 5, "name": "headline_only", "reason": "headline_only",
+                    "topic_rank": 0, "topics": [], "corroborated": corroborated}
+        return {"tier": 2, "name": "full_text_chronology", "reason": "full_text_chronology",
+                "topic_rank": 0, "topics": [], "corroborated": corroborated}
+
+    classified = []
+    for claim in selected:
+        priority = classify(claim)
+        number_count = len(extract_numbers(_claim_text(claim)))
+        key = (
+            priority["topic_rank"],
+            0 if priority["corroborated"] else 1,
+            -number_count,
+            -float(score_by_id.get(claim.get("claim_id"), 0.0)),
+            str(claim.get("claim_id")),
+        )
+        classified.append((key, claim, priority))
+
+    def by_tier(tier):
+        return sorted([item for item in classified if item[2]["tier"] == tier], key=lambda item: item[0])
+
+    essential_items = by_tier(0)
+    corroborating_items = by_tier(1)
+    older_items = by_tier(2)
+    background_items = by_tier(3)
+    recent_context_items = by_tier(4)
+    headline_items = by_tier(5)
+    info_by_id = {item[1].get("claim_id"): item[2] for item in classified}
+
+    essential_claims = [item[1] for item in essential_items]
+    essential_ids = [c.get("claim_id") for c in essential_claims]
+    essential_topics_covered = sorted(
+        {topic for item in essential_items for topic in item[2]["topics"]},
+        key=lambda topic: TOPIC_RANK[topic],
+    )
+    essential_topics_missing = (
+        [name for name, _terms in ESSENTIAL_EVIDENCE_TOPICS if name not in essential_topics_covered]
+        if recent_ids else []
     )
 
-    if feedback:
-        user += (
-            "\n\nYOUR PREVIOUS RESPONSE FAILED VALIDATION. Regenerate the complete JSON from the claim register, "
-            "fixing EVERY error listed below. Paragraph numbers refer to the previous response's paragraph order. "
-            "Keep valid sections and wording where possible, do not introduce new facts, numbers or claim IDs, "
-            "and keep total narration between %d and %d words (aim %d-%d).\n- " % (
-                min_words, max_words, target_low, target_high)
-            + "\n- ".join(feedback)
+    def evidence_summary(records):
+        return [{
+            "claim_id": r.get("claim_id"),
+            "classification": r.get("classification"),
+            "essential": bool(r.get("essential")),
+            "essential_topics": r.get("essential_topics") or [],
+            "reason": r.get("reason"),
+            "attribution_required": bool(r.get("attribution_required")),
+            "fact_use_allowed": bool(r.get("fact_use_allowed")),
+            "source_id": r.get("source_id"),
+            "publisher": r.get("publisher"),
+            "publication_date": r.get("publication_date"),
+            "canonical_url": r.get("canonical_url"),
+        } for r in records]
+
+    def make_compaction_info(messages, kept_claims, excluded_reasons, kept_reasons, error=None):
+        kept_ids_now = {c.get("claim_id") for c in kept_claims}
+        excluded_ids_now = [c.get("claim_id") for c in selected if c.get("claim_id") not in kept_ids_now]
+        info = {
+            "prompt_token_budget": budget,
+            "prompt_chars": estimate_prompt_chars(messages) if messages else None,
+            "prompt_tokens_estimated": estimate_messages_tokens(messages) if messages else None,
+            "recent_source": recent_info,
+            "essential_claim_ids": essential_ids,
+            "essential_topics_covered": essential_topics_covered,
+            "essential_topics_missing": essential_topics_missing,
+            "essential_evidence": evidence_summary(verified_records),
+            "reclassified_claims": evidence_summary(essential_analysis.get("reclassified_claims") or []),
+            "rejected_claims": evidence_summary(essential_analysis.get("rejected_claims") or []),
+            "missing_source_text": bool(essential_analysis.get("missing_source_text")),
+            "candidate_count": len(selected),
+            "retained_count": len(kept_claims),
+            "excluded_count": len(excluded_ids_now),
+            "retained_claim_ids": [c.get("claim_id") for c in kept_claims],
+            "excluded_claim_ids": excluded_ids_now,
+            "retained_reasons": kept_reasons,
+            "excluded_reasons": excluded_reasons,
+        }
+        if error:
+            info["error"] = error
+        return info
+
+    def apply_trace_decisions(kept_ids, reasons_by_id):
+        kept_set = set(kept_ids)
+        for item in selection_trace:
+            cid = item.get("claim_id")
+            if cid not in selected_ids:
+                item["decision"] = "excluded"
+                item["priority_tier"] = "not_selected_by_selector"
+                continue
+            priority = info_by_id.get(cid, {})
+            item["priority_tier"] = priority.get("name")
+            item["priority_reason"] = priority.get("reason")
+            item["evidence_classification"] = priority.get("evidence_classification")
+            item["verified_essential"] = cid in verified_by_id
+            if cid in kept_set:
+                item["selected"] = True
+                item["decision"] = "retained"
+                item["reason"] = reasons_by_id.get(cid, "retained:" + str(priority.get("reason", "")))
+            else:
+                item["selected"] = False
+                item["decision"] = "excluded"
+                item["reason"] = reasons_by_id.get(cid, "excluded:budget:" + str(priority.get("reason", "")))
+
+    def fail_insufficient(message, messages, kept_claims, kept_reasons, error_reason):
+        kept_ids_now = set(kept_reasons)
+        excluded_reasons = {
+            cid: "excluded:%s:%s" % (error_reason, info_by_id.get(cid, {}).get("reason", "evidence"))
+            for cid in selected_ids if cid not in kept_ids_now
+        }
+        apply_trace_decisions(list(kept_reasons), {**kept_reasons, **excluded_reasons})
+        build_prompt.last_selection_trace = selection_trace
+        build_prompt.last_selected_claims = [c.get("claim_id") for c in kept_claims]
+        build_prompt.last_prompt_chars = estimate_prompt_chars(messages)
+        build_prompt.last_prompt_token_estimate = estimate_messages_tokens(messages)
+        build_prompt.last_prompt_token_budget = budget
+        build_prompt.last_dropped_claim_ids = [cid for cid in selected_ids if cid not in kept_ids_now]
+        build_prompt.last_compacted = True
+        build_prompt.last_compaction_info = make_compaction_info(
+            messages, kept_claims, excluded_reasons, kept_reasons, error=message)
+        raise NarrativeGenerationError(message, errors=[message], attempts=0, provider={},
+                                       kind="insufficient_evidence")
+
+    # Essential recent claims are mandatory: fail closed if they cannot fit.
+    kept = list(essential_claims)
+    kept_reasons = {item[1].get("claim_id"): "retained:" + item[2]["reason"] for item in essential_items}
+    messages = render(kept)
+    if estimate_messages_tokens(messages) > budget:
+        msg = (
+            "Essential recent evidence cannot fit the prompt budget: %d essential claim(s) need %d estimated "
+            "tokens (budget %d). The story's evidence package is insufficient for generation."
+            % (len(essential_claims), estimate_messages_tokens(messages), budget)
         )
-    messages = [
-        {"role": "system", "content": system},
-        {"role": "user", "content": user},
-    ]
-    prompt_chars = sum(len(m["content"]) for m in messages)
+        fail_insufficient(msg, messages, [], {}, "insufficient_evidence")
+
+    # Greedily add remaining claims in editorial priority order.
+    ordered_remaining = (
+        corroborating_items
+        + older_items[:OLDER_CHRONOLOGY_TARGET]
+        + background_items[:BACKGROUND_TARGET]
+        + recent_context_items
+        + older_items[OLDER_CHRONOLOGY_TARGET:]
+        + background_items[BACKGROUND_TARGET:]
+        + headline_items
+    )
+    for _key, claim, priority in ordered_remaining:
+        cid = claim.get("claim_id")
+        if cid in kept_reasons:
+            continue
+        trial_claims = kept + [claim]
+        trial_messages = render(trial_claims)
+        if estimate_messages_tokens(trial_messages) <= budget:
+            kept = trial_claims
+            messages = trial_messages
+            kept_reasons[cid] = "retained:" + priority["reason"]
+
+    min_required = min(len(selected), MIN_PROMPT_CLAIMS)
+    if len(kept) < min_required:
+        msg = (
+            "The evidence package is insufficient for generation: only %d claim(s) fit the prompt budget "
+            "(minimum %d required)." % (len(kept), min_required)
+        )
+        fail_insufficient(msg, messages, [], {}, "insufficient_evidence")
+
+    kept_ids = [c.get("claim_id") for c in kept]
+    kept_id_set = set(kept_ids)
+    excluded_ids = [c.get("claim_id") for c in selected if c.get("claim_id") not in kept_id_set]
+    excluded_reasons = {
+        cid: "excluded:budget:" + info_by_id.get(cid, {}).get("reason", "budget")
+        for cid in excluded_ids
+    }
+    apply_trace_decisions(kept_ids, {**kept_reasons, **excluded_reasons})
+
     build_prompt.last_selection_trace = selection_trace
-    build_prompt.last_selected_claims = [c.get("claim_id") for c in selected]
-    build_prompt.last_prompt_chars = prompt_chars
-    build_prompt.last_prompt_token_estimate = round(prompt_chars / 4.0)
-    return messages, selected, selection_trace
+    build_prompt.last_selected_claims = kept_ids
+    build_prompt.last_prompt_chars = estimate_prompt_chars(messages)
+    build_prompt.last_prompt_token_estimate = estimate_messages_tokens(messages)
+    build_prompt.last_prompt_token_budget = budget
+    build_prompt.last_dropped_claim_ids = excluded_ids
+    build_prompt.last_compacted = bool(excluded_ids)
+    build_prompt.last_compaction_info = make_compaction_info(
+        messages, kept, excluded_reasons, kept_reasons)
+    return messages, kept, selection_trace
 
 
 def parse_model_json(content):
@@ -1043,14 +1467,10 @@ def validate_narrative(structured, claims_register, research, rules=None):
             elif has_bg:
                 p_warnings.append("fact paragraph %d uses background claim(s) only for context alongside reported facts" % idx)
             singles = [c for c in cited if c.get("verification_status") == "single_source_reporting"]
-            has_confirmed = any(c.get("verification_status") in ("confirmed_fact", "corroborated_reporting") for c in cited)
             if singles and not any(m in low for m in ATTRIBUTION_MARKERS):
-                if not has_confirmed:
-                    msg = "fact paragraph %d cites single-source reporting without attribution" % idx
-                    p_errors.append(msg)
-                    flags["status_rules_ok"] = False
-                else:
-                    p_warnings.append("fact paragraph %d cites single-source reporting without attribution" % idx)
+                msg = "fact paragraph %d cites single-source reporting without attribution" % idx
+                p_errors.append(msg)
+                flags["status_rules_ok"] = False
         elif kind == "background":
             if not cids:
                 msg = "background paragraph %d has no claim IDs" % idx
@@ -1457,6 +1877,29 @@ def _friendly_provider_error(exc):
     return "llm_error", "%s: %s" % (type(exc).__name__, exc)
 
 
+def _provider_error_code(exc):
+    body = getattr(exc, "body_preview", None)
+    if body:
+        try:
+            data = json.loads(body)
+            err = data.get("error") if isinstance(data, dict) else None
+            if isinstance(err, dict):
+                return err.get("code") or err.get("type")
+        except Exception:
+            pass
+    return None
+
+
+def _finalize_attempt_record(record):
+    missing = []
+    for key in ("request_id", "http_status", "finish_reason", "usage"):
+        value = record.get(key)
+        if value is None or (key == "usage" and not value):
+            missing.append(key)
+    record["missing_metadata"] = missing
+    return record
+
+
 def _provider_result_meta(provider, result, reasoning_effort, reasoning_format,
                           max_completion_tokens, temperature):
     meta = provider.describe()
@@ -1513,17 +1956,34 @@ def _clean_stale_outputs(story_dir, include_failure=True):
 
 def generate_narrative(research, claims_register, provider=None, provider_name=None,
                        max_model_attempts=2, log=None,
-                       reasoning_effort=None, max_completion_tokens=8192):
-    """Generate, validate and save the structured narrative. Fail closed on error."""
+                       reasoning_effort=None, max_completion_tokens=DEFAULT_MAX_COMPLETION_TOKENS,
+                       output_dir=None):
+    """Generate, validate and save the structured narrative. Fail closed on error.
+
+    output_dir isolates all generated artifacts for one run. When it is set,
+    no narrative, report, trace or diagnostic file is written to the repository
+    story directory.
+    """
     provider = provider or make_provider(provider_name)
     rules = _load_channel_rules()
     slug = research.get("slug")
-    story_dir = EDITORIAL_DIR / "stories" / slug
+    if output_dir:
+        story_dir = Path(output_dir)
+    else:
+        story_dir = EDITORIAL_DIR / "stories" / slug
     story_dir.mkdir(parents=True, exist_ok=True)
     narrative_path = story_dir / "narrative.json"
     script_path = story_dir / "script.txt"
 
     _clean_stale_outputs(story_dir, include_failure=True)
+
+    max_model_attempts = max(1, min(int(max_model_attempts or 1), MAX_MODEL_ATTEMPTS))
+    try:
+        requested_completion = int(max_completion_tokens) if max_completion_tokens is not None else DEFAULT_MAX_COMPLETION_TOKENS
+    except Exception:
+        requested_completion = DEFAULT_MAX_COMPLETION_TOKENS
+    requested_completion = max(1, min(requested_completion, MAX_COMPLETION_TOKENS))
+    prompt_token_budget = min(PROMPT_TOKEN_BUDGET, COMBINED_TOKEN_BUDGET - requested_completion)
 
     feedback = None
     previous_content = None
@@ -1532,7 +1992,9 @@ def generate_narrative(research, claims_register, provider=None, provider_name=N
     last_selection_trace = None
     last_selected_claims = []
     last_prompt_chars = None
+    last_compaction_info = {}
     attempted_calls = 0
+    attempt_history = []
     reasoning_effort = reasoning_effort or "low"
     reasoning_format = "hidden"
     temperature = 0.25
@@ -1544,41 +2006,155 @@ def generate_narrative(research, claims_register, provider=None, provider_name=N
                 attempts=attempts, provider_meta=provider_meta,
                 research=research, claims_register=claims_register,
                 selection_trace=last_selection_trace, error_details=error_details,
+                attempt_history=attempt_history,
             )
             write_json(story_dir / "failure-diagnostics.json", diag)
         except Exception:
             pass
 
+    def write_selection_trace(selection_trace, included_claims, prompt_chars,
+                              prompt_tokens, dropped_ids, compaction_info):
+        if selection_trace is None:
+            return
+        try:
+            info = compaction_info or {}
+            write_json(story_dir / "selection-trace.json", {
+                "schema_version": 1,
+                "generated_at": now_iso(),
+                "slug": slug,
+                "central_question": research.get("central_question"),
+                "selected_count": len(included_claims),
+                "selected_claim_ids": [c.get("claim_id") for c in included_claims],
+                "prompt_chars": prompt_chars,
+                "prompt_tokens_estimated": prompt_tokens,
+                "requested_completion_tokens": requested_completion,
+                "estimated_total_tokens": (prompt_tokens + requested_completion) if prompt_tokens is not None else None,
+                "compacted": bool(dropped_ids),
+                "dropped_claim_ids": dropped_ids,
+                "retained_count": info.get("retained_count"),
+                "excluded_count": info.get("excluded_count"),
+                "retained_claim_ids": info.get("retained_claim_ids"),
+                "excluded_claim_ids": info.get("excluded_claim_ids"),
+                "retained_reasons": info.get("retained_reasons"),
+                "excluded_reasons": info.get("excluded_reasons"),
+                "essential_claim_ids": info.get("essential_claim_ids"),
+                "essential_topics_covered": info.get("essential_topics_covered"),
+                "essential_topics_missing": info.get("essential_topics_missing"),
+                "recent_source": info.get("recent_source"),
+                "compaction": info,
+                "trace": selection_trace,
+            })
+        except Exception:
+            pass
+
     for attempt in range(1, max_model_attempts + 1):
-        messages, included_claims, selection_trace = build_prompt(
-            research, claims_register, rules=rules, feedback=feedback, attempt=attempt,
-            previous_content=previous_content,
-        )
+        try:
+            messages, included_claims, selection_trace = build_prompt(
+                research, claims_register, rules=rules, feedback=feedback, attempt=attempt,
+                previous_content=previous_content, prompt_token_budget=prompt_token_budget,
+            )
+        except NarrativeGenerationError as e:
+            last_selection_trace = getattr(build_prompt, "last_selection_trace", None)
+            last_prompt_chars = getattr(build_prompt, "last_prompt_chars", None)
+            prompt_tokens = getattr(build_prompt, "last_prompt_token_estimate", None)
+            dropped_ids = list(getattr(build_prompt, "last_dropped_claim_ids", []) or [])
+            kept_ids = list(getattr(build_prompt, "last_selected_claims", []) or [])
+            last_compaction_info = getattr(build_prompt, "last_compaction_info", None) or {}
+            last_selected_claims = [{"claim_id": cid} for cid in kept_ids]
+            write_selection_trace(last_selection_trace, last_selected_claims, last_prompt_chars,
+                                  prompt_tokens, dropped_ids, last_compaction_info)
+            attempt_record = {
+                "attempt": attempt,
+                "prompt_chars": last_prompt_chars,
+                "prompt_tokens_estimated": prompt_tokens,
+                "prompt_token_budget": prompt_token_budget,
+                "requested_completion_tokens": requested_completion,
+                "estimated_total_tokens": (prompt_tokens + requested_completion) if prompt_tokens is not None else None,
+                "selected_claim_count": len(kept_ids),
+                "selected_claim_ids": kept_ids,
+                "compacted": bool(dropped_ids),
+                "dropped_claim_ids": dropped_ids,
+                "http_status": None,
+                "request_id": None,
+                "finish_reason": None,
+                "usage": None,
+                "rate_limit": None,
+                "provider_error_code": None,
+                "validation_error_count": len(e.errors or [e.message]),
+                "validation_errors": _bound_diagnostic_errors(e.errors or [e.message]),
+                "outcome": e.kind,
+            }
+            attempt_history.append(_finalize_attempt_record(attempt_record))
+            meta = last_provider_meta or provider.describe()
+            fail_diagnostics(e.kind, e.message, e.errors or [e.message], attempt, meta, {
+                "prompt_token_budget": prompt_token_budget,
+                "requested_completion_tokens": requested_completion,
+                "compaction": last_compaction_info,
+            })
+            raise
         last_selected_claims = included_claims
+        last_compaction_info = getattr(build_prompt, "last_compaction_info", None) or {}
         last_prompt_chars = getattr(build_prompt, "last_prompt_chars", None)
+        if last_prompt_chars is None:
+            last_prompt_chars = estimate_prompt_chars(messages)
+        prompt_tokens_estimated = getattr(build_prompt, "last_prompt_token_estimate", None)
+        if prompt_tokens_estimated is None:
+            prompt_tokens_estimated = estimate_messages_tokens(messages)
+        estimated_total_tokens = prompt_tokens_estimated + requested_completion
+        dropped_ids = list(getattr(build_prompt, "last_dropped_claim_ids", []) or [])
+        attempt_record = {
+            "attempt": attempt,
+            "prompt_chars": last_prompt_chars,
+            "prompt_tokens_estimated": prompt_tokens_estimated,
+            "prompt_token_budget": prompt_token_budget,
+            "requested_completion_tokens": requested_completion,
+            "estimated_total_tokens": estimated_total_tokens,
+            "selected_claim_count": len(included_claims),
+            "selected_claim_ids": [c.get("claim_id") for c in included_claims],
+            "compacted": bool(dropped_ids),
+            "dropped_claim_ids": dropped_ids,
+            "http_status": None,
+            "request_id": None,
+            "finish_reason": None,
+            "usage": None,
+            "rate_limit": None,
+            "provider_error_code": None,
+            "validation_error_count": 0,
+            "validation_errors": [],
+            "outcome": "pending",
+        }
         if selection_trace is not None:
             last_selection_trace = selection_trace
-            try:
-                write_json(story_dir / "selection-trace.json", {
-                    "schema_version": 1,
-                    "generated_at": now_iso(),
-                    "slug": slug,
-                    "central_question": research.get("central_question"),
-                    "selected_count": len(included_claims),
-                    "selected_claim_ids": [c.get("claim_id") for c in included_claims],
-                    "prompt_chars": last_prompt_chars,
-                    "trace": selection_trace,
-                })
-            except Exception:
-                pass
+            write_selection_trace(selection_trace, included_claims, last_prompt_chars,
+                                  prompt_tokens_estimated, dropped_ids, last_compaction_info)
         if log:
-            log("LLM call attempt %d via %s (%s); %d selected claims; prompt chars=%s" % (
-                attempt, provider.provider_name, provider.model, len(included_claims), last_prompt_chars))
+            log("LLM call attempt %d via %s (%s); %d selected claims; prompt chars=%s; "
+                "est prompt tokens=%d; requested completion tokens=%d; est total tokens=%d; compacted=%s" % (
+                    attempt, provider.provider_name, provider.model, len(included_claims), last_prompt_chars,
+                    prompt_tokens_estimated, requested_completion, estimated_total_tokens, bool(dropped_ids)))
         attempted_calls = attempt
+        if prompt_tokens_estimated > prompt_token_budget or estimated_total_tokens > COMBINED_TOKEN_BUDGET:
+            msg = ("Request budget preflight failed: estimated prompt tokens %d (budget %d) and combined "
+                   "tokens %d (budget %d). No API call was made." % (
+                       prompt_tokens_estimated, prompt_token_budget,
+                       estimated_total_tokens, COMBINED_TOKEN_BUDGET))
+            attempt_record["outcome"] = "budget_exceeded"
+            attempt_record["error"] = _truncate_text(msg, MAX_DIAGNOSTIC_ERROR_CHARS)
+            attempt_history.append(_finalize_attempt_record(attempt_record))
+            meta = last_provider_meta or provider.describe()
+            fail_diagnostics("budget", msg, [msg], attempt, meta, {
+                "prompt_chars": last_prompt_chars,
+                "prompt_tokens_estimated": prompt_tokens_estimated,
+                "requested_completion_tokens": requested_completion,
+                "estimated_total_tokens": estimated_total_tokens,
+            })
+            raise NarrativeGenerationError(
+                msg, errors=[msg], attempts=attempt, provider=meta, kind="budget",
+            )
         try:
             result = provider.generate(
                 messages,
-                max_completion_tokens=max_completion_tokens,
+                max_completion_tokens=requested_completion,
                 temperature=temperature,
                 reasoning_effort=reasoning_effort,
                 reasoning_format=reasoning_format,
@@ -1587,6 +2163,17 @@ def generate_narrative(research, claims_register, provider=None, provider_name=N
             kind, message = _friendly_provider_error(e)
             last_provider_meta = _provider_error_meta(provider, e)
             last_provider_meta["error_kind"] = kind
+            if isinstance(e, LLMError):
+                attempt_record["http_status"] = getattr(e, "status", None) or getattr(e, "transport_status", None)
+                attempt_record["request_id"] = getattr(e, "request_id", None)
+                attempt_record["finish_reason"] = getattr(e, "finish_reason", None)
+                attempt_record["usage"] = getattr(e, "usage", None)
+                attempt_record["rate_limit"] = getattr(e, "rate_limit", None)
+                attempt_record["provider_error_code"] = _provider_error_code(e)
+                attempt_record["retry_after"] = getattr(e, "retry_after", None)
+            attempt_record["outcome"] = kind
+            attempt_record["error"] = _truncate_text(message, MAX_DIAGNOSTIC_ERROR_CHARS)
+            attempt_history.append(_finalize_attempt_record(attempt_record))
             full_message = "LLM call failed and no template fallback is allowed: " + message
             details = {}
             if isinstance(e, LLMError):
@@ -1602,12 +2189,24 @@ def generate_narrative(research, claims_register, provider=None, provider_name=N
 
         result_meta = _provider_result_meta(
             provider, result, reasoning_effort, reasoning_format,
-            max_completion_tokens, temperature,
+            requested_completion, temperature,
         )
         last_provider_meta = result_meta
         previous_content = result.get("content")
+        attempt_record.update({
+            "http_status": result_meta.get("transport_status"),
+            "request_id": result_meta.get("request_id"),
+            "finish_reason": result_meta.get("finish_reason"),
+            "usage": result_meta.get("usage"),
+            "rate_limit": result_meta.get("rate_limit"),
+            "model_returned": result_meta.get("model_returned"),
+        })
         if result.get("finish_reason") == "length":
             msg = "LLM output was truncated by the token budget; no complete script was written."
+            attempt_record["outcome"] = "token_limit"
+            attempt_record["validation_error_count"] = 1
+            attempt_record["validation_errors"] = ["finish_reason=length"]
+            attempt_history.append(_finalize_attempt_record(attempt_record))
             fail_diagnostics("token_limit", msg, ["finish_reason=length"], attempt, result_meta,
                              {"finish_reason": "length"})
             raise NarrativeGenerationError(
@@ -1618,7 +2217,12 @@ def generate_narrative(research, claims_register, provider=None, provider_name=N
             structured = parse_model_json(result.get("content"))
         except ValueError as e:
             last_errors = [str(e)]
-            feedback = ["The response was not valid JSON: %s. Return only the complete JSON object." % e]
+            attempt_record["outcome"] = "invalid_json"
+            attempt_record["validation_error_count"] = 1
+            attempt_record["validation_errors"] = _bound_diagnostic_errors([str(e)])
+            attempt_history.append(_finalize_attempt_record(attempt_record))
+            feedback = _bound_retry_feedback(
+                ["The response was not valid JSON: %s. Return only the complete JSON object." % e])
             if log:
                 log("attempt %d invalid JSON: %s" % (attempt, e))
             if attempt < max_model_attempts:
@@ -1635,12 +2239,19 @@ def generate_narrative(research, claims_register, provider=None, provider_name=N
                 pass
         if errors:
             last_errors = errors
-            feedback = _enrich_feedback(errors, structured, claims_register)
+            feedback = _bound_retry_feedback(_enrich_feedback(errors, structured, claims_register))
+            attempt_record["outcome"] = "validation_failed"
+            attempt_record["validation_error_count"] = len(errors)
+            attempt_record["validation_errors"] = _bound_diagnostic_errors(errors)
+            attempt_history.append(_finalize_attempt_record(attempt_record))
             if log:
                 log("attempt %d failed validation with %d error(s): %s" % (attempt, len(errors), errors[0]))
             if attempt < max_model_attempts:
                 time.sleep(min(30.0, max(0.0, float(os.environ.get("FOOTBALL_NARRATIVE_RETRY_DELAY", "30")))))
             continue
+
+        attempt_record["outcome"] = "accepted"
+        attempt_history.append(_finalize_attempt_record(attempt_record))
 
         # Success: enrich and persist provenance and reports.
         stats = extra["stats"]
@@ -1735,13 +2346,19 @@ def generate_narrative(research, claims_register, provider=None, provider_name=N
                 "register_file": "claims.json",
             },
             "generation_receipt": {
+                "compaction": last_compaction_info,
                 "prompt_chars": last_prompt_chars,
+                "prompt_tokens_estimated": attempt_history[-1].get("prompt_tokens_estimated") if attempt_history else None,
+                "prompt_token_budget": prompt_token_budget,
+                "requested_completion_tokens": requested_completion,
+                "estimated_total_tokens": attempt_history[-1].get("estimated_total_tokens") if attempt_history else None,
                 "selected_claim_count": len(last_selected_claims),
                 "selected_claim_ids": [c.get("claim_id") for c in last_selected_claims],
                 "requested_reasoning_effort": reasoning_effort,
                 "requested_reasoning_format": reasoning_format,
-                "max_completion_tokens": max_completion_tokens,
+                "max_completion_tokens": requested_completion,
                 "validation_attempts": attempt,
+                "attempt_history": attempt_history,
             },
         }
         write_json(narrative_path, narrative)

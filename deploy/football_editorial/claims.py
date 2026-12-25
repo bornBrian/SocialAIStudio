@@ -1,7 +1,10 @@
 """Claim extraction, classification, independent corroboration and contradiction checks."""
 
+import hashlib
+import json
 import re
 from collections import defaultdict
+from urllib.parse import urlparse
 
 from . import feeds
 from .common import (
@@ -14,6 +17,7 @@ from .common import (
     normalise_text,
     now_iso,
     overlap_coefficient,
+    parse_date,
     read_json,
     split_sentences,
     stem_tokens,
@@ -40,6 +44,428 @@ USABLE_STATUSES = (
     "background", "allegation", "opinion_analysis",
 )
 
+# Candidate core topics for the latest relevant Guardian full-text source.
+# These are only candidate filters; a claim must also pass source-text verification.
+ESSENTIAL_EVIDENCE_TOPICS = (
+    ("operations", ("cease", "suspend", "suspens", "fold", "dead", "shut", "collapse", "scrap", "2027", "end")),
+    ("payroll", ("payroll", "wage", "unpaid", "salary", "salaries", "pay", "paid")),
+    ("tryout", ("tryout", "try-out", "trial")),
+    ("ownership_investment", ("ownership", "owner", "invest", "negotiat", "stake", "sale", "sold",
+                               "brand", "intellectual property", "takeover", "bid")),
+    ("owner_identity", ("owner", "ownership", "deputy mayor")),
+    ("coach_dismissal", ("head coach", "coach", "manager", "fire", "firing", "fired", "dismiss", "sack")),
+    ("statement_resignation", ("statement", "resign", "spokesperson", "comment", "publicly",
+                               "instagram", "linkedin", "sporting director", "executive")),
+    ("season_context", ("inaugural", "campaign", "season", "usl", "league one", "debut", "fan", "home",
+                        "field", "turnover", "staff", "intern", "plan")),
+)
+TOPIC_RANK = {name: idx for idx, (name, _terms) in enumerate(ESSENTIAL_EVIDENCE_TOPICS)}
+
+EVIDENCE_CLASSIFICATIONS = (
+    "directly_supported", "attributed_reporting", "historical_context", "allegation", "unsupported",
+    "provenance_mismatch",
+)
+
+
+def _evidence_norm(text):
+    value = normalise_text(text)
+    value = value.replace("\u2019", "'").replace("\u2018", "'")
+    value = value.replace("\u201c", '"').replace("\u201d", '"')
+    value = value.replace("\u2013", "-").replace("\u2014", "-")
+    return re.sub(r"\s+", " ", value).strip()
+
+
+def _canonical_host(url):
+    try:
+        host = (urlparse(str(url or "")).netloc or "").lower().split("@")[-1]
+        return host.split(":")[0]
+    except Exception:
+        return ""
+
+
+def _normalize_url(url):
+    raw = str(url or "").strip()
+    if not raw:
+        return ""
+    try:
+        parsed = urlparse(raw)
+    except Exception:
+        return raw.rstrip("/")
+    if not parsed.scheme or not parsed.netloc:
+        return raw.rstrip("/")
+    scheme = parsed.scheme.lower()
+    host = (parsed.hostname or "").lower()
+    try:
+        port = parsed.port
+    except Exception:
+        port = None
+    if port and not ((scheme == "http" and port == 80) or (scheme == "https" and port == 443)):
+        host = "%s:%s" % (host, port)
+    path = re.sub(r"/+", "/", parsed.path or "")
+    if path != "/":
+        path = path.rstrip("/")
+    normalized = "%s://%s%s" % (scheme, host, path)
+    if parsed.query:
+        normalized += "?" + parsed.query
+    return normalized
+
+
+def _normalize_publisher(value):
+    return " ".join(str(value or "").split()).casefold()
+
+
+def _normalize_date(value):
+    raw = str(value or "").strip()
+    if not raw:
+        return ""
+    match = re.match(r"^(\d{4}-\d{2}-\d{2})", raw)
+    if match:
+        return match.group(1)
+    try:
+        parsed = parse_date(raw)
+    except Exception:
+        parsed = None
+    if parsed is not None:
+        return parsed.date().isoformat()
+    return raw.casefold()
+
+
+def research_fingerprint(research):
+    """Deterministic identity of one research generation."""
+    payload = {
+        "slug": (research or {}).get("slug"),
+        "generated_at": (research or {}).get("generated_at"),
+        "sources": sorted([
+            [
+                s.get("source_id"), s.get("url"), s.get("publisher"),
+                s.get("published_date"), s.get("source_tier"), bool(s.get("has_full_text")),
+            ]
+            for s in ((research or {}).get("sources") or [])
+        ], key=lambda item: str(item[0])),
+    }
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
+
+
+def validate_claim_provenance(claim, source):
+    """Compare claim provenance with its resolved research source record.
+
+    Returns (ok, reason). Never copies source metadata onto a claim.
+    """
+    if not isinstance(claim, dict):
+        return False, "missing_source_record"
+    source_id = str(claim.get("source_id") or "").strip()
+    if not source_id:
+        return False, "missing_source_record"
+    if not isinstance(source, dict) or not source:
+        return False, "missing_source_record"
+    if source.get("_provenance_failure"):
+        return False, str(source.get("_provenance_failure"))
+    source_record_id = str(source.get("source_id") or "").strip()
+    if source_record_id and source_record_id != source_id:
+        return False, "unknown_source_id"
+    if str(source.get("fetch_status") or "").lower() in ("error", "failed", "blocked", "unavailable"):
+        return False, "source_status_invalid"
+    direct_status = str(source.get("direct_fetch_status") or "").upper()
+    if "403" in direct_status and (
+            str(source.get("fetch_status") or "").lower() == "ok"
+            or str(source.get("url_resolution") or "").lower() == "direct"):
+        return False, "direct_403_misrepresented_as_direct_success"
+    recovery_url = _normalize_url(source.get("recovery_url"))
+    if recovery_url:
+        retrieval_url = _normalize_url(source.get("text_retrieval_url"))
+        if not retrieval_url or retrieval_url != recovery_url:
+            return False, "recovery_retrieval_url_missing"
+        if not str(source.get("retrieval_method") or "").strip():
+            return False, "recovery_method_missing"
+        if not str(source.get("recovery_limitation") or "").strip():
+            return False, "recovery_limitation_missing"
+        if retrieval_url == _normalize_url(source.get("url") or source.get("canonical_url")):
+            return False, "recovery_url_matches_canonical_url"
+    source_url = _normalize_url(source.get("url") or source.get("canonical_url"))
+    claim_url = _normalize_url(claim.get("source_url") or claim.get("canonical_url"))
+    if not source_url or not claim_url or source_url != claim_url:
+        return False, "provenance_url_mismatch"
+    source_publisher = _normalize_publisher(source.get("publisher"))
+    claim_publisher = _normalize_publisher(claim.get("publisher"))
+    if not source_publisher or not claim_publisher or source_publisher != claim_publisher:
+        return False, "provenance_publisher_mismatch"
+    source_date = _normalize_date(source.get("published_date"))
+    claim_date = _normalize_date(claim.get("publication_date"))
+    if not source_date or not claim_date or source_date != claim_date:
+        return False, "provenance_date_mismatch"
+    return True, None
+
+
+def _passage_identity(text):
+    return "PASS-" + hashlib.sha256(_evidence_norm(text).encode("utf-8")).hexdigest()[:16]
+
+
+def stable_claim_identity(canonical_url, passage_text, claim_text):
+    """Deterministic claim identity from source URL, passage and claim content."""
+    payload = "|".join([
+        _normalize_url(canonical_url),
+        _passage_identity(passage_text),
+        _evidence_norm(claim_text),
+    ])
+    return "CLM-" + hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+
+
+def _find_supporting_passage_text(source, claim_text):
+    norm_claim = _evidence_norm(claim_text)
+    if not norm_claim or not isinstance(source, dict):
+        return ""
+    for passage in source.get("excerpts") or []:
+        for sentence in split_sentences(passage):
+            cleaned = _clean_sentence(sentence)
+            if norm_claim in _evidence_norm(cleaned):
+                return cleaned
+    return ""
+
+def _source_strong_relevance(research, source):
+    strong_terms = [normalise_text(t).strip() for t in (research.get("strong_terms") or []) if str(t).strip()]
+    if not strong_terms:
+        return True
+    haystack = _evidence_norm(" ".join([
+        str(source.get("title") or ""),
+        " ".join(source.get("excerpts") or []),
+    ]))
+    hits = [t for t in dict.fromkeys(strong_terms) if t in haystack]
+    needed = max(1, min(2, len(set(strong_terms))))
+    return len(hits) >= needed
+
+
+def resolve_latest_relevant_source(research):
+    """Resolve the latest relevant Guardian full-text source from research metadata.
+
+    Relevance uses research strong terms (subject terms), not claim keywords.
+    An unrelated newer Guardian or non-Guardian article is excluded.
+    """
+    sources = research.get("sources") or []
+    full_text = [
+        s for s in sources
+        if s.get("source_id") and s.get("has_full_text") and s.get("source_tier") != "encyclopedia"
+    ]
+    guardian = [s for s in full_text if _canonical_host(s.get("url")) in ("theguardian.com", "www.theguardian.com")]
+    pool = guardian or full_text
+    relevant = [s for s in pool if _source_strong_relevance(research, s)]
+    if relevant:
+        pool = relevant
+    elif research.get("strong_terms"):
+        pool = []
+    basis = "guardian_full_text_latest" if guardian and pool else "latest_full_text_fallback"
+    dates = [s.get("published_date") for s in pool if s.get("published_date")]
+    if not dates:
+        return {
+            "source_ids": [], "basis": "none", "publication_date": None,
+            "canonical_domain": "theguardian.com" if guardian else None,
+            "source_text_available": False,
+        }
+    latest = max(dates)
+    source_ids = sorted({s["source_id"] for s in pool if s.get("published_date") == latest})
+    source_text_available = any(
+        bool(s.get("excerpts")) for s in pool
+        if s["source_id"] in source_ids
+    )
+    return {
+        "source_ids": source_ids,
+        "basis": basis,
+        "publication_date": latest,
+        "canonical_domain": "theguardian.com" if guardian else None,
+        "source_text_available": source_text_available,
+    }
+
+
+def _claim_topics(text):
+    haystack = _evidence_norm(text)
+    matched = []
+    for topic, terms in ESSENTIAL_EVIDENCE_TOPICS:
+        for term in terms:
+            if re.search(r"(?<![a-z0-9])" + re.escape(term) + r"[a-z]*(?![a-z0-9])", haystack):
+                matched.append(topic)
+                break
+    return matched
+
+
+def _historical_context(text, publication_date):
+    low = _evidence_norm(text)
+    if re.search(r"\b(?:on\s+two\s+other\s+occasions|two\s+other\s+occasions|have\s+folded|had\s+folded|"
+                 r"folded\s+again|folded\s+on|original\s+incarnation|nasl\s+returned|co-founded|cofounded)\b", low):
+        return True
+    try:
+        pub_year = int(str(publication_date or "")[:4])
+    except Exception:
+        pub_year = None
+    years = [int(y) for y in re.findall(r"\b(19\d{2}|20\d{2})\b", text or "")]
+    if pub_year and any(y <= pub_year - 2 for y in years):
+        return True
+    return False
+
+
+def verify_claim_evidence(claim, source):
+    """Verify one claim sentence against its source passage and classify it.
+
+    A keyword match never verifies a claim. Provenance must match the resolved
+    source record before any evidence check. The complete claim sentence must
+    appear in a full-text source excerpt, and the source must have metadata.
+    """
+    claim_text = str(claim.get("claim") or "").strip()
+    record = {
+        "claim_id": claim.get("claim_id"),
+        "stable_claim_id": claim.get("stable_claim_id"),
+        "complete_claim_sentence": claim_text,
+        "source_id": claim.get("source_id"),
+        "canonical_url": claim.get("source_url"),
+        "publisher": claim.get("publisher"),
+        "publication_date": claim.get("publication_date"),
+        "evidence_status": claim.get("verification_status"),
+        "supporting_passage": None,
+        "classification": "unsupported",
+        "provenance_valid": False,
+        "provenance_reason": None,
+        "text_retrieval_url": source.get("text_retrieval_url") or source.get("url") if isinstance(source, dict) else None,
+        "retrieval_method": source.get("retrieval_method") or "direct_http_fetch" if isinstance(source, dict) else None,
+        "recovery_limitation": source.get("recovery_limitation") if isinstance(source, dict) else None,
+        "supported": False,
+        "essential": False,
+        "essential_topics": [],
+        "reason": "unsupported",
+        "attribution_required": False,
+        "fact_use_allowed": True,
+    }
+    record["essential_topics"] = _claim_topics(claim_text)
+    provenance_ok, provenance_reason = validate_claim_provenance(claim, source)
+    record["provenance_valid"] = provenance_ok
+    record["provenance_reason"] = provenance_reason
+    if not provenance_ok:
+        record["classification"] = "provenance_mismatch"
+        record["reason"] = provenance_reason or "provenance_mismatch"
+        record["fact_use_allowed"] = False
+        return record
+    if not claim_text:
+        record["reason"] = "missing_claim_text"
+        record["fact_use_allowed"] = False
+        return record
+    if not source.get("has_full_text") or source.get("source_tier") == "encyclopedia":
+        record["reason"] = "missing_source_text"
+        record["fact_use_allowed"] = False
+        return record
+    passages = [str(p) for p in (source.get("excerpts") or []) if str(p).strip()]
+    if not passages:
+        record["reason"] = "missing_source_text"
+        record["fact_use_allowed"] = False
+        return record
+    norm_claim = _evidence_norm(claim_text)
+    supporting = None
+    for passage in passages:
+        if norm_claim and norm_claim in _evidence_norm(passage):
+            supporting = passage
+            break
+    if supporting is None:
+        record["reason"] = "claim_not_in_source_text"
+        record["fact_use_allowed"] = False
+        return record
+    record["supporting_passage"] = supporting
+    status = str(claim.get("verification_status") or "")
+    low = _evidence_norm(claim_text)
+    classification = "directly_supported"
+    if _historical_context(claim_text, claim.get("publication_date")):
+        classification = "historical_context"
+    elif status == "allegation" or re.search(
+        r"\b(?:alleged|allegedly|sources said|sources told|according to sources|reportedly|unconfirmed)\b", low
+    ):
+        classification = "allegation"
+    elif re.search(
+        r"\b(?:sources close to|sources familiar|sources briefed|one source said|a source said|"
+        r"told the guardian|statement to the guardian|said in a statement|writing on (?:his|her|their) linkedin|"
+        r"characterized|according to|reportedly)\b", low
+    ):
+        classification = "attributed_reporting"
+    elif status == "opinion_analysis":
+        classification = "unsupported"
+        record["reason"] = "opinion_analysis"
+        record["fact_use_allowed"] = False
+        return record
+    record["classification"] = classification
+    record["supported"] = True
+    record["reason"] = classification
+    record["attribution_required"] = classification in ("attributed_reporting", "allegation")
+    record["fact_use_allowed"] = classification not in ("allegation", "historical_context")
+    record["essential_topics"] = _claim_topics(claim_text)
+    topics = record["essential_topics"]
+    source_ids = set(source.get("_resolved_source_ids") or [])
+    speculative = bool(re.search(r"\b(?:it remains to be seen|whether someone else|unclear whether)\b", low))
+    if topics and speculative:
+        record["reason"] = "speculative_context"
+        record["essential"] = False
+        record["fact_use_allowed"] = False
+    elif topics and classification in ("directly_supported", "attributed_reporting", "allegation"):
+        if not source_ids or claim.get("source_id") in source_ids:
+            record["essential"] = True
+    return record
+
+
+def identify_verified_essential_claims(research, claims_register):
+    """Identify verified essential claims before any selector cap.
+
+    Returns full records for the latest relevant source; only claims that pass
+    source-text verification and are not historical context can be essential.
+    """
+    resolved = resolve_latest_relevant_source(research)
+    sources_by_id = {s.get("source_id"): s for s in (research.get("sources") or [])}
+    resolved_ids = set(resolved.get("source_ids") or [])
+    claims = list((claims_register or {}).get("claims") or [])
+    provenance_failures = []
+    for claim in claims:
+        source_id = str(claim.get("source_id") or "").strip()
+        if not source_id:
+            source = {"_provenance_failure": "missing_source_record"}
+        elif source_id not in sources_by_id:
+            source = {"_provenance_failure": "unknown_source_id"}
+        else:
+            source = sources_by_id[source_id]
+        provenance_ok, provenance_reason = validate_claim_provenance(claim, source)
+        if not provenance_ok:
+            provenance_failures.append({
+                "claim_id": claim.get("claim_id"),
+                "source_id": claim.get("source_id"),
+                "classification": "provenance_mismatch",
+                "reason": provenance_reason,
+                "essential": False,
+                "fact_use_allowed": False,
+            })
+    recent_claims = [c for c in claims if c.get("source_id") in resolved_ids]
+    records = []
+    for claim in recent_claims:
+        source = dict(sources_by_id.get(claim.get("source_id")) or {})
+        source["_resolved_source_ids"] = sorted(resolved_ids)
+        records.append(verify_claim_evidence(claim, source))
+    verified_essential = [r for r in records if r.get("essential")]
+    reclassified = [
+        r for r in records
+        if r.get("supported") and r.get("classification") == "historical_context" and r.get("essential_topics")
+    ]
+    rejected = [
+        r for r in records
+        if not r.get("supported") and r.get("essential_topics")
+    ]
+    missing_source_text = bool(
+        (not resolved.get("source_text_available")) or
+        any(r.get("reason") == "missing_source_text" for r in records)
+    )
+    return {
+        "resolved_source": resolved,
+        "records": records,
+        "provenance_failures": provenance_failures,
+        "verified_essential_claims": verified_essential,
+        "essential_claim_ids": [r["claim_id"] for r in verified_essential],
+        "reclassified_claims": reclassified,
+        "rejected_claims": rejected,
+        "missing_source_text": missing_source_text,
+        "topic_candidate_count": sum(1 for r in records if r.get("essential_topics")),
+    }
+
 GENERIC_CLAIM_TOKENS = {
     "club", "clubs", "football", "soccer", "player", "players", "team", "teams", "season", "match",
     "matches", "game", "games", "league", "leagues", "year", "time", "new", "first", "last", "one",
@@ -59,6 +485,8 @@ def _clean_sentence(sentence):
 def _is_factual_sentence(sentence):
     words = sentence.split()
     if len(words) < 8 or len(words) > 52:
+        return False
+    if sentence.lstrip().startswith("("):
         return False
     if sentence.endswith("?"):
         return False
@@ -386,6 +814,7 @@ def build_claims(research, log=None):
             event_date, event_basis = _event_date_in_claim(sentence, source.get("published_date"))
             claim = {
                 "claim_id": "",
+                "stable_claim_id": stable_claim_identity(source.get("url"), sentence, sentence),
                 "claim": sentence,
                 "source_id": source["source_id"],
                 "source_title": source.get("title", ""),
@@ -575,6 +1004,7 @@ def build_claims(research, log=None):
         "generated_at": now_iso(),
         "slug": slug,
         "topic": research.get("topic"),
+        "research_fingerprint": research_fingerprint(research),
         "total_claims": len(claims),
         "status_counts": dict(counts),
         "verification_status_definitions": status_schema,
@@ -582,7 +1012,11 @@ def build_claims(research, log=None):
         "claims_with_contradictory_evidence": sum(1 for c in claims if c["contradictory_evidence"]),
         "corroborated_publishers": corroborated_publishers,
     }
-    work_register = dict(meta, schema_version=3, claims=claims)
+    evidence_analysis = identify_verified_essential_claims(research, {"claims": claims})
+    meta["verified_essential_claim_ids"] = evidence_analysis["essential_claim_ids"]
+    meta["verified_essential_source"] = evidence_analysis["resolved_source"]
+    work_register = dict(meta, schema_version=3, claims=claims,
+                         verified_essential_evidence=evidence_analysis)
     # Persisted register: no copied source sentences; only metadata, status and keywords.
     persisted_claims = []
     for c in claims:
@@ -597,6 +1031,7 @@ def build_claims(research, log=None):
     }
     story_dir = EDITORIAL_DIR / "stories" / slug
     write_json(work_file(slug, "claims.json"), work_register)
+    write_json(work_file(slug, "verified-essential-evidence.json"), evidence_analysis)
     write_json(story_dir / "claims.json", persisted_register)
 
     # Human-readable register report (metadata only; no copied claim sentences).
@@ -645,6 +1080,276 @@ def build_claims(research, log=None):
     if log:
         log("claims: %d total; %s" % (len(claims), ", ".join("%s=%d" % (k, v) for k, v in counts.items())))
     return work_register
+
+
+def _claim_has_complete_sentence(claim):
+    if not isinstance(claim, dict):
+        return False
+    text = claim.get("claim")
+    if not isinstance(text, str):
+        return False
+    stripped = text.strip()
+    words = stripped.split()
+    is_headline = bool(
+        claim.get("is_headline")
+        or claim.get("evidence_basis") == "headline_only"
+        or claim.get("source_tier") == "headline_aggregator"
+    )
+    if is_headline:
+        return len(words) >= 3
+    if len(words) < 4:
+        return False
+    # A keyword list copied into the claim field is not a complete sentence.
+    keywords = claim.get("claim_keywords") or []
+    if keywords and normalise_text(stripped) == normalise_text(" ".join(str(k) for k in keywords)):
+        return False
+    return True
+
+
+def claim_register_validation_problems(research, claims_register,
+                                       require_full_text_support=True,
+                                       require_fingerprint=False):
+    """Return hard precondition failures for a narrative claim register.
+
+    Every claim must carry a complete sentence, a valid source ID and matching
+    provenance. Full-text claims must also appear in actual source text.
+    Keyword-only persisted claims fail with missing_complete_claim_sentence.
+    """
+    problems = []
+    if not isinstance(claims_register, dict):
+        return [{"claim_id": None, "source_id": None, "reason": "missing_claim_register"}]
+    if require_fingerprint:
+        expected = research_fingerprint(research)
+        if claims_register.get("research_fingerprint") != expected:
+            problems.append({
+                "claim_id": None, "source_id": None, "reason": "stale_claim_register",
+                "expected_research_fingerprint": expected,
+                "actual_research_fingerprint": claims_register.get("research_fingerprint"),
+            })
+    claims = claims_register.get("claims")
+    if claims is None:
+        return problems + [{"claim_id": None, "source_id": None, "reason": "missing_claim_register"}]
+    if not isinstance(claims, list):
+        return problems + [{"claim_id": None, "source_id": None, "reason": "invalid_claim_register"}]
+    sources_by_id = {s.get("source_id"): s for s in (research.get("sources") or [])}
+    seen_ids = set()
+    for claim in claims:
+        if not isinstance(claim, dict):
+            problems.append({"claim_id": None, "source_id": None, "reason": "invalid_claim_record"})
+            continue
+        claim_id = claim.get("claim_id")
+        base = {"claim_id": claim_id, "source_id": claim.get("source_id")}
+        if claim_id in seen_ids:
+            problems.append(dict(base, reason="duplicate_claim_id"))
+        seen_ids.add(claim_id)
+        if not _claim_has_complete_sentence(claim):
+            problems.append(dict(base, reason="missing_complete_claim_sentence"))
+        source_id = str(claim.get("source_id") or "").strip()
+        if not source_id:
+            problems.append(dict(base, reason="missing_source_record"))
+            continue
+        source = sources_by_id.get(source_id)
+        if source is None:
+            problems.append(dict(base, reason="unknown_source_id"))
+            continue
+        provenance_ok, provenance_reason = validate_claim_provenance(claim, source)
+        if not provenance_ok:
+            problems.append(dict(base, reason=provenance_reason or "provenance_mismatch"))
+            continue
+        if not require_full_text_support:
+            continue
+        tier = source.get("source_tier")
+        passages = [str(p) for p in (source.get("excerpts") or []) if str(p).strip()]
+        if tier == "encyclopedia":
+            if not passages:
+                problems.append(dict(base, reason="missing_source_text"))
+            continue
+        if not source.get("has_full_text"):
+            if tier != "headline_aggregator" and not claim.get("is_headline"):
+                problems.append(dict(base, reason="missing_source_text"))
+            continue
+        if not passages:
+            problems.append(dict(base, reason="missing_source_text"))
+            continue
+        norm_claim = _evidence_norm(claim.get("claim") or "")
+        if norm_claim and not any(norm_claim in _evidence_norm(p) for p in passages):
+            problems.append(dict(base, reason="claim_not_in_source_text"))
+    return problems
+
+
+def claim_register_matches_research(claims_register, research):
+    """Return True only when a claim register belongs to this research package
+    and passes complete-sentence, provenance and source-text preconditions."""
+    if not isinstance(claims_register, dict) or not claims_register.get("claims"):
+        return False
+    if not claim_register_matches_generation(claims_register, research):
+        return False
+    return not claim_register_validation_problems(research, claims_register)
+
+
+def claim_register_matches_generation(claims_register, research):
+    """Return True when the register fingerprint matches this research generation."""
+    if not isinstance(claims_register, dict) or not isinstance(research, dict):
+        return False
+    expected = research_fingerprint(research)
+    if claims_register.get("research_fingerprint") != expected:
+        return False
+    r_gen = research.get("generated_at")
+    c_gen = claims_register.get("generated_at")
+    if r_gen and c_gen and str(c_gen) < str(r_gen):
+        return False
+    return True
+
+
+def reconcile_claim_registers(old_package, research, claims_register):
+    """Reconcile an old evidence package with the current working register.
+
+    Matching uses stable identity (source URL, passage identity, claim content).
+    Two different claims are never mapped to one identity silently.
+    """
+    old_package = old_package or {}
+    sources_by_id = {s.get("source_id"): s for s in (research.get("sources") or [])}
+    recovery = old_package.get("recovery") or {}
+    old_claims = list(old_package.get("all_recovered_source_claims") or [])
+    current_claims = list((claims_register or {}).get("claims") or [])
+    old_passages = old_package.get("source_passages") or []
+    passage_id_by_text = {}
+    for passage in old_passages:
+        passage_id_by_text.setdefault(_evidence_norm(passage.get("text")), passage.get("passage_id"))
+
+    analysis = identify_verified_essential_claims(research, claims_register)
+    records_by_id = {r.get("claim_id"): r for r in analysis.get("records") or []}
+
+    def current_stable_id(claim):
+        source = sources_by_id.get(claim.get("source_id")) or {}
+        claim_text = claim.get("claim") or ""
+        passage_text = _find_supporting_passage_text(source, claim_text) or claim_text
+        return stable_claim_identity(
+            claim.get("source_url") or source.get("url"), passage_text, claim_text,
+        )
+
+    current_by_stable = defaultdict(list)
+    for claim in current_claims:
+        current_by_stable[current_stable_id(claim)].append(claim)
+
+    collisions = []
+    for stable_id, claims in current_by_stable.items():
+        if len(claims) > 1:
+            collisions.append({
+                "stable_claim_id": stable_id,
+                "current_claim_ids": [c.get("claim_id") for c in claims],
+                "reason": "multiple_current_claims_share_stable_identity",
+            })
+
+    mappings = []
+    unresolved = []
+    matched_stable_ids = set()
+    for old_claim in old_claims:
+        old_id = old_claim.get("claim_id")
+        old_text = old_claim.get("complete_claim_sentence") or old_claim.get("claim") or ""
+        old_url = old_claim.get("canonical_url") or old_claim.get("source_url") or recovery.get("original_url")
+        old_passage_text = old_claim.get("supporting_passage") or old_text
+        stable_id = stable_claim_identity(old_url, old_passage_text, old_text)
+        matches = current_by_stable.get(stable_id) or []
+        mapping = {
+            "old_package_claim_id": old_id,
+            "current_working_claim_id": None,
+            "stable_identity": stable_id,
+            "source_id": None,
+            "matching_result": "unresolved",
+            "classification": old_claim.get("classification"),
+            "current_evidence_classification": None,
+            "current_essential": False,
+        }
+        if not matches:
+            mapping["matching_result"] = "unmatched_old_claim"
+            unresolved.append(dict(mapping, reason="no_current_claim_with_stable_identity"))
+            mappings.append(mapping)
+            continue
+        if len(matches) > 1:
+            mapping["matching_result"] = "ambiguous_multiple_matches"
+            mapping["candidate_current_claim_ids"] = [c.get("claim_id") for c in matches]
+            unresolved.append(dict(mapping, reason="multiple_current_claims_share_stable_identity"))
+            mappings.append(mapping)
+            continue
+        current = matches[0]
+        record = records_by_id.get(current.get("claim_id"))
+        mapping.update({
+            "current_working_claim_id": current.get("claim_id"),
+            "stable_identity": stable_id,
+            "source_id": current.get("source_id"),
+            "matching_result": "matched",
+            "current_evidence_classification": (record or {}).get("classification"),
+            "current_essential": bool((record or {}).get("essential")),
+            "current_complete_claim_sentence": current.get("claim"),
+        })
+        mappings.append(mapping)
+        matched_stable_ids.add(stable_id)
+
+    old_stable_ids = {
+        stable_claim_identity(
+            c.get("canonical_url") or c.get("source_url") or recovery.get("original_url"),
+            c.get("supporting_passage") or c.get("complete_claim_sentence") or "",
+            c.get("complete_claim_sentence") or "",
+        )
+        for c in old_claims
+    }
+    package_url = _normalize_url(recovery.get("original_url"))
+    new_claims = []
+    for claim in current_claims:
+        stable_id = current_stable_id(claim)
+        if stable_id in old_stable_ids:
+            continue
+        if package_url and _normalize_url(claim.get("source_url")) != package_url:
+            continue
+        record = records_by_id.get(claim.get("claim_id"))
+        if record is None:
+            source = sources_by_id.get(claim.get("source_id")) or {}
+            record = verify_claim_evidence(claim, source)
+        normalized_text = _evidence_norm(claim.get("claim") or "")
+        new_claims.append({
+            "current_working_claim_id": claim.get("claim_id"),
+            "stable_claim_id": stable_id,
+            "source_id": claim.get("source_id"),
+            "old_package_passage_id": passage_id_by_text.get(normalized_text),
+            "old_package_claim_id": None,
+            "claim": claim.get("claim"),
+            "source_url": claim.get("source_url"),
+            "publisher": claim.get("publisher"),
+            "publication_date": claim.get("publication_date"),
+            "evidence_excerpt": claim.get("evidence_excerpt"),
+            "verification_status": claim.get("verification_status"),
+            "evidence_classification": record.get("classification"),
+            "essential": bool(record.get("essential")),
+            "fact_use_allowed": bool(record.get("fact_use_allowed")),
+            "attribution_required": bool(record.get("attribution_required")),
+        })
+
+    return {
+        "schema_version": 1,
+        "generated_at": now_iso(),
+        "research_slug": (research or {}).get("slug"),
+        "research_generated_at": (research or {}).get("generated_at"),
+        "research_fingerprint": research_fingerprint(research),
+        "source": {
+            "source_id": recovery.get("source_id"),
+            "canonical_url": recovery.get("original_url"),
+            "publisher": recovery.get("publisher"),
+            "publication_date": recovery.get("publication_date"),
+        },
+        "old_package_claim_count": len(old_claims),
+        "current_register_claim_count": len(current_claims),
+        "summary": {
+            "matched": sum(1 for m in mappings if m["matching_result"] == "matched"),
+            "unresolved": len(unresolved),
+            "new_claims": len(new_claims),
+            "collisions": len(collisions),
+        },
+        "mappings": mappings,
+        "new_claims": new_claims,
+        "unresolved": unresolved,
+        "collisions": collisions,
+    }
 
 
 def load_claims(slug):

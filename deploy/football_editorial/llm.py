@@ -5,6 +5,7 @@ pipeline can stop and fail closed. Tokens are never logged.
 """
 
 import json
+import math
 import os
 import subprocess
 import time
@@ -13,6 +14,61 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
+
+
+# Conservative Groq request budgeting (free tier reports 8,000 tokens per minute).
+# No tokenizer dependency is used: English tokenizers average about 4 characters
+# per token, so 3.5 characters per token adds a safety margin, plus a fixed
+# per-message overhead. The combined budget leaves 800 tokens of headroom.
+COMBINED_TOKEN_BUDGET = 7200
+PROMPT_TOKEN_BUDGET = 3000
+DEFAULT_MAX_COMPLETION_TOKENS = 4096
+MAX_COMPLETION_TOKENS = 4096
+TOKEN_ESTIMATE_CHARS_PER_TOKEN = 3.5
+MESSAGE_OVERHEAD_TOKEN_ESTIMATE = 4
+
+
+def _message_text(content):
+    if isinstance(content, list):
+        parts = []
+        for part in content:
+            if isinstance(part, dict):
+                parts.append(str(part.get("text") or ""))
+            else:
+                parts.append(str(part))
+        return "".join(parts)
+    return str(content or "")
+
+
+def estimate_prompt_chars(messages):
+    return sum(len(_message_text(m.get("content"))) for m in messages or [])
+
+
+def estimate_messages_tokens(messages):
+    """Conservative prompt-token estimate without a heavyweight tokenizer."""
+    total = 0
+    for message in messages or []:
+        text = _message_text(message.get("content"))
+        if text:
+            total += int(math.ceil(len(text) / TOKEN_ESTIMATE_CHARS_PER_TOKEN))
+        total += MESSAGE_OVERHEAD_TOKEN_ESTIMATE
+    return total
+
+
+def request_budget_info(messages, max_completion_tokens=None, max_tokens=DEFAULT_MAX_COMPLETION_TOKENS):
+    completion = max_completion_tokens if max_completion_tokens is not None else max_tokens
+    try:
+        completion = int(completion)
+    except Exception:
+        completion = DEFAULT_MAX_COMPLETION_TOKENS
+    prompt_chars = estimate_prompt_chars(messages)
+    prompt_tokens = estimate_messages_tokens(messages)
+    return {
+        "prompt_chars": prompt_chars,
+        "prompt_tokens_estimated": prompt_tokens,
+        "requested_completion_tokens": completion,
+        "estimated_total_tokens": prompt_tokens + completion,
+    }
 
 
 class LLMError(RuntimeError):
@@ -227,6 +283,28 @@ class OpenAICompatibleProvider:
         url = _endpoint_url(self.endpoint)
         self.endpoint = url
         self.host = _endpoint_host(url)
+        budget = request_budget_info(messages, max_completion_tokens, max_tokens)
+        if budget["prompt_tokens_estimated"] > PROMPT_TOKEN_BUDGET:
+            raise LLMError(
+                "budget",
+                "Refusing to send an over-budget request: estimated prompt tokens %d exceed the prompt budget %d."
+                % (budget["prompt_tokens_estimated"], PROMPT_TOKEN_BUDGET),
+                attempts=0,
+            )
+        if budget["requested_completion_tokens"] > MAX_COMPLETION_TOKENS:
+            raise LLMError(
+                "budget",
+                "Refusing to send an over-budget request: requested completion tokens %d exceed the completion budget %d."
+                % (budget["requested_completion_tokens"], MAX_COMPLETION_TOKENS),
+                attempts=0,
+            )
+        if budget["estimated_total_tokens"] > COMBINED_TOKEN_BUDGET:
+            raise LLMError(
+                "budget",
+                "Refusing to send an over-budget request: estimated total %d tokens exceed the combined budget %d."
+                % (budget["estimated_total_tokens"], COMBINED_TOKEN_BUDGET),
+                attempts=0,
+            )
         if max_completion_tokens is not None:
             payload = {
                 "model": self.model,
@@ -267,6 +345,16 @@ class OpenAICompatibleProvider:
                     "body_preview": getattr(e, "body_preview", None),
                     "model_returned": getattr(e, "model_returned", None),
                 }
+                if e.status == 413:
+                    # The request itself is too large. Repeating the identical
+                    # request cannot succeed; stop at once and report it.
+                    raise LLMError(
+                        "http_error",
+                        "LLM endpoint rejected the request as too large (HTTP 413). Stop immediately; "
+                        "do not repeat the identical request. Reduce prompt or completion budget. %s"
+                        % (getattr(e, "body_preview", "") or "")[:300],
+                        attempts=attempt, status=413, **details
+                    )
                 if e.status == 429:
                     parsed_wait = _retry_after_seconds(getattr(e, "retry_after", None))
                     try:
