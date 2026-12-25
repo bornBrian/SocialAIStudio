@@ -104,6 +104,7 @@ jobs:
         run: |
           set -euo pipefail
           test -f "data/football/editorial/stories/${SLUG}/research.json"
+          python deploy/football-editorial.py research "${SLUG}"
           python deploy/football-editorial.py claims "${SLUG}"
           python deploy/football-editorial.py narrative "${SLUG}" \
             --provider groq \
