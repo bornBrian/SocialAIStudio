@@ -258,7 +258,7 @@ def select_claims_for_prompt(claims, limit=40, research=None, return_trace=False
         return selected, trace
     return selected
 
-TARGET_MIN_WORDS = 900
+TARGET_MIN_WORDS = 500
 TARGET_MAX_WORDS = 1500
 SPEAKING_RATE_WPM = 150
 
@@ -279,7 +279,7 @@ def _load_channel_rules():
     rules = data.get("scriptRules", {})
     return {
         "forbiddenPhrases": rules.get("forbiddenPhrases") or FORBIDDEN_DEFAULT,
-        "minWords": rules.get("minWords", TARGET_MIN_WORDS),
+        "minWords": min(rules.get("minWords", TARGET_MIN_WORDS), TARGET_MIN_WORDS),
         "maxWords": rules.get("maxWords", TARGET_MAX_WORDS),
     }
 
