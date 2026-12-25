@@ -249,7 +249,7 @@ def _select_claims(claims, limit=190, research=None):
     return selected, trace
 
 
-def select_claims_for_prompt(claims, limit=60, research=None, return_trace=False):
+def select_claims_for_prompt(claims, limit=40, research=None, return_trace=False):
     """Prioritise full-text primary/authoritative sources, recent full text, claims
     relevant to the central question, exact corroboration, and then history.
     Headlines never outrank recent full text."""
@@ -309,7 +309,7 @@ def _claim_prompt_line(c):
 def build_prompt(research, claims_register, rules=None, feedback=None, attempt=1, previous_content=None):
     rules = rules or _load_channel_rules()
     claims, selection_trace = select_claims_for_prompt(
-        claims_register.get("claims", []), limit=60, research=research, return_trace=True,
+        claims_register.get("claims", []), limit=40, research=research, return_trace=True,
     )
     build_prompt.last_selection_trace = selection_trace
     build_prompt.last_selected_claims = [c.get("claim_id") for c in claims]
@@ -442,7 +442,7 @@ Return only the JSON object. Attempt {attempt}.
             if prev.startswith("```"):
                 prev = re.sub(r"^```(?:json)?\s*", "", prev)
                 prev = re.sub(r"\s*```$", "", prev)
-            user += "\n\nYOUR PREVIOUS JSON RESPONSE (edit this, keep valid parts):\n" + prev[:40000]
+            user += "\n\nYOUR PREVIOUS JSON RESPONSE (edit this, keep valid parts):\n" + prev[:4000]
     return [
         {"role": "system", "content": system},
         {"role": "user", "content": user},
