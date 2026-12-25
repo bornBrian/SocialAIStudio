@@ -16,6 +16,7 @@ from .common import (
     overlap_coefficient,
     read_json,
     split_sentences,
+    stem_tokens,
     tokenize,
     work_file,
     write_json,
@@ -71,6 +72,11 @@ def _is_factual_sentence(sentence):
         "all rights reserved", "bring expert analysis", "support the guardian", "reuse this content",
         "most viewed", "share this", "comments", "advertisement", "paid content", "download the app",
         "available for purchase", "terms of service", "privacy policy", "contact us",
+        # Website navigation, table blurbs and calls to action are not reporting.
+        "take a look", "check out", "check the", "check overall", "click ", "keep yourself",
+        "stay up to date", "up to date", "find out", "want to see", "here's how", "here are",
+        "let's take", "we take a look", "follow all the action", "following the action",
+        "latest statistics", "official website", "for more information", "view the full",
     )):
         return False
     return True
@@ -177,6 +183,59 @@ def _source_sentences(source):
             yield _clean_sentence(s), p
 
 
+def _proper_stems(text):
+    """Stemmed capitalised tokens that are not sentence-initial.
+
+    Used as a specificity signal for corroboration: two independent reports of
+    the same event tend to share named people, clubs, places or figures even
+    when their surrounding wording differs.
+    """
+    out = set()
+    for sentence in split_sentences(text) or [str(text or "")]:
+        words = re.findall(r"[A-Za-z][A-Za-z'\u2019-]+", str(sentence or ""))
+        for idx, word in enumerate(words):
+            if idx == 0 and not word.isupper():
+                continue
+            if len(word) >= 2 and word[0].isupper() and not word.isupper():
+                stemmed = stem_tokens([normalise_text(word)])
+                out |= {s for s in stemmed if len(s) >= 3 and s not in GENERIC_CLAIM_TOKENS}
+            elif len(word) >= 2 and word.isupper():
+                stemmed = stem_tokens([normalise_text(word)])
+                out |= {s for s in stemmed if len(s) >= 3 and s not in GENERIC_CLAIM_TOKENS}
+    return out
+
+
+OFFICIAL_ACT_RE = re.compile(
+    r"\b(?:announc\w*|confirm\w*|declar\w*|statement\w*|releas\w*|publish\w*|fil(?:e|ed|es|ing)\b|"
+    r"rul(?:e|ed|es|ing)\b|approv\w*|appoint\w*|sign(?:ed|s|ing)?\b|complet\w*|agree\w*|"
+    r"acquir\w*|unveil\w*|launch\w*|open(?:ed|s|ing)?\b|clos(?:ed|es|ing)?\b|suspend\w*|"
+    r"relegat\w*|promot\w*|fin(?:e|ed|es|ing)\b|ban(?:ned|s|ning)?\b|award\w*|rank(?:ed|s|ing)?\b|"
+    r"record(?:ed|s|ing)?\b|regist\w*|list(?:ed|s|ing)?\b|report(?:ed|s|ing)?\b|show(?:ed|s|ing)?\b|"
+    r"said|says|told)\b"
+)
+INSTITUTIONAL_RE = re.compile(
+    r"\b(?:club|board|league|team|company|group|federation|organi[sz]ation|committee|council|"
+    r"department|ministry|commission|union|association|authority|owner|ownership)\b"
+)
+
+
+def _looks_like_quoted_or_feature_speech(text):
+    """True when a sentence is quoted speech, feature colour or first-person prose."""
+    raw = str(text or "")
+    if any(ch in raw for ch in ('"', '\u201c', '\u201d')):
+        return True
+    low = normalise_text(raw)
+    if re.search(r"\b(?:i|we|our|us|my|me)\b", low):
+        return True
+    if re.search(r"\b(?:according to|reportedly|remembers|recalls|explains)\b", low):
+        return True
+    if re.search(r"\b(?:said|says|told)\b", low):
+        # An institutional statement ("the club said...") is an official act;
+        # a named individual's reported speech is single-source testimony.
+        return not INSTITUTIONAL_RE.search(low)
+    return False
+
+
 def _provisional_status(source, text, is_headline):
     tier = source.get("source_tier")
     if tier == "encyclopedia":
@@ -193,10 +252,24 @@ def _provisional_status(source, text, is_headline):
         return "single_source_reporting"
     if tier == "primary_official":
         low = normalise_text(text)
-        if any(m in low for m in (" will ", " aims to ", " aim to ", " intend", " plans to ",
-                                  " plan to ", " projected", " expected to ", " hope to ", " would ",
+        if any(m in low for m in (" will ", " would ", " may ", " might ", " could ", " aims to ",
+                                  " aim to ", " intend", " plans to ", " plan to ", " projected",
+                                  " expected to ", " hope to ", " reportedly ", " rumour",
                                   " our mission ", " we will ", " we intend ")):
             return "unverified"
+        # Official domains also publish features, interviews and quoted reactions.
+        # Only unattributed factual records/announcements count as confirmed facts:
+        # require an explicit official-act signal, not merely an official domain.
+        if _looks_like_quoted_or_feature_speech(text):
+            return "single_source_reporting"
+        if not OFFICIAL_ACT_RE.search(low):
+            return "single_source_reporting"
+        # Feature prose uses narrative colour ("they seized it with both hands",
+        # "made themselves heard") rather than a record or announcement.
+        if re.match(r"^(?:but|and|so|yet|still|now)\b", low) or re.search(
+                r"\b(?:seized|with both hands|made themselves|show their colors|show their colours|"
+                r"unleash|first opportunity|first event)\b", low):
+            return "single_source_reporting"
         return "confirmed_fact"
     return "single_source_reporting"
 
@@ -219,7 +292,10 @@ def _claim_match_score(a, b):
     if len(sa) < 2 or len(sb) < 2:
         return 0.0
     na, nb = set(a["_numbers"]), set(b["_numbers"])
-    if na != nb:
+    # If both statements carry figures they must agree; a detail present in only
+    # one report (e.g. a stadium capacity) does not block corroboration of the
+    # shared proposition.
+    if na and nb and na != nb:
         return 0.0
     da, db = _date_words(a["claim"]), _date_words(b["claim"])
     if da and db and not (da & db):
@@ -235,9 +311,15 @@ def _claim_match_score(a, b):
         return 0.0
     containment = len(substantive) / float(min(len(sub_a), len(sub_b)))
     j = jaccard(sub_a, sub_b)
-    if containment < 0.78 or j < 0.42:
-        return 0.0
-    return round(0.6 * containment + 0.4 * j, 3)
+    if containment >= 0.78 and j >= 0.42:
+        return round(0.75 + 0.25 * (0.6 * containment + 0.4 * j), 3)
+    # Same-event rephrased reporting: require at least four substantive shared
+    # terms (at least two shared proper-name stems) and solid bidirectional
+    # overlap, so unrelated sentences about the same club do not match.
+    proper_shared = set(a.get("_proper") or set()) & set(b.get("_proper") or set())
+    if len(substantive) >= 4 and len(proper_shared) >= 2 and containment >= 0.38 and j >= 0.18:
+        return round(0.70 + 0.20 * min(1.0, containment) + 0.10 * min(1.0, j), 3)
+    return 0.0
 
 
 def _contradiction_reason(a, b):
@@ -330,7 +412,8 @@ def build_claims(research, log=None):
                 "contradictory_evidence": [],
                 "notes": "headline only; full article not read" if is_headline and tier == "headline_aggregator" else "",
                 "is_headline": is_headline,
-                "_tokens": set(tokenize(sentence)),
+                "_tokens": set(stem_tokens(tokenize(sentence))),
+                "_proper": _proper_stems(sentence),
                 "_numbers": set(extract_numbers(sentence)),
             }
             claims.append(claim)
@@ -480,6 +563,7 @@ def build_claims(research, log=None):
             c["notes"] = (c.get("notes", "") + " " + note).strip()
         c.pop("_tokens", None)
         c.pop("_numbers", None)
+        c.pop("_proper", None)
 
     counts = defaultdict(int)
     for c in claims:
