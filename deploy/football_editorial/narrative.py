@@ -1277,6 +1277,8 @@ def generate_narrative(research, claims_register, provider=None, provider_name=N
             feedback = _enrich_feedback(errors, structured, claims_register)
             if log:
                 log("attempt %d failed validation with %d error(s): %s" % (attempt, len(errors), errors[0]))
+            import time as _time
+            _time.sleep(20)
             continue
 
         # Success: enrich and persist provenance.
