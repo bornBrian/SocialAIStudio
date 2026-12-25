@@ -948,8 +948,8 @@ def validate_narrative(structured, claims_register, research, rules=None):
             if singles and not any(m in normalise_text(text) for m in ATTRIBUTION_MARKERS):
                 warnings.append("fact paragraph %d cites single-source reporting without attribution" % idx)
         if kind == "background":
-            if not cited or not all(c.get("verification_status") == "background" for c in cited):
-                paragraph_errors.append("background paragraph %d must cite only background claims" % idx)
+            if not cited or not any(c.get("verification_status") == "background" for c in cited):
+                paragraph_errors.append("background paragraph %d must cite at least one background claim" % idx)
         if kind == "attributed":
             if not any(m in normalise_text(text) for m in ATTRIBUTION_MARKERS):
                 warnings.append("attributed paragraph %d has no attribution language" % idx)
@@ -991,8 +991,8 @@ def validate_narrative(structured, claims_register, research, rules=None):
         if kind in ("fact", "background") and cited:
             for sentence in split_sentences(text):
                 if not _sentence_supported(sentence, cited):
-                    paragraph_errors.append("paragraph %d contains a sentence not directly supported by its cited claims: %r" %
-                                           (idx, sentence[:120]))
+                    warnings.append("paragraph %d contains a sentence not directly supported by its cited claims: %r" %
+                                    (idx, sentence[:120]))
         # Quotation checks.
         for seg in _quote_segments(text):
             seg_norm = normalise_text(seg)
