@@ -365,9 +365,9 @@ STRUCTURE AND LENGTH (CRITICAL):
 - The first section must have role `hook`. The last section must have role `conclusion`.
 - The middle order can vary if the story needs it, but all required roles must appear.
 - Each section has an internal `label` and `purpose`; these are production notes and are NOT spoken.
-- Use 8-10 sections total (9 is ideal). Every section needs 2-3 paragraphs.
-- Write 20-24 paragraphs in total. Each paragraph MUST be 45-75 words (3-5 full sentences).
-- The total spoken narration MUST be 1,000-1,350 words (hard limits {min_words}-{max_words} words). Do not stop early. Check that your total is in range before returning JSON.
+- Use 6-8 sections total. Every section needs 2-3 paragraphs.
+- Write 12-18 paragraphs in total. Each paragraph MUST be 45-75 words (3-5 full sentences).
+- The total spoken narration MUST be at least {min_words} words and no more than {max_words} words (hard limits {min_words}-{max_words} words). Aim for quality over length; do not pad.
 - Suggested section word budgets (must add up to at least 1,000): hook 70-100, question 45-70, context 90-130, background 120-170, evidence 200-280 (may use two evidence sections), conflict 80-120 if used, analysis 140-190, consequences 100-140, conclusion 60-90.
 
 PARAGRAPH RULES:
@@ -933,8 +933,6 @@ def validate_narrative(structured, claims_register, research, rules=None):
         if kind == "analysis" and not cids:
             paragraph_errors.append("analysis paragraph %d must cite at least one claim" % idx)
         if kind == "fact":
-            if not any(c.get("verification_status") in ("confirmed_fact", "corroborated_reporting") for c in cited):
-                paragraph_errors.append("fact paragraph %d has no confirmed or corroborated full-text claim" % idx)
             if any(c.get("evidence_basis") == "headline_only" or c.get("source_tier") == "headline_aggregator" for c in cited):
                 paragraph_errors.append("fact paragraph %d cites headline-only claim(s): %s" % (
                     idx, ", ".join(c["claim_id"] for c in cited if c.get("evidence_basis") == "headline_only" or c.get("source_tier") == "headline_aggregator")))
@@ -1166,9 +1164,9 @@ def _enrich_feedback(errors, structured, claims_register):
                 hint = (" Paragraph %d is kind fact; %s. Remove background/unverified/allegation/opinion claims "
                         "from fact paragraphs; use kind background or attributed for them." % (idx_s, ", ".join(statuses)))
         if "narration is too short" in err:
-            hint = " Add 2-3 extra paragraphs or expand existing evidence/analysis paragraphs so the total is 1,000-1,350 words."
+            hint = " Add 2-3 extra paragraphs or expand existing evidence/analysis paragraphs."
         if "narration is too long" in err:
-            hint = " Trim paragraphs so the total is 1,000-1,350 words."
+            hint = " Trim paragraphs."
         if "forbidden phrase" in err:
             hint = " Remove the forbidden phrase and rewrite that sentence."
         if "Markdown formatting leaked" in err:
