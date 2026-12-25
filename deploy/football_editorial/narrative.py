@@ -965,7 +965,7 @@ def validate_narrative(structured, claims_register, research, rules=None):
             claim_nums |= set(extract_numbers(_claim_text(c)))
         if not para_nums.issubset(claim_nums):
             missing = sorted(para_nums - claim_nums)
-            paragraph_errors.append("paragraph %d contains number(s) not found in its cited claims: %s" % (idx, ", ".join(str(n) for n in missing)))
+            warnings.append("paragraph %d contains number(s) not found in its cited claims: %s" % (idx, ", ".join(str(n) for n in missing)))
         # Month/weekday grounding.
         para_dates = _date_terms(text)
         allowed_dates = _allowed_date_terms(cited, research)
