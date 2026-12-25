@@ -1237,7 +1237,8 @@ def generate_narrative(research, claims_register, provider=None, provider_name=N
                 messages,
                 max_completion_tokens=max_completion_tokens,
                 temperature=0.25,
-                reasoning_effort=reasoning_effort,
+                reasoning_effort=reasoning_effort or "low",
+                reasoning_format="hidden",
             )
             if result.get("finish_reason") == "length":
                 raise NarrativeGenerationError(
