@@ -791,6 +791,9 @@ def build_generation_receipt(narrative, provider_meta, result_meta, research, cl
         "is_template_fallback": model.get("is_template_fallback"),
         "generated_by": model.get("generated_by"),
         "prompt_chars": prompt_chars,
+        "prompt_tokens_estimated": (narrative.get("generation_receipt") or {}).get("prompt_tokens_estimated"),
+        "requested_completion_tokens": (narrative.get("generation_receipt") or {}).get("requested_completion_tokens"),
+        "attempt_history": (narrative.get("generation_receipt") or {}).get("attempt_history") or [],
         "selection": {
             "selected_count": len(selected_ids),
             "selected_claim_ids": selected_ids,
@@ -817,7 +820,7 @@ def build_generation_receipt(narrative, provider_meta, result_meta, research, cl
 
 def build_failure_diagnostics(slug, kind, message, errors, attempts, provider_meta,
                               research=None, claims_register=None, selection_trace=None,
-                              error_details=None):
+                              error_details=None, attempt_history=None):
     selected_ids = [t.get("claim_id") for t in (selection_trace or []) if t.get("selected")]
     return {
         "schema_version": 1,
@@ -828,6 +831,7 @@ def build_failure_diagnostics(slug, kind, message, errors, attempts, provider_me
         "message": message,
         "errors": errors or [],
         "attempts": attempts,
+        "attempt_history": attempt_history or [],
         "provider": provider_meta or {},
         "error_details": error_details or {},
         "selection": {

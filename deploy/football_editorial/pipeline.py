@@ -2,7 +2,9 @@
 
 import argparse
 import json
+import os
 import sys
+from pathlib import Path
 
 from . import claims as claims_mod
 from . import discovery as discovery_mod
@@ -119,44 +121,59 @@ def cmd_claims(args):
 
 
 def _claims_match_research(claims_register, research):
-    """Return True only if a claims register was built from this research package."""
-    if not claims_register or not claims_register.get("claims"):
-        return False
-    r_gen = research.get("generated_at")
-    c_gen = claims_register.get("generated_at")
-    if r_gen and c_gen and str(c_gen) < str(r_gen):
-        return False
-    source_index = {
-        s.get("source_id"): (s.get("publisher"), s.get("url"))
-        for s in research.get("sources", []) or []
-    }
-    for c in claims_register.get("claims", []) or []:
-        sid = c.get("source_id")
-        if sid not in source_index:
-            return False
-        publisher, url = source_index.get(sid) or (None, None)
-        if c.get("publisher") != publisher or c.get("source_url") != url:
-            return False
-    return True
+    """Return True only if a complete claim register belongs to this research."""
+    return claims_mod.claim_register_matches_research(claims_register, research)
+
+
+def _load_or_rebuild_claims_register(slug, research, quiet=False):
+    """Load the working claims cache only when it is complete and current.
+
+    Never falls back to the keyword-only persisted register. A missing, stale
+    or invalid working cache is rebuilt from the current research package. If
+    the rebuilt register still fails preconditions, generation stops explicitly.
+    """
+    log = None if quiet else _log
+    candidate = None
+    try:
+        candidate = claims_mod.load_working_claims(slug)
+    except FileNotFoundError:
+        candidate = None
+    if candidate is not None and _claims_match_research(candidate, research):
+        return candidate
+    if log:
+        log("working claims cache is missing, stale or invalid; rebuilding claims from current research")
+    register = claims_mod.build_claims(research, log=log)
+    problems = claims_mod.claim_register_validation_problems(research, register)
+    if problems:
+        reasons = sorted({str(p.get("reason")) for p in problems})
+        kind = "insufficient_evidence" if set(reasons) <= {
+            "missing_source_text", "claim_not_in_source_text"
+        } else "invalid_claim_register"
+        details = ", ".join(
+            "%s:%s" % (p.get("claim_id") or "-", p.get("reason")) for p in problems[:8]
+        )
+        raise narrative_mod.NarrativeGenerationError(
+            "Rebuilt claim register failed evidence preconditions (%s)." % details,
+            errors=["%s:%s" % (p.get("claim_id") or "-", p.get("reason")) for p in problems],
+            attempts=0, provider={}, kind=kind,
+        )
+    return register
 
 
 def cmd_narrative(args):
+    output_dir = (
+        getattr(args, "output_dir", None)
+        or os.environ.get("FOOTBALL_EDITORIAL_OUTPUT_DIR")
+        or None
+    )
     research = research_mod.load_working_research(args.slug)
-    claims_path = EDITORIAL_DIR / "stories" / args.slug / "claims.json"
-    register = None
-    if claims_path.exists() and claims_path.stat().st_size:
-        try:
-            candidate = claims_mod.load_working_claims(args.slug)
-        except FileNotFoundError:
-            candidate = claims_mod.load_claims(args.slug)
-        if _claims_match_research(candidate, research):
-            register = candidate
-        else:
-            _log("working claims cache is stale or does not match research; rebuilding claims")
-    else:
-        _log("persisted claims register missing; rebuilding claims")
-    if register is None:
-        register = claims_mod.build_claims(research, log=_log if not args.quiet else None)
+    try:
+        register = _load_or_rebuild_claims_register(
+            args.slug, research, quiet=not not args.quiet)
+    except narrative_mod.NarrativeGenerationError as e:
+        print("\nGENERATION STOPPED (%s): %s" % (e.kind, e.message), file=sys.stderr)
+        print("No narrative file was written. Template fallback is disabled.", file=sys.stderr)
+        return 2
     provider = make_provider(
         args.provider, model=args.model or None, endpoint=args.endpoint or None,
     )
@@ -168,7 +185,8 @@ def cmd_narrative(args):
             research, register, provider=provider, max_model_attempts=args.max_attempts,
             log=_log if not args.quiet else None,
             reasoning_effort=getattr(args, "reasoning_effort", None),
-            max_completion_tokens=getattr(args, "max_completion_tokens", 8192),
+            max_completion_tokens=getattr(args, "max_completion_tokens", 4096),
+            output_dir=output_dir,
         )
     except LLMError as e:
         print("\nGENERATION STOPPED (LLM error: %s): %s" % (e.kind, e.message), file=sys.stderr)
@@ -179,7 +197,8 @@ def cmd_narrative(args):
             print("  - " + err, file=sys.stderr)
         print("No narrative file was written. Template fallback is disabled.", file=sys.stderr)
         return 2
-    print("\nNarrative saved: %s" % (EDITORIAL_DIR / "stories" / args.slug / "narrative.json"))
+    out_dir = Path(output_dir) if output_dir else (EDITORIAL_DIR / "stories" / args.slug)
+    print("\nNarrative saved: %s" % (out_dir / "narrative.json"))
     print("Title: %s" % narrative["title"])
     print("Structure: %s" % narrative["structure_name"])
     print("Words: %d | estimated spoken: %.2f min" % (
@@ -215,7 +234,7 @@ def cmd_run(args):
             research, register, provider=provider, max_model_attempts=args.max_attempts,
             log=_log if not args.quiet else None,
             reasoning_effort=getattr(args, "reasoning_effort", None),
-            max_completion_tokens=getattr(args, "max_completion_tokens", 8192),
+            max_completion_tokens=getattr(args, "max_completion_tokens", 4096),
         )
     except LLMError as e:
         print("\nGENERATION STOPPED (LLM error: %s): %s" % (e.kind, e.message), file=sys.stderr)
@@ -335,7 +354,8 @@ def build_parser():
     p.add_argument("--endpoint", default=None)
     p.add_argument("--max-attempts", type=int, default=2)
     p.add_argument("--reasoning-effort", default=None)
-    p.add_argument("--max-completion-tokens", type=int, default=8192)
+    p.add_argument("--max-completion-tokens", type=int, default=4096)
+    p.add_argument("--output-dir", default=None, help="isolated directory for generated artifacts")
     p.add_argument("--quiet", action="store_true")
     p.set_defaults(func=cmd_narrative)
 
@@ -353,7 +373,7 @@ def build_parser():
     p.add_argument("--endpoint", default=None)
     p.add_argument("--max-attempts", type=int, default=2)
     p.add_argument("--reasoning-effort", default=None)
-    p.add_argument("--max-completion-tokens", type=int, default=8192)
+    p.add_argument("--max-completion-tokens", type=int, default=4096)
     p.add_argument("--quiet", action="store_true")
     p.set_defaults(func=cmd_run)
 

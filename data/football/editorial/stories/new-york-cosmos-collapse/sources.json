@@ -36,7 +36,7 @@
       "has_full_text": true,
       "word_count": 398,
       "licence_note": "not established.",
-      "quote": "NEW YORK — It was their first opportunity to take ownership of",
+      "quote": "take ownership of the New York City expansion team proposed for 2016",
       "quote_basis": "short_lead_excerpt",
       "quote_word_count": 12,
       "fetch_status": "ok",
@@ -68,9 +68,9 @@
       "has_full_text": true,
       "word_count": 1503,
       "licence_note": "not established.",
-      "quote": "Soccer in the United States was dying a slow, painful and largely",
+      "quote": "Five years since the North American Soccer League (NASL) began",
       "quote_basis": "short_lead_excerpt",
-      "quote_word_count": 12,
+      "quote_word_count": 10,
       "fetch_status": "ok",
       "notes": "linked from Wikipedia reference: New York Cosmos (2026)"
     },
@@ -110,7 +110,7 @@
       "has_full_text": true,
       "word_count": 510,
       "licence_note": "not established.",
-      "quote": "Pele scored 31 league goals for New York Cosmos between 1975 and",
+      "quote": "scored 31 league goals for New York Cosmos between 1975 and 1977",
       "quote_basis": "short_lead_excerpt",
       "quote_word_count": 12,
       "fetch_status": "ok",
@@ -136,9 +136,9 @@
       "has_full_text": true,
       "word_count": 1080,
       "licence_note": "not established.",
-      "quote": "Once the glitziest name in US soccer, the Cosmos are back in",
+      "quote": "the Cosmos are back in Paterson",
       "quote_basis": "short_lead_excerpt",
-      "quote_word_count": 12,
+      "quote_word_count": 6,
       "fetch_status": "ok",
       "notes": "linked from Wikipedia reference: New York Cosmos (2026)"
     },
@@ -148,7 +148,7 @@
       "publisher": "The Guardian",
       "url": "https://www.theguardian.com/football/2026/dec/23/new-york-cosmos-usl-cease-operations",
       "publisher_url": "https://www.theguardian.com/football/2026/dec/23/new-york-cosmos-usl-cease-operations",
-      "url_resolution": "direct",
+      "url_resolution": "canonical_original_url_with_syndicated_text_recovery",
       "author": "https://www.theguardian.com/profile/pablo-iglesias-maurer",
       "published_date": "2026-12-23",
       "published_raw": "2026-12-23T15:51:03.000Z",
@@ -176,11 +176,16 @@
       "has_full_text": true,
       "word_count": 845,
       "licence_note": "not established.",
-      "quote": "for now, at least.",
+      "quote": "a club carrying the name of the New York Cosmos is dead",
       "quote_basis": "short_lead_excerpt",
-      "quote_word_count": 4,
-      "fetch_status": "ok",
-      "notes": "full article fetched; publication date is the article date, not the event date"
+      "quote_word_count": 12,
+      "fetch_status": "ok_via_syndicated_recovery",
+      "notes": "canonical original Guardian URL; direct automated fetch returned HTTP 403; text retrieved from syndicated recovery copy; publication date is the article date, not the event date",
+      "recovery_url": "https://kickstein.com/en/news/ctx-02623da41948",
+      "text_retrieval_url": "https://kickstein.com/en/news/ctx-02623da41948",
+      "retrieval_method": "public_syndicated_copy_after_guardian_direct_fetch_http_403",
+      "direct_fetch_status": "HTTP 403",
+      "recovery_limitation": "Article text was recovered from a public syndicated copy, not from the Guardian page directly. The canonical URL remains the Guardian original URL. The recovered article identifies The Guardian as the original publisher and matches the original article title and publication date."
     },
     {
       "source_id": "S06",
@@ -228,7 +233,7 @@
       "has_full_text": true,
       "word_count": 1197,
       "licence_note": "CC BY-SA 4.0 (Wikipedia); attribution and revision retained.",
-      "quote": "The New York Cosmos (also known as simply the Cosmos) were an",
+      "quote": "New York Cosmos (also known as simply the Cosmos) were an American",
       "quote_basis": "short_lead_excerpt",
       "quote_word_count": 12,
       "fetch_status": "ok",
@@ -1040,9 +1045,10 @@
     "1 Wikipedia page(s) are background only and never count as verification; attribution and revision metadata are retained."
   ],
   "storage_policy": {
-    "full_text_persisted": false,
+    "full_text_persisted": true,
+    "purpose": "Committed verified deployment package for the controlled production generation run.",
+    "source_text_note": "Source excerpts are retained for claim verification and evidence checks on the runner. Canonical URLs and recovery provenance stay on each source record.",
     "max_quote_words_per_source": 25,
-    "temporary_full_text_location": "outside repository (system temp workspace, auto-cleaned)",
     "licence_rule": "unknown permissions are recorded as 'not established'"
   }
 }

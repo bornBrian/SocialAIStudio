@@ -388,7 +388,10 @@ def split_sentences(text):
     protected = re.sub(r"\b([A-Z])\.([A-Z])\.", r"\1<DOT>\2<DOT>", protected)
     protected = re.sub(r"\b([A-Z])\.", r"\1<DOT>", protected)
     protected = re.sub(r"(\d)\.(\d)", r"\1<DOT>\2", protected)
-    parts = re.split(r"(?<=[.!?])\s+(?=[\"'\u201c\u2018A-Z0-9\u00a3\u20ac$])", protected)
+    parts = re.split(
+        r"(?:(?<=[.!?])\s+|(?<=[.!?]\))\s+)(?=[\"'\u201c\u2018A-Z0-9\u00a3\u20ac$(])",
+        protected,
+    )
     out = []
     for p in parts:
         p = p.replace("<DOT>", ".").strip()
