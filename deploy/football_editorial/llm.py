@@ -1,4 +1,4 @@
-"""Real LLM providers. GitHub Models is the first candidate.
+"""Real LLM providers. Groq is the default production provider.
 
 No template provider exists in this module. Any failure raises LLMError so the
 pipeline can stop and fail closed. Tokens are never logged.
@@ -11,27 +11,38 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 
 
 class LLMError(RuntimeError):
-    def __init__(self, kind, message, attempts=0, status=None):
+    def __init__(self, kind, message, attempts=0, status=None, **details):
         super().__init__(message)
         self.kind = kind
         self.message = message
         self.attempts = attempts
         self.status = status
+        self.retry_after = details.get("retry_after")
+        self.request_id = details.get("request_id")
+        self.usage = details.get("usage")
+        self.finish_reason = details.get("finish_reason")
+        self.rate_limit = details.get("rate_limit")
+        self.model_returned = details.get("model_returned")
+        self.body_preview = details.get("body_preview")
+        self.transport_status = details.get("transport_status", status)
 
 
-def _resolve_token(explicit=None):
+def _resolve_token(explicit=None, env_names=None, allow_gh_cli=True):
     """Return (token, source_name). Never returns or logs the token in messages."""
     if explicit:
         return explicit, "argument"
-    for name in ("FOOTBALL_LLM_TOKEN", "GROQ_API_KEY", "GITHUB_TOKEN", "GH_TOKEN"):
+    names = tuple(env_names or ("FOOTBALL_LLM_TOKEN", "GROQ_API_KEY", "GITHUB_TOKEN", "GH_TOKEN"))
+    for name in names:
         value = os.environ.get(name)
         if value:
             return value.strip(), "env:" + name
     # Local convenience only: use the already logged-in gh CLI if present.
-    if os.environ.get("FOOTBALL_LLM_ALLOW_GH_CLI", "1") == "1":
+    if allow_gh_cli and os.environ.get("FOOTBALL_LLM_ALLOW_GH_CLI", "1") == "1":
         try:
             out = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, timeout=10)
             if out.returncode == 0 and out.stdout.strip():
@@ -39,6 +50,69 @@ def _resolve_token(explicit=None):
         except Exception:
             pass
     return None, None
+
+
+def _header_map(headers):
+    """Return a lower-cased plain-dict copy of response headers."""
+    out = {}
+    if not headers:
+        return out
+    try:
+        items = headers.items()
+    except Exception:
+        return out
+    for k, v in items:
+        out[str(k).lower()] = str(v)
+    return out
+
+
+def _rate_limit_from_headers(headers):
+    out = {}
+    for key in (
+        "x-ratelimit-limit-requests", "x-ratelimit-remaining-requests",
+        "x-ratelimit-reset-requests", "x-ratelimit-limit-tokens",
+        "x-ratelimit-remaining-tokens", "x-ratelimit-reset-tokens", "retry-after",
+    ):
+        val = headers.get(key)
+        if val is not None:
+            out[key] = val
+    return out
+
+
+def _retry_after_seconds(value):
+    """Parse a Retry-After header (seconds or HTTP date) into seconds, or None."""
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    try:
+        return max(0.0, float(text))
+    except Exception:
+        pass
+    try:
+        dt = parsedate_to_datetime(text)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return max(0.0, (dt - datetime.now(timezone.utc)).total_seconds())
+    except Exception:
+        return None
+
+
+def _rate_limit_wait(error, attempt, max_wait=60.0):
+    """Compute a safe wait for HTTP 429: honour Retry-After, else back off."""
+    parsed = _retry_after_seconds(getattr(error, "retry_after", None))
+    if parsed is not None:
+        return max(0.1, min(parsed, max_wait))
+    # Groq's free-tier token window is per minute; use long enough waits to let
+    # the sliding window recover rather than burning attempts inside it.
+    default_waits = [20.0, 45.0, 60.0, 60.0]
+    base = default_waits[min(max(attempt - 1, 0), len(default_waits) - 1)]
+    try:
+        max_wait = float(os.environ.get("FOOTBALL_LLM_MAX_RETRY_WAIT", str(max_wait)))
+    except Exception:
+        pass
+    return max(1.0, min(base, max_wait))
 
 
 def _endpoint_url(endpoint):
@@ -61,7 +135,7 @@ class OpenAICompatibleProvider:
     provider_name = "openai_compatible"
 
     def __init__(self, endpoint=None, token=None, model=None, timeout=180,
-                 max_transport_attempts=3, extra_headers=None, allow_gh_cli=True):
+                 max_transport_attempts=4, extra_headers=None, allow_gh_cli=True):
         self.endpoint = (
             endpoint
             or os.environ.get("FOOTBALL_LLM_ENDPOINT")
@@ -114,28 +188,32 @@ class OpenAICompatibleProvider:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 raw = resp.read().decode("utf-8", "ignore")
                 status = getattr(resp, "status", 200)
-                req_id = None
-                if getattr(resp, "headers", None):
-                    req_id = resp.headers.get("x-request-id") or resp.headers.get("x-github-request-id")
-                return raw, status, req_id, dict(resp.headers or {})
+                resp_headers = _header_map(getattr(resp, "headers", None))
+                req_id = resp_headers.get("x-request-id") or resp_headers.get("x-github-request-id")
+                return raw, status, req_id, resp_headers
         except urllib.error.HTTPError as e:
             body = ""
             try:
-                body = e.read().decode("utf-8", "ignore")[:500]
+                body = e.read().decode("utf-8", "ignore")[:800]
             except Exception:
                 pass
-            error = LLMError(
+            resp_headers = _header_map(getattr(e, "headers", None))
+            req_id = resp_headers.get("x-request-id") or resp_headers.get("x-github-request-id")
+            retry_after = resp_headers.get("retry-after")
+            try:
+                e.close()
+            except Exception:
+                pass
+            raise LLMError(
                 "http_error",
                 "LLM endpoint returned HTTP %s" % e.code,
                 status=e.code,
+                retry_after=retry_after,
+                request_id=req_id,
+                rate_limit=_rate_limit_from_headers(resp_headers),
+                body_preview=body,
+                transport_status=e.code,
             )
-            error.retry_after = None
-            error.body_preview = body
-            if e.headers:
-                ra = e.headers.get("Retry-After") or e.headers.get("retry-after")
-                if ra:
-                    error.retry_after = ra
-            raise error
 
     def generate(self, messages, max_tokens=4096, temperature=0.25, timeout=None,
                  reasoning_effort=None, max_completion_tokens=None,
@@ -144,7 +222,7 @@ class OpenAICompatibleProvider:
         if not self._token:
             raise LLMError(
                 "configuration",
-                "No LLM token found. Set GITHUB_TOKEN (with models: read), GH_TOKEN or FOOTBALL_LLM_TOKEN.",
+                "No LLM token found. Set GROQ_API_KEY (Groq), FOOTBALL_LLM_TOKEN, GITHUB_TOKEN or GH_TOKEN.",
             )
         url = _endpoint_url(self.endpoint)
         self.endpoint = url
@@ -183,21 +261,41 @@ class OpenAICompatibleProvider:
                 raw, status, req_id, resp_headers = self._request_once(payload, headers, timeout)
             except LLMError as e:
                 last_error = e
+                details = {
+                    "request_id": getattr(e, "request_id", None),
+                    "rate_limit": getattr(e, "rate_limit", None),
+                    "body_preview": getattr(e, "body_preview", None),
+                    "model_returned": getattr(e, "model_returned", None),
+                }
                 if e.status == 429:
-                    wait = 5
-                    if getattr(e, "retry_after", None):
-                        try:
-                            wait = float(str(e.retry_after).strip())
-                        except Exception:
-                            wait = 5
-                    wait = max(1.0, min(wait, 30.0))
+                    parsed_wait = _retry_after_seconds(getattr(e, "retry_after", None))
+                    try:
+                        max_retry_wait = float(os.environ.get("FOOTBALL_LLM_MAX_RETRY_WAIT", "60"))
+                    except Exception:
+                        max_retry_wait = 60.0
+                    if parsed_wait is not None and parsed_wait > max_retry_wait:
+                        # The provider asked for a longer wait than the permitted
+                        # retry window: stop and report the correct retry time
+                        # instead of clamping and wasting attempts.
+                        raise LLMError(
+                            "rate_limit",
+                            "LLM endpoint rate-limited the request (HTTP 429); Retry-After is %.0fs, "
+                            "longer than the %.0fs retry window. Stop and retry after %.0fs." % (
+                                parsed_wait, max_retry_wait, parsed_wait),
+                            attempts=attempt, status=429,
+                            retry_after=parsed_wait, **details,
+                        )
+                    wait = _rate_limit_wait(e, attempt)
                     if attempt < self.max_transport_attempts:
                         time.sleep(wait)
                         continue
                     raise LLMError(
                         "rate_limit",
-                        "LLM endpoint rate-limited the request (HTTP 429) after %d attempt(s)." % attempt,
+                        "LLM endpoint rate-limited the request (HTTP 429) after %d attempt(s); last wait %.0fs." % (
+                            attempt, wait),
                         attempts=attempt, status=429,
+                        retry_after=getattr(e, "retry_after", None) or round(wait, 1),
+                        **details,
                     )
                 if e.status and 500 <= e.status < 600:
                     if attempt < self.max_transport_attempts:
@@ -206,19 +304,19 @@ class OpenAICompatibleProvider:
                     raise LLMError(
                         "server_error",
                         "LLM endpoint failed with HTTP %s after %d attempt(s)." % (e.status, attempt),
-                        attempts=attempt, status=e.status,
+                        attempts=attempt, status=e.status, **details,
                     )
                 if e.status in (401, 403):
                     raise LLMError(
                         "auth",
-                        "LLM endpoint rejected the token (HTTP %s). Check the token and the models: read permission."
+                        "LLM endpoint rejected the token or API key (HTTP %s). Check the credential and its permissions."
                         % e.status,
-                        attempts=attempt, status=e.status,
+                        attempts=attempt, status=e.status, **details,
                     )
                 raise LLMError(
                     "http_error",
                     "LLM endpoint returned HTTP %s: %s" % (e.status, getattr(e, "body_preview", "")[:200]),
-                    attempts=attempt, status=e.status,
+                    attempts=attempt, status=e.status, **details,
                 )
             except Exception as e:
                 last_error = e
@@ -275,13 +373,9 @@ class OpenAICompatibleProvider:
             usage = body.get("usage") if isinstance(body.get("usage"), dict) else {}
             details = usage.get("completion_tokens_details") if isinstance(usage.get("completion_tokens_details"), dict) else {}
             reasoning_tokens = details.get("reasoning_tokens")
-            rate_limit = {}
-            for key in ("x-ratelimit-limit-requests", "x-ratelimit-remaining-requests",
-                        "x-ratelimit-limit-tokens", "x-ratelimit-remaining-tokens",
-                        "retry-after"):
-                val = resp_headers.get(key) if isinstance(resp_headers, dict) else None
-                if val is not None:
-                    rate_limit[key] = val
+            rate_limit = _rate_limit_from_headers(
+                resp_headers if isinstance(resp_headers, dict) else {}
+            )
             if not isinstance(content, str) or not content.strip():
                 err = LLMError(
                     "token_limit" if finish_reason == "length" else "invalid_response",
@@ -354,8 +448,9 @@ class GroqProvider(OpenAICompatibleProvider):
 def make_provider(name=None, **kwargs):
     """Create a provider by name.
 
-    Supported: 'github_models' (default) or 'openai_compatible' (for a local
-    test endpoint configured by the operator). There is no template provider.
+    Supported: 'groq' (default production provider), 'github_models' (legacy
+    compatibility) or 'openai_compatible' (for a local test endpoint configured
+    by the operator). There is no template or fallback provider.
     """
     name = (name or os.environ.get("FOOTBALL_LLM_PROVIDER") or "groq").strip().lower()
     if name in ("groq",):

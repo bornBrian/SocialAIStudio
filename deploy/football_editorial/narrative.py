@@ -8,11 +8,13 @@ No template fallback exists.
 import json
 import os
 import re
-from collections import Counter
+import time
+from collections import Counter, defaultdict
 
 from .common import (
     EDITORIAL_DIR,
     PROJECT_ROOT,
+    QUOTE_WORD_LIMIT,
     days_between,
     extract_numbers,
     jaccard,
@@ -23,24 +25,27 @@ from .common import (
     split_sentences,
     stem_tokens,
     tokenize,
-    work_file,
     write_json,
     write_text,
 )
+from .dossier import build_dossier, write_dossier
 from .llm import LLMError, make_provider
+from .reports import build_failure_diagnostics, write_all_reports
 
 ROLE_DEFINITIONS = {
-    "hook": "Opening hook: a concrete scene, tension or question that earns attention. No greeting.",
+    "hook": "Opening hook: a concrete, documented tension or fact grounded in cited claims. No greeting or invented scene.",
     "question": "Central question: state the question the film answers.",
-    "context": "Context: who, what, where, when. Set the scene for a viewer who knows the headlines.",
-    "background": "Historical background: how the story got here.",
-    "evidence": "Evidence and developments: the documented facts, with dates and named sources as appropriate.",
-    "conflict": "Conflicting perspectives: where accounts disagree, where claims are contested, or where reasonable people differ. Include only when relevant.",
-    "analysis": "Analysis: explain why this matters, what mechanisms or incentives are at work. Make clear this is interpretation, not new fact.",
+    "context": "Context: who, what, where, when, for a viewer who knows only the headlines.",
+    "background": "Historical background: how the story got here, using documented history.",
+    "evidence": "Evidence and developments: the documented facts, with dates and attribution where needed.",
+    "conflict": "Conflicting perspectives: genuine disputes or contradictory accounts. Include only when relevant.",
+    "analysis": "Analysis: explain why this matters and what incentives or mechanisms are at work. Clearly interpretation, not new fact.",
     "consequences": "Consequences: what happens next, who is affected, what to watch.",
-    "conclusion": "Conclusion: a short, satisfying close that answers or reframes the central question. No sign-off or subscribe request.",
+    "conclusion": "Conclusion: a short close that answers or reframes the central question. No sign-off or subscribe request.",
 }
-REQUIRED_ROLES = ["hook", "question", "context", "background", "evidence", "analysis", "consequences", "conclusion"]
+REQUIRED_ROLES = [
+    "hook", "question", "context", "background", "evidence", "analysis", "consequences", "conclusion",
+]
 OPTIONAL_ROLES = ["conflict"]
 ALL_ROLES = REQUIRED_ROLES + OPTIONAL_ROLES
 PARAGRAPH_KINDS = ["fact", "background", "analysis", "transition", "attributed"]
@@ -67,6 +72,7 @@ META_LEAK_PATTERNS = [
 MARKDOWN_LINE_PATTERNS = [
     r"^\s{0,3}#{1,6}\s", r"^\s*[-*+]\s+", r"^\s*\d+[.)]\s+", r"^\s*>", r"^\s*\|.*\|\s*$",
     r"^\s*---+\s*$", r"^\s*===+\s*$", r"^\s*```", r"\*\*[^*]+\*\*", r"\[[^\]]+\]\([^)]+\)",
+    r"(?:^|\s)#{1,6}\s+\S",
 ]
 
 ATTRIBUTION_MARKERS = (
@@ -75,6 +81,7 @@ ATTRIBUTION_MARKERS = (
     "some observers", "critics", "supporters", "the club says", "denied", "denies",
     "the guardian", "bbc", "espn", "reuters", "associated press", "the athletic",
     "sky sports", "new york times", "mlssoccer", "the times", "telegraph", "independent",
+    "wikipedia", "records show", "confirmed", "announced", "told",
 )
 
 FILLER_PHRASES = (
@@ -97,170 +104,74 @@ HEDGE_MARKERS = (
     "likely", "unlikely", "possible", "probably", "in part", "one reason", "interpretation",
     "arguably", "points to", "indicates", "not proof", "does not prove",
 )
-SELECTION_QUOTAS = {
-    "recent_full_text": 70,
-    "older_full_text": 65,
-    "background": 30,
-    "headline": 15,
-}
 
-FILLER_PHRASES = (
-    "the evidence suggests", "that matters because", "the open question is",
-    "this is a case study in", "case study in the shifting realities", "modern football's volatility",
-    "the precarious nature of", "fragility of status", "shifting tides", "shifting priorities",
-    "the broader football world will watch", "only time will tell", "remains to be seen",
-    "one thing is certain", "when all is said and done", "in an era defined by",
-    "could apply to any", "a cautionary tale", "the limits of brand power",
-)
-
-CAUSAL_RE = re.compile(
-    r"\b(because|due to|caused|causes|causing|led to|leads to|resulted in|results in|as a result|"
-    r"therefore|thus|hence|forced|forces|drove|driven|stem from|stems from|stemmed from|"
-    r"contributed to|contributes to|made .{0,40} vulnerable|meant that|so that|ensured that)\b",
-    flags=re.I,
-)
-HEDGE_MARKERS = (
-    "suggests", "suggest", "may", "might", "could", "appears", "appear", "seems", "seem",
-    "likely", "unlikely", "possible", "probably", "in part", "one reason", "interpretation",
-    "arguably", "points to", "indicates", "not proof", "does not prove",
-)
-
-SELECTION_QUOTAS = {
-    "recent_full_text": 70,
-    "older_full_text": 65,
-    "background": 30,
-    "headline": 15,
-}
-
-
-def _basis_of(claim):
-    if claim.get("evidence_basis"):
-        return claim["evidence_basis"]
-    tier = claim.get("source_tier")
-    if tier == "encyclopedia" or claim.get("verification_status") == "background":
-        return "encyclopedia"
-    if tier == "headline_aggregator" or claim.get("is_headline"):
-        return "headline_only"
-    return "full_text"
-
-
-def _claim_text(claim):
-    return claim.get("claim") or " ".join(claim.get("claim_keywords") or [])
-
-
-def _select_claims(claims, limit=190, research=None):
-    """Score and select claims with explicit quotas. Returns (selected, trace)."""
-    research = research or {}
-    q_text = " ".join([
-        research.get("central_question") or "", research.get("topic") or "",
-        " ".join(research.get("strong_terms") or []),
-    ])
-    q_raw = set(tokenize(q_text))
-    q_stems = stem_tokens(q_raw)
-    dates = [c.get("publication_date") for c in claims if c.get("publication_date")]
-    newest = max(dates) if dates else None
-    scored = []
-    for c in claims:
-        text = _claim_text(c)
-        tokens = tokenize(text)
-        stems = stem_tokens(tokens)
-        relevance = min(5.0, len(stems & q_stems) * 0.9) + (1.0 if (set(tokens) & q_raw) else 0.0)
-        basis = _basis_of(c)
-        is_full = basis == "full_text"
-        tier = c.get("source_tier")
-        type_score = 0.0
-        if is_full:
-            type_score = 4.0 if tier == "primary_official" else (3.0 if tier == "major_news" else 2.0)
-        elif basis == "encyclopedia":
-            type_score = 0.8
-        pub = c.get("publication_date")
-        age = days_between(pub, newest) if (pub and newest) else None
-        recency = 0.0
-        if age is not None:
-            recency = max(0.0, 1.0 - age / 45.0) * 4.0
-            if age <= 14:
-                recency += 1.0
-        corr = 2.0 if c.get("corroborated_by") else 0.0
-        specific = 0.5 if extract_numbers(text) else 0.0
-        status_bonus = 1.0 if c.get("verification_status") in ("confirmed_fact", "corroborated_reporting") else 0.0
-        score = round(type_score * 1.5 + recency * 1.4 + relevance * 1.6 + corr + specific + status_bonus, 3)
-        if basis == "encyclopedia":
-            bucket = "background"
-        elif basis == "headline_only":
-            bucket = "headline"
-        elif is_full and age is not None and age <= 45:
-            bucket = "recent_full_text"
-        else:
-            bucket = "older_full_text"
-        scored.append({
-            "claim": c, "score": score, "relevance": round(relevance, 3), "recency": round(recency, 3),
-            "bucket": bucket, "basis": basis, "text": text, "published": pub or "",
-        })
-    quotas = dict(SELECTION_QUOTAS)
-    total_quota = sum(quotas.values())
-    if total_quota > limit:
-        scale = limit / float(total_quota)
-        for b in quotas:
-            quotas[b] = max(1, int(quotas[b] * scale))
-    by_bucket = {b: [] for b in quotas}
-    for item in scored:
-        by_bucket[item["bucket"]].append(item)
-    for b in by_bucket:
-        by_bucket[b].sort(key=lambda x: (-x["score"], x["published"], x["claim"]["claim_id"]), reverse=False)
-    selected_ids = []
-    selected_set = set()
-    for b in ("recent_full_text", "older_full_text", "background", "headline"):
-        for item in by_bucket[b][:quotas[b]]:
-            selected_ids.append(item["claim"]["claim_id"])
-            selected_set.add(item["claim"]["claim_id"])
-    # Fill any remaining slots with the highest-scoring unselected non-headline claims.
-    if len(selected_ids) < limit:
-        leftovers = [it for it in scored if it["claim"]["claim_id"] not in selected_set and it["bucket"] != "headline"]
-        leftovers.sort(key=lambda x: (-x["score"], x["published"]), reverse=False)
-        for item in leftovers:
-            if len(selected_ids) >= limit:
-                break
-            selected_ids.append(item["claim"]["claim_id"])
-            selected_set.add(item["claim"]["claim_id"])
-    selected = [it["claim"] for it in scored if it["claim"]["claim_id"] in selected_set]
-    # Keep a stable, human-readable order: bucket order then score.
-    order = {b: i for i, b in enumerate(("recent_full_text", "older_full_text", "background", "headline"))}
-    selected.sort(key=lambda c: next((order[it["bucket"]] for it in scored if it["claim"]["claim_id"] == c["claim_id"]), 9))
-    trace = []
-    for item in scored:
-        c = item["claim"]
-        cid = c["claim_id"]
-        trace.append({
-            "claim_id": cid,
-            "source_id": c.get("source_id"),
-            "publisher": c.get("publisher"),
-            "publication_date": c.get("publication_date"),
-            "event_date": c.get("event_date"),
-            "source_tier": c.get("source_tier"),
-            "verification_status": c.get("verification_status"),
-            "evidence_basis": item["basis"],
-            "claim_keywords": c.get("claim_keywords") or [],
-            "score": item["score"],
-            "bucket": item["bucket"],
-            "selected": cid in selected_set,
-            "reason": ("selected:" + item["bucket"]) if cid in selected_set else ("quota_full:" + item["bucket"]),
-        })
-    trace.sort(key=lambda t: (not t["selected"], t["bucket"], -t["score"], t["claim_id"]))
-    return selected, trace
-
-
-def select_claims_for_prompt(claims, limit=20, research=None, return_trace=False):
-    """Prioritise full-text primary/authoritative sources, recent full text, claims
-    relevant to the central question, exact corroboration, and then history.
-    Headlines never outrank recent full text."""
-    selected, trace = _select_claims(claims, limit=limit, research=research)
-    if return_trace:
-        return selected, trace
-    return selected
-
-TARGET_MIN_WORDS = 400
+TARGET_MIN_WORDS = 900
 TARGET_MAX_WORDS = 1500
 SPEAKING_RATE_WPM = 150
+PROMPT_CLAIM_LIMIT = 40
+PROMPT_BUCKET_CAPS = {
+    "latest_full_text": 26,
+    "older_full_text": 9,
+    "background": 4,
+    "headline": 1,
+}
+MIN_SECTIONS = 8
+MAX_SECTIONS = 9
+MIN_PARAGRAPHS = 10
+MAX_PARAGRAPHS = 32
+MIN_PARAGRAPH_WORDS = 8
+MAX_PARAGRAPH_WORDS = 150
+
+STATUS_CODES = {
+    "confirmed_fact": "CF",
+    "corroborated_reporting": "CR",
+    "single_source_reporting": "SS",
+    "background": "BG",
+    "allegation": "AL",
+    "opinion_analysis": "OP",
+    "unverified": "UN",
+}
+
+MONTH_NAMES = (
+    "january", "february", "march", "april", "may", "june", "july", "august",
+    "september", "october", "november", "december",
+)
+WEEKDAY_NAMES = (
+    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+)
+
+ENTITY_STOPWORDS = {
+    "the", "a", "an", "and", "but", "or", "for", "nor", "so", "yet", "in", "on", "at",
+    "to", "of", "by", "with", "from", "as", "into", "onto", "over", "under", "after",
+    "before", "during", "between", "through", "across", "within", "without", "about",
+    "it", "its", "he", "she", "they", "them", "their", "we", "us", "our", "you", "your",
+    "his", "her", "this", "that", "these", "those", "there", "here", "then", "than",
+    "when", "where", "while", "why", "how", "what", "who", "which", "if", "not", "no",
+    "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+    "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth",
+    "tenth", "last", "next", "now", "today", "yesterday", "tomorrow", "still", "even",
+    "only", "just", "also", "however", "meanwhile", "instead", "later", "earlier",
+    "once", "twice", "both", "each", "every", "either", "neither", "some", "many",
+    "most", "more", "less", "much", "such", "own", "same", "other", "another", "all",
+    "any", "few", "several", "across", "around", "because", "although", "though",
+    "while", "whereas", "despite", "unlike", "like", "inside", "outside", "behind",
+    "beyond", "toward", "towards", "upon", "per", "via", "vs", "versus", "yes", "no",
+    "january", "february", "march", "april", "may", "june", "july", "august",
+    "september", "october", "november", "december", "monday", "tuesday", "wednesday",
+    "thursday", "friday", "saturday", "sunday",
+    "reported", "reports", "reporting", "according", "said", "says", "told", "added",
+    "explained", "noted", "claimed", "claims", "alleged", "alleges", "denied", "denies",
+    "confirmed", "announced", "stated", "wrote", "writing", "speaking", "overall",
+    "ultimately", "instead", "recently", "previously", "finally", "notably", "indeed",
+    "perhaps", "maybe", "despite", "although", "though", "meanwhile", "however", "brand",
+    "brand-new", "official", "officials", "new", "old", "after", "before", "since",
+    # Generic football/competition words that are not named entities.
+    "championship", "championships", "premier", "division", "divisions", "league", "leagues",
+    "cup", "cups", "final", "finals", "semi-final", "quarter-final", "playoff", "playoffs",
+    "derby", "derbies", "season", "seasons", "window", "deadline", "kick-off", "kickoff",
+    "full-time", "half-time", "extra-time", "penalties", "promotion", "relegation",
+    "transfer", "transfers", "fixture", "fixtures", "matchday", "midweek", "weekend",
+}
 
 
 class NarrativeGenerationError(RuntimeError):
@@ -279,127 +190,423 @@ def _load_channel_rules():
     rules = data.get("scriptRules", {})
     return {
         "forbiddenPhrases": rules.get("forbiddenPhrases") or FORBIDDEN_DEFAULT,
-        "minWords": min(rules.get("minWords", TARGET_MIN_WORDS), TARGET_MIN_WORDS),
-        "maxWords": rules.get("maxWords", TARGET_MAX_WORDS),
+        "minWords": int(rules.get("minWords", TARGET_MIN_WORDS)),
+        "maxWords": int(rules.get("maxWords", TARGET_MAX_WORDS)),
+        "titleMaxChars": int(rules.get("titleMaxChars", 70)),
+        "packagingOptions": int(rules.get("packagingOptions", 3)),
     }
 
 
+def _basis_of(claim):
+    if claim.get("evidence_basis"):
+        return claim["evidence_basis"]
+    tier = claim.get("source_tier")
+    if tier == "encyclopedia" or claim.get("verification_status") == "background":
+        return "encyclopedia"
+    if tier == "headline_aggregator" or claim.get("is_headline"):
+        return "headline_only"
+    return "full_text"
+
+
+def _claim_text(claim):
+    return claim.get("claim") or " ".join(claim.get("claim_keywords") or [])
+
+
+def _extract_entities(text):
+    """Extract capitalised names/acronyms, excluding common sentence starters."""
+    out = []
+    for sentence in split_sentences(text) or [str(text or "")]:
+        sentence = str(sentence or "")
+        matches = list(re.finditer(r"\b(?:[A-Z]{2,}|[A-Z][a-z]+(?:['\u2019\-][A-Za-z]+)*)\b", sentence))
+        for idx, match in enumerate(matches):
+            word = match.group(0)
+            low = normalise_text(word)
+            at_sentence_start = idx == 0 and match.start() <= 1
+            if low in ENTITY_STOPWORDS:
+                continue
+            if at_sentence_start and len(word) <= 4 and not word.isupper():
+                continue
+            if word not in out:
+                out.append(word)
+    return out
+
+
+def _story_scope_tokens(research):
+    text = " ".join([
+        research.get("topic") or "",
+        research.get("central_question") or "",
+        " ".join(research.get("strong_terms") or []),
+    ])
+    return set(tokenize(text))
+
+
+def _select_claims(claims, limit=PROMPT_CLAIM_LIMIT, research=None):
+    """Select a compact, source-aware prompt register and return (claims, trace).
+
+    Rules:
+    - Download all claims from the latest full-text publication(s) first (up to cap),
+      so important recent reporting is never crowded out by older history.
+    - Then take older full-text claims with source diversity and relevance scoring.
+    - Add a few encyclopedia background claims and at most one headline lead.
+    """
+    research = research or {}
+    if limit is None or limit <= 0:
+        limit = PROMPT_CLAIM_LIMIT
+    q_text = " ".join([
+        research.get("central_question") or "",
+        research.get("topic") or "",
+        " ".join(research.get("strong_terms") or []),
+    ])
+    q_raw = set(tokenize(q_text))
+    q_stems = stem_tokens(q_raw)
+    strong_raw = set(tokenize(" ".join(research.get("strong_terms") or [])))
+    sources_by_id = {s.get("source_id"): s for s in research.get("sources", []) or []}
+
+    full_dates = [
+        c.get("publication_date") for c in claims
+        if _basis_of(c) == "full_text" and c.get("publication_date")
+    ]
+    latest_full_date = max(full_dates) if full_dates else None
+    latest_sources = {
+        s.get("source_id") for s in research.get("sources", []) or []
+        if s.get("has_full_text") and s.get("source_tier") != "encyclopedia"
+        and s.get("published_date") == latest_full_date
+    } if latest_full_date else set()
+
+    all_dates = [c.get("publication_date") for c in claims if c.get("publication_date")]
+    newest = max(all_dates) if all_dates else None
+
+    scored = []
+    for c in claims:
+        text = _claim_text(c)
+        tokens = tokenize(text)
+        stems = stem_tokens(tokens)
+        sid = c.get("source_id")
+        source = sources_by_id.get(sid, {}) or {}
+        title_tokens = tokenize(source.get("title") or "")
+        title_hit = len(set(title_tokens) & q_raw)
+        strong_hits = len(set(tokens) & strong_raw)
+        relevance = (min(5.0, len(stems & q_stems) * 0.9)
+                     + (1.0 if (set(tokens) & q_raw) else 0.0)
+                     + 1.5 * min(3, strong_hits)
+                     + 1.2 * min(3, title_hit))
+        basis = _basis_of(c)
+        is_full = basis == "full_text"
+        tier = c.get("source_tier")
+        type_score = 0.0
+        if is_full:
+            type_score = 4.0 if tier == "primary_official" else (3.0 if tier == "major_news" else 2.0)
+        elif basis == "encyclopedia":
+            type_score = 0.8
+        pub = c.get("publication_date")
+        age = days_between(pub, newest) if (pub and newest) else None
+        recency = 0.0
+        if age is not None:
+            recency = max(0.0, 1.0 - age / 60.0) * 4.0
+            if age <= 14:
+                recency += 1.0
+        corr = 2.0 if c.get("corroborated_by") else 0.0
+        specific = 0.5 if extract_numbers(text) else 0.0
+        status_bonus = 1.0 if c.get("verification_status") in ("confirmed_fact", "corroborated_reporting") else 0.0
+        score = round(
+            type_score * 1.5 + recency * 1.4 + relevance * 1.6 + corr + specific
+            + status_bonus,
+            3,
+        )
+        if basis == "encyclopedia":
+            bucket = "background"
+        elif basis == "headline_only":
+            bucket = "headline"
+        elif is_full and latest_full_date and c.get("source_id") in latest_sources:
+            bucket = "latest_full_text"
+        else:
+            bucket = "older_full_text"
+        scored.append({
+            "claim": c,
+            "index": len(scored),
+            "score": score,
+            "relevance": round(relevance, 3),
+            "recency": round(recency, 3),
+            "bucket": bucket,
+            "basis": basis,
+            "text": text,
+            "published": pub or "",
+            "source_title_hit": title_hit,
+            "title_tokens": set(title_tokens),
+        })
+
+    by_bucket = defaultdict(list)
+    for item in scored:
+        by_bucket[item["bucket"]].append(item)
+    for items in by_bucket.values():
+        items.sort(key=lambda x: (-x["score"], x["published"], x["claim"]["claim_id"]))
+
+    caps = dict(PROMPT_BUCKET_CAPS)
+    total_cap = sum(caps.values())
+    if total_cap > limit:
+        # Trim from the least essential buckets first, never below one latest claim.
+        overflow = total_cap - limit
+        for b in ("headline", "background", "older_full_text"):
+            take = min(overflow, max(0, caps[b] - 1))
+            caps[b] -= take
+            overflow -= take
+        if overflow > 0:
+            caps["latest_full_text"] = max(1, caps["latest_full_text"] - overflow)
+
+    selected_ids = []
+    selected_reason = {}
+    selected_per_source = defaultdict(int)
+    limit = max(1, int(limit))
+
+    def take(item, reason):
+        cid = item["claim"]["claim_id"]
+        if cid in selected_reason or len(selected_ids) >= limit:
+            return False
+        selected_ids.append(cid)
+        selected_reason[cid] = reason
+        selected_per_source[item["claim"].get("source_id")] += 1
+        return True
+
+    # 1. Latest full-text source(s): take claims in publication order (lede first)
+    # so the newest reporting always reaches the model. Round-robin across sources
+    # sharing the latest full-text date.
+    latest_groups = defaultdict(list)
+    for item in by_bucket["latest_full_text"]:
+        latest_groups[item["claim"].get("source_id")].append(item)
+    for items in latest_groups.values():
+        items.sort(key=lambda x: x["index"])
+    latest_order = sorted(latest_groups)
+    latest_taken = 0
+    cursor = 0
+    max_latest = max((len(v) for v in latest_groups.values()), default=0)
+    while latest_taken < caps["latest_full_text"] and cursor < max_latest:
+        for sid in latest_order:
+            if latest_taken >= caps["latest_full_text"]:
+                break
+            items = latest_groups[sid]
+            if cursor >= len(items):
+                continue
+            if take(items[cursor], "selected:latest_full_text"):
+                latest_taken += 1
+        cursor += 1
+
+    # 2. Older full-text: round-robin across relevant sources for diversity.
+    older = by_bucket["older_full_text"]
+    source_groups = defaultdict(list)
+    for item in older:
+        source_groups[item["claim"].get("source_id")].append(item)
+    source_order = []
+    for sid, items in source_groups.items():
+        source = sources_by_id.get(sid, {}) or {}
+        title_tokens = set(tokenize(source.get("title") or ""))
+        strong_title_hit = bool(title_tokens & strong_raw)
+        best_score = max(it["score"] for it in items)
+        # Keep sources that name the story subject in the title, or score clearly high.
+        if not strong_title_hit and best_score < 8.0:
+            continue
+        source_order.append((sid, items, best_score, strong_title_hit))
+    source_order.sort(key=lambda x: (not x[3], -x[2], x[0]))
+    older_taken = 0
+    round_index = 0
+    per_source_cap = 4
+    max_rounds = max((len(items) for _sid, items, _s, _h in source_order), default=0)
+    while older_taken < caps["older_full_text"] and round_index < max_rounds:
+        progressed = False
+        for sid, items, _score, _hit in source_order:
+            if older_taken >= caps["older_full_text"]:
+                break
+            if round_index >= len(items):
+                continue
+            if selected_per_source.get(sid, 0) >= per_source_cap:
+                continue
+            item = items[round_index]
+            if take(item, "selected:older_full_text"):
+                older_taken += 1
+                progressed = True
+        round_index += 1
+        if not progressed and round_index >= per_source_cap + 2:
+            break
+    # Top up older full-text from leftovers if diversity pass left slots.
+    if older_taken < caps["older_full_text"]:
+        for item in older:
+            if older_taken >= caps["older_full_text"]:
+                break
+            if selected_per_source.get(item["claim"].get("source_id"), 0) >= per_source_cap:
+                continue
+            if take(item, "selected:older_full_text"):
+                older_taken += 1
+
+    # 3. Background claims (encyclopedia; never verification).
+    bg_taken = 0
+    for item in by_bucket["background"]:
+        if bg_taken >= caps["background"]:
+            break
+        if take(item, "selected:background"):
+            bg_taken += 1
+
+    # 4. Headline leads: at most one, for attributed context only.
+    hl_taken = 0
+    for item in by_bucket["headline"]:
+        if hl_taken >= caps["headline"]:
+            break
+        if take(item, "selected:headline"):
+            hl_taken += 1
+
+    score_by_id = {it["claim"]["claim_id"]: it["score"] for it in scored}
+    bucket_by_id = {it["claim"]["claim_id"]: it["bucket"] for it in scored}
+    selected = [it["claim"] for it in scored if it["claim"]["claim_id"] in selected_reason]
+    order = {"latest_full_text": 0, "older_full_text": 1, "background": 2, "headline": 3}
+    selected.sort(key=lambda c: (
+        order.get(bucket_by_id.get(c["claim_id"]), 9),
+        -score_by_id.get(c["claim_id"], 0.0),
+        c["claim_id"],
+    ))
+
+    trace = []
+    for item in scored:
+        c = item["claim"]
+        cid = c["claim_id"]
+        trace.append({
+            "claim_id": cid,
+            "source_id": c.get("source_id"),
+            "publisher": c.get("publisher"),
+            "publication_date": c.get("publication_date"),
+            "event_date": c.get("event_date"),
+            "source_tier": c.get("source_tier"),
+            "verification_status": c.get("verification_status"),
+            "evidence_basis": item["basis"],
+            "claim_keywords": c.get("claim_keywords") or [],
+            "score": item["score"],
+            "relevance": item["relevance"],
+            "recency": item["recency"],
+            "bucket": item["bucket"],
+            "selected": cid in selected_reason,
+            "reason": selected_reason.get(cid, "excluded:" + item["bucket"]),
+        })
+    trace.sort(key=lambda t: (not t["selected"], t["bucket"], -t["score"], t["claim_id"]))
+    return selected, trace
+
+
+def select_claims_for_prompt(claims_list, limit=PROMPT_CLAIM_LIMIT, research=None, return_trace=False):
+    """Public wrapper around the source-aware selector."""
+    selected, trace = _select_claims(claims_list, limit=limit, research=research)
+    if return_trace:
+        return selected, trace
+    return selected
+
+
 def _claim_prompt_line(c):
-    text = _claim_text(c)
-    parts = ["[%s]" % c["claim_id"], "(%s)" % c["verification_status"], text]
-    meta = []
-    if c.get("publisher"):
-        meta.append(c["publisher"])
-    if c.get("publication_date"):
-        meta.append("published %s" % c["publication_date"])
+    status = STATUS_CODES.get(c.get("verification_status"), c.get("verification_status") or "?")
+    meta = [c.get("source_id") or "?", c.get("publisher") or "unknown", c.get("publication_date") or "date unknown"]
     if c.get("event_date"):
-        meta.append("event date %s" % c["event_date"])
-    if c.get("source_tier"):
-        meta.append("tier: %s" % c["source_tier"])
-    if c.get("evidence_basis"):
-        meta.append("basis: %s" % c["evidence_basis"])
+        meta.append("event " + str(c["event_date"]))
+    if _basis_of(c) == "headline_only":
+        meta.append("HEADLINE")
     if c.get("corroborated_by"):
-        meta.append("corroborated_by: %s" % ",".join(c["corroborated_by"]))
+        meta.append("corroborated_by " + ",".join(c["corroborated_by"][:4]))
     if c.get("contradictory_evidence"):
-        meta.append("has contradictory/differing evidence")
-    parts.append("— " + "; ".join(meta))
-    return " ".join(parts)
+        meta.append("CONTRADICTED")
+    return "[%s|%s|%s] %s" % (c["claim_id"], status, "|".join(str(x) for x in meta), _claim_text(c))
+
+
+def _format_gaps(gaps, quality):
+    lines = []
+    for g in gaps or []:
+        lines.append("- " + str(g))
+    lines.append("- Research quality: " + json.dumps(quality or {}, ensure_ascii=False, separators=(",", ":")))
+    return "\n".join(lines)
 
 
 def build_prompt(research, claims_register, rules=None, feedback=None, attempt=1, previous_content=None):
     rules = rules or _load_channel_rules()
-    claims, selection_trace = select_claims_for_prompt(
-        claims_register.get("claims", []), limit=20, research=research, return_trace=True,
+    selected, selection_trace = select_claims_for_prompt(
+        claims_register.get("claims", []), limit=PROMPT_CLAIM_LIMIT,
+        research=research, return_trace=True,
     )
-    build_prompt.last_selection_trace = selection_trace
-    build_prompt.last_selected_claims = [c.get("claim_id") for c in claims]
-    story = research.get("backlog_story", {})
+    story = research.get("backlog_story", {}) or {}
     topic = research.get("topic", "")
     category = research.get("category", "wider_game")
     central_question = research.get("central_question") or story.get("central_question") or (
         "What does the evidence show about %s?" % topic
     )
-    gaps = research.get("gaps", [])
-    quality = research.get("research_quality", {})
-
+    min_words = rules.get("minWords", TARGET_MIN_WORDS)
+    max_words = rules.get("maxWords", TARGET_MAX_WORDS)
+    target_low = max(min_words + 50, 1000)
+    target_high = min(max_words - 150, 1320)
+    if target_high < target_low:
+        target_low, target_high = min_words, max_words
+    forbidden = "; ".join((rules.get("forbiddenPhrases") or FORBIDDEN_DEFAULT)[:40])
+    claims_text = "\n".join(_claim_prompt_line(c) for c in selected)
     role_lines = "\n".join("- `%s`: %s" % (r, ROLE_DEFINITIONS[r]) for r in ALL_ROLES)
-    forbidden = "; ".join(rules.get("forbiddenPhrases", [])[:40])
-    claims_text = "\n".join(_claim_prompt_line(c) for c in claims)
 
     system = (
         "You are the lead documentary scriptwriter for FootbaPlays, an independent football storytelling channel. "
-        "You write calm, knowing, dry, precise, fair British-English documentary narration. "
-        "You work only from the supplied claim register. You never invent facts, numbers, dates, quotes, fees, statistics or events. "
+        "You write calm, knowing, dry, precise, fair British-English documentary narration for the ear. "
+        "You work only from the supplied claim register. You never invent facts, numbers, dates, quotes, names, places or events. "
         "You return valid JSON only, with no Markdown, no code fences and no commentary."
     )
 
-    user = """Create a complete spoken documentary script about: {topic}
+    user = """Write a complete spoken documentary script for FootbaPlays.
+
+Topic: {topic}
 Category: {category}
-Central question to answer: {central_question}
+Central question the film must answer: {central_question}
 
-Channel tone: calm, knowing, dry, precise, fair. Write for the ear: short to medium sentences, concrete detail, no hype, no filler, no welcome, no subscribe request. British English spelling.
+TONE
+Calm, knowing, dry, precise, fair. Spoken prose for the ear: short to medium sentences, concrete detail, no hype, no filler, no greeting, no sign-off, no subscribe request. British English spelling. Each paragraph must add a distinct insight; never repeat an argument.
 
-You must build the script ONLY from the claims below. Each factual statement must be supported by claim IDs and recorded in provenance.
-
-CLAIM REGISTER ({claim_count} claims; format: [ID] (status) text — publisher; dates; tier):
+CLAIM REGISTER ({claim_count} selected claims; format [ID|tag|source|publisher|published|event?|extra?] claim):
 {claims}
 
-STATUS RULES:
-- `confirmed_fact`: a primary/official source states it. Treat as confirmed.
-- `corroborated_reporting`: two or more independent publishers report it. Treat as well supported reporting.
-- `single_source_reporting`: one publisher reports it. Use it carefully; for contested or legal details, attribute it in the prose.
-- `background`: encyclopedia background only. NEVER present background as independently verified. Use it for historical context in paragraphs with kind `background`, or combine with better claims, but never call it confirmed.
-- `allegation`: an allegation, charge, investigation or disputed claim. Only use it in a paragraph with kind `attributed`, using careful attributed language ("alleged", "charged", "reported", "denied"). Never state it as established fact.
-- `opinion_analysis`: someone's opinion or analysis. Only use with attribution or in an `analysis` paragraph as a view, not as fact.
-- `unverified`: a rumour or unconfirmed lead. Do not use it as a factual statement. You may omit it.
+TAGS
+CF = confirmed fact from a primary/official source. CR = independently corroborated reporting. SS = single-source reporting. BG = encyclopedia background only (never verification). AL = allegation (must be attributed). OP = opinion/analysis (must be attributed or framed as interpretation). UN = unverified (omit; never state as fact). HEADLINE = headline-only lead (never fact; may only appear in an attributed paragraph with the publisher named).
 
-RESEARCH GAPS (do not hide or fill these with invention):
+EVIDENCE RULES (hard requirements; validation rejects violations)
+- Use ONLY the selected claims. Every factual statement must be supported by the claim IDs you cite for that paragraph.
+- `fact`: cite at least one CF/CR/SS claim. Never cite AL/OP/UN or HEADLINE-only claims. BG may only accompany a CF/CR/SS claim, never stand alone. If a fact paragraph relies only on SS claims, name the publisher or use reporting attribution ("The Guardian reported", "according to", "said") in that paragraph. A documented report from a named publisher is still a `fact` paragraph when it carries that attribution: do not label all reporting `attributed`.
+- `background`: cite at least one claim. Use BG and/or fact-usable claims (CF/CR/SS). Never cite AL/OP/UN or HEADLINE-only.
+- `attributed`: cite at least one claim and include clear attribution language ("The Guardian reported", "according to", "said", "alleged", "denied", "argues"). Reserve for AL, OP, disputed or headline material.
+- `analysis`: cite at least one claim. Interpretation only: introduce NO new facts, numbers, dates, names or places. Frame causal claims with hedges ("may", "might", "suggests", "appears", "one reason"); unsupported cause-and-effect is rejected. Do not cite UN or HEADLINE-only claims.
+- `transition`: short bridge; no new facts, numbers, dates or names.
+- Every sentence in a `fact` or `background` paragraph must stay very close to its cited claims: reuse the key nouns, verbs, figures and names from those claims. Do not add commentary, adjectives, speculation or inference in factual sentences.
+- Paraphrase in natural spoken prose. Do not copy long runs of words from a claim; keep any verbatim run to 6 words or fewer unless it is a short quotation.
+- NUMBERS AND DATES: every digit, year, written-out number/ordinal, month and weekday in a paragraph must appear in that paragraph's cited claims (or an explicit event date shown on those claims). Never calculate a new number. If a fact is not in the claim you want to cite, either cite the claim that contains it or leave it out.
+- NAMES AND PLACES: every named person, place, club, organisation or publisher in a paragraph must appear in its cited claims or be the cited publisher's name. Never invent a scene, place, date or weather detail for the opening hook; open with a documented fact from cited claims.
+- CAUSAL LANGUAGE: in `fact` and `background` paragraphs, do not write "because", "due to", "led to", "resulted in", "forced", "driven by", etc. unless the cited claim states that same causal link.
+- QUOTES: prefer paraphrase. Any direct quotation must match a cited claim verbatim, be 8 words or fewer, and be at most one short quotation per source (research excerpts already consume part of the 25-word per-source quote budget).
+- FORBIDDEN PHRASES: {forbidden}. Also avoid filler such as "the evidence suggests", "that matters because", "the open question is", "a cautionary tale", "a case study in", "the limits of brand power", "modern football's volatility", "only time will tell", "remains to be seen", "when all is said and done".
+- Never write claim IDs, source IDs, URLs, "source", "claims register", "this script", "in this documentary", "in this video", "generated by" or any production/source-management text in the spoken narration.
+- No Markdown: no headings, bullets, numbering, asterisks, links or block quotes. Plain spoken text only.
+
+RESEARCH GAPS (do not hide or fill them with invention)
 {gaps}
-Research quality: {quality}
 
-REQUIRED NARRATIVE ROLES (all except `conflict` are mandatory; `conflict` is required only if the evidence contains a genuine dispute or conflicting accounts):
+REQUIRED ROLES (all eight mandatory; `conflict` optional only if evidence contains a genuine dispute or contradictory accounts)
 {role_lines}
 
-STRUCTURE AND LENGTH (CRITICAL):
-- Choose a structure_name that fits this subject (for example "rise-and-scrutiny", "collapse-and-legacy", "money-and-risk"). Do not force an identical template.
-- The first section must have role `hook`. The last section must have role `conclusion`.
-- The middle order can vary if the story needs it, but all required roles must appear.
-- Each section has an internal `label` and `purpose`; these are production notes and are NOT spoken.
-- Use 6-8 sections total. Every section needs 2-3 paragraphs.
-- Write 12-18 paragraphs in total. Each paragraph MUST be 45-75 words (3-5 full sentences).
-- The total spoken narration MUST be at least {min_words} words and no more than {max_words} words (hard limits {min_words}-{max_words} words). Aim for quality over length; do not pad.
-- Suggested section word budgets (must add up to at least 1,000): hook 70-100, question 45-70, context 90-130, background 120-170, evidence 200-280 (may use two evidence sections), conflict 80-120 if used, analysis 140-190, consequences 100-140, conclusion 60-90.
+STRUCTURE AND LENGTH
+- Use 8 sections, one for each required role in this logical order: hook, question, context, background, evidence, analysis, consequences, conclusion. First section MUST be `hook`, last section MUST be `conclusion`. Add a 9th `conflict` section only if genuinely needed (between evidence and analysis). Each section needs a short internal `label` and `purpose` (production notes, not spoken).
+- Write 16 paragraphs normally (2 per section); use up to 18 if needed. Hard limits: 10-32 paragraphs.
+- Each paragraph: 50-85 words, 3-5 full sentences. The question section may be one or two focused sentences (25-55 words). Keep hook and conclusion focused (1-2 paragraphs each).
+- Include at least 4 `fact` paragraphs, at least 2 `background` paragraphs, and at least 2 `analysis` paragraphs. Use `attributed` only where genuinely needed and `transition` sparingly. Validation requires at least 2 fact, 1 background and 1 analysis paragraph.
+- Total spoken narration MUST be {min_words}-{max_words} words. Aim for {target_low}-{target_high} words; never pad or repeat. Check your total before returning JSON.
+- Suggested spoken word budgets (8 sections): hook 80-130, question 25-55, context 95-145, background 110-165, evidence 220-320 (3 paragraphs), analysis 130-190 (2 paragraphs), consequences 95-145, conclusion 65-105. With `conflict`, add 80-120.
 
-PARAGRAPH RULES:
-- Each paragraph is an object: {{"text": "...", "kind": "fact|background|analysis|transition|attributed", "claim_ids": ["C001", ...]}}.
-- `kind: "fact"` MUST cite at least one claim whose status is confirmed_fact, corroborated_reporting or single_source_reporting. Do not cite background or unverified claims in a fact paragraph.
-- `kind: "background"` MUST cite only `background` claims (historical context from the encyclopedia). Use it for the historical background section.
-- `kind: "attributed"` MUST cite at least one allegation/opinion claim and include clear attribution words ("according to", "reported", "alleged", "denied", "said", "argues", "critics say").
-- `kind: "analysis"` is your interpretation. It may cite claim IDs (recommended) but it must not introduce new numbers or states of fact. It must not use unsupported cause-and-effect language; if you state a cause, hedge it ("may", "might", "suggests", "appears", "one reason") and cite the claim that supports it. Do not use filler phrases such as "the evidence suggests", "that matters because", "the open question is", "modern football's volatility", "a cautionary tale", "the limits of brand power" or "a case study in".
-- `kind: "transition"` is a short bridge with no new facts or numbers (claim_ids may be empty).
-- EVERY number, year, fee, percentage or date in a paragraph must appear in the cited claims for that paragraph. Do not compute new numbers. Do not introduce a year that is not in the cited claims. If you write a year (for example 1971 or 2026), you MUST include the claim ID that contains that year in that paragraph's claim_ids. If no cited claim contains that year, leave the year out. In particular, do not write 2025 or 2026 unless a claim you cite literally contains that year; prefer phrases like "this week" or "in December".
-- A `background` paragraph is for historical context. It may cite `background` claims and fact-usable claims (confirmed_fact, corroborated_reporting, single_source_reporting), but NEVER unverified, allegation or opinion claims. A `fact` paragraph must include at least one confirmed_fact, corroborated_reporting or single_source_reporting claim. It may also cite a background claim for context, but never rely only on background claims, and NEVER cite unverified, allegation or opinion claims.
-- Every `fact` paragraph needs at least one claim_id. Every `background` paragraph needs at least one background claim_id.
-- A headline-only claim (evidence_basis `headline_only`) may never support a `fact` paragraph. It may only appear in a paragraph with kind `attributed`, and the paragraph must name the publisher or reporting ("reported", "according to").
-- A `fact` paragraph that cites only single-source reporting must name that publisher or reporting in the same paragraph; otherwise use kind `attributed`.
-- A `fact` paragraph must contain at least one confirmed_fact or corroborated_reporting claim. Single-source claims alone are attributed reporting, not established fact.
-- No paragraph may assert a cause or consequence unless the cited claims state it or the paragraph is hedged analysis. Do not write cause-and-effect statements such as "X led to Y", "because", "due to", "stemmed from" or "contributed to" in fact or background paragraphs.
-- No sentence in a `fact` or `background` paragraph may contain a number, year, month, amount, percentage, written-out number (third, seventh, five, three) or named place that is not in its cited claims.
-- No paragraph may repeat the same argument as another paragraph. Every paragraph must add a distinct insight.
-- Never write source-management text in the spoken narration: no claim IDs, no "source", no URLs, no "according to the claims register", no "this script", no "in this documentary", no "in this video". Attribution can name a real publisher or person where the claim supports it (for example "The Guardian reported", "UEFA's match report"), but only when the cited claim carries that publisher.
-- Do not copy direct quotations of more than 8 words from any source; prefer paraphrase. Any direct quotation must match the cited claim exactly.
-- Do not use these forbidden phrases: {forbidden}.
-- No Markdown headings, bullets, numbering, asterisks, links or quotes blocks. Spoken text only.
-- Do not address the viewer as "guys"; no "welcome back"; no "thanks for watching"; no subscribe request.
+STYLE FOR A STRONG DOCUMENTARY
+- Hook: open with the sharpest documented fact or tension, grounded in the cited claim. No invented scene-setting.
+- Question: state one central question clearly and let the script answer it.
+- Background: give the historical context that makes the present situation legible.
+- Evidence: build the documented developments in order; attribute single-source reporting naturally in `fact` paragraphs.
+- Analysis: separate interpretation from evidence; explain incentives, ownership and league economics without pretending opinions are facts; hedge any causal claim.
+- Consequences and conclusion: say what is known, what remains uncertain, and answer or reframe the central question. Do not end with "only time will tell".
 
-PRONUNCIATION:
-- Provide a `pronunciation` object with phonetic guides for the 1-4 most difficult names or terms (capitalised syllables with hyphens, e.g. "kee-LYAN em-bah-PAY" for Kylian Mbappé). Use real phonetic guides, not just the name lowercased.
+TITLE AND METADATA
+- `title`: max 70 characters, accurate, paid off by the film (no clickbait).
+- `logline`: one sentence. `thesis`: one sentence stating the documentary's argument. `central_question`: the question the film answers. `structure_name`: a short name fitted to this story.
+- `packaging_titles`: 3 accurate titles, each max 70 characters, not clickbait.
+- `pronunciation`: object with phonetic guides for the 1-4 hardest names/terms (capitalised syllables with hyphens, e.g. "kee-LYAN em-bah-PAY"); never just repeat the name lowercased.
 
-TITLE:
-- Provide a `title` (max 70 characters) that the film pays off, a one-sentence `logline`, and 3 `packaging_titles` (max 70 characters each) that are accurate and not clickbait.
-- `thesis` is one sentence stating the documentary's argument.
-
-OUTPUT JSON SHAPE (exact keys):
+OUTPUT JSON SHAPE (exact keys, return only this JSON object)
 {{
   "title": "...",
   "logline": "...",
@@ -420,28 +627,34 @@ OUTPUT JSON SHAPE (exact keys):
   ]
 }}
 
-Return only the JSON object. Attempt {attempt}.
+Attempt {attempt}.
 """.format(
         topic=topic, category=category, central_question=central_question,
-        claim_count=len(claims_register.get("claims", [])), claims=claims_text,
-        gaps="\n".join("- " + g for g in gaps) if gaps else "- None reported.",
-        quality=json.dumps(quality, ensure_ascii=False),
-        role_lines=role_lines, min_words=rules.get("minWords", TARGET_MIN_WORDS),
-        max_words=rules.get("maxWords", TARGET_MAX_WORDS), forbidden=forbidden,
-        attempt=attempt,
+        claim_count=len(selected), claims=claims_text,
+        gaps=_format_gaps(research.get("gaps", []), research.get("research_quality", {})),
+        role_lines=role_lines, min_words=min_words, max_words=max_words,
+        target_low=target_low, target_high=target_high, forbidden=forbidden, attempt=attempt,
     )
+
     if feedback:
         user += (
-            "\n\nYOUR PREVIOUS RESPONSE FAILED VALIDATION. Fix every error below and return the complete JSON again. "
-            "Make the smallest possible edits: keep valid paragraphs, sections and wording unchanged, and only fix the listed errors. "
-            "Do not introduce new facts, numbers or claim IDs. Keep the total narration between 1,000 and 1,350 words.\n- "
-            + "\n- ".join(feedback[:8])
+            "\n\nYOUR PREVIOUS RESPONSE FAILED VALIDATION. Regenerate the complete JSON from the claim register, "
+            "fixing EVERY error listed below. Paragraph numbers refer to the previous response's paragraph order. "
+            "Keep valid sections and wording where possible, do not introduce new facts, numbers or claim IDs, "
+            "and keep total narration between %d and %d words (aim %d-%d).\n- " % (
+                min_words, max_words, target_low, target_high)
+            + "\n- ".join(feedback)
         )
-        # Omit previous response to keep the retry request within the provider token limit.
-    return [
+    messages = [
         {"role": "system", "content": system},
         {"role": "user", "content": user},
-    ], claims, getattr(build_prompt, "last_selection_trace", None)
+    ]
+    prompt_chars = sum(len(m["content"]) for m in messages)
+    build_prompt.last_selection_trace = selection_trace
+    build_prompt.last_selected_claims = [c.get("claim_id") for c in selected]
+    build_prompt.last_prompt_chars = prompt_chars
+    build_prompt.last_prompt_token_estimate = round(prompt_chars / 4.0)
+    return messages, selected, selection_trace
 
 
 def parse_model_json(content):
@@ -474,28 +687,155 @@ def _has_markdown_leak(text):
     return False
 
 
+def _date_terms(text):
+    raw = str(text or "")
+    low = normalise_text(raw)
+    out = set()
+    for m in MONTH_NAMES + WEEKDAY_NAMES:
+        if m == "may":
+            # Lowercase "may" is usually the modal verb, not the month.
+            if re.search(r"\bMay\b", raw):
+                out.add(m)
+            continue
+        if re.search(r"\b" + m + r"\b", low):
+            out.add(m)
+    return out
+
+
+def _allowed_date_terms(cited):
+    out = set()
+    for c in cited:
+        out |= _date_terms(_claim_text(c))
+        event_date = c.get("event_date")
+        if event_date:
+            dt = parse_date(event_date)
+            if dt:
+                out.add(dt.strftime("%B").lower())
+                out.add(dt.strftime("%A").lower())
+    return out
+
+
+def _quote_segments(text):
+    out = []
+    for m in re.finditer(r'\u201c([^\u201d]{2,120})\u201d|"([^"\n]{4,120})"|\u2018([^\u2019]{2,120})\u2019', text):
+        seg = next(g for g in m.groups() if g)
+        out.append(seg)
+    for m in re.finditer(r"(?<![A-Za-z])'([^'\n]{4,120})'(?![A-Za-z])", text):
+        out.append(m.group(1))
+    seen, uniq = set(), []
+    for s in out:
+        if s not in seen:
+            seen.add(s)
+            uniq.append(s)
+    return uniq
+
+
+def _claim_support_text(c):
+    return " ".join([
+        _claim_text(c),
+        c.get("publisher") or "",
+        c.get("source_title") or "",
+    ])
+
+
+def _research_source_quote(source):
+    """Return the single short persisted excerpt for a source (<= 12 words)."""
+    quote = source.get("quote") or ""
+    if quote:
+        return quote
+    excerpts = source.get("excerpts") or []
+    if not excerpts:
+        return ""
+    try:
+        from .research import _short_quote
+        return _short_quote(excerpts[0], max_words=min(12, QUOTE_WORD_LIMIT))
+    except Exception:
+        words = " ".join(str(excerpts[0]).split()).split()[:min(12, QUOTE_WORD_LIMIT)]
+        return " ".join(words)
+
+
+def _sentence_supported(sentence, cited):
+    stems = stem_tokens(tokenize(sentence))
+    if not stems:
+        return True
+    claim_stems = set()
+    for c in cited:
+        claim_stems |= stem_tokens(tokenize(_claim_support_text(c)))
+    shared = stems & claim_stems
+    if len(stems) <= 3:
+        return len(shared) >= 1
+    return len(shared) >= 2 and (len(shared) / float(len(stems)) >= 0.45)
+
+
+def _chronology_errors(text, cited):
+    out = []
+    verb_year_re = re.compile(
+        r"\b(founded|formed|revived|relaunched|returned|folded|ceased|closed|began|started|ended|"
+        r"joined|moved|won|acquired|sold)\b[^.]{0,70}?\bin\s+((?:19|20)\d{2})\b",
+        flags=re.I,
+    )
+    for m in verb_year_re.finditer(text):
+        verb = m.group(1).lower()
+        year = m.group(2)
+        claim_has = any(
+            year in _claim_text(c) and any(
+                v in normalise_text(_claim_text(c))
+                for v in ("relaunch", "reviv", "found", "fold", "cease", "clos", "return",
+                          "begin", "start", "end", "join", "move", "won", "acquir", "sold")
+            )
+            for c in cited
+        )
+        if not claim_has:
+            out.append("associates %s with %s, but cited claims do not support that chronology" % (verb, year))
+    range_m = re.search(r"between\s+((?:19|20)\d{2})\s+and\s+((?:19|20)\d{2})", text, flags=re.I)
+    if range_m:
+        y1, y2 = int(range_m.group(1)), int(range_m.group(2))
+        event_re = re.compile(
+            r"\b(?:relaunch|reviv|founded|formed|opened|started|began)\w*\b[^.]{0,50}?\bin\s+((?:19|20)\d{2})\b",
+            flags=re.I,
+        )
+        for em in event_re.finditer(text):
+            ey = int(em.group(1))
+            if y1 < ey <= y2:
+                out.append("chronology conflict: the range %d-%d begins before the %d event" % (y1, y2, ey))
+                break
+    return out
+
+
 def validate_narrative(structured, claims_register, research, rules=None):
-    """Validate structure, provenance, grounding and style. Return (errors, warnings, stats)."""
+    """Validate structure, provenance, grounding, style and editorial quality.
+
+    Returns (errors, warnings, extra). ``extra`` includes stats, provenance,
+    spoken_text and per-paragraph validation checks/quote metadata for reports.
+    """
     rules = rules or _load_channel_rules()
     errors = []
     warnings = []
+    checks = []
+    quote_events = []
     claims_by_id = {c["claim_id"]: c for c in claims_register.get("claims", [])}
     if not isinstance(structured, dict):
-        return ["response is not a JSON object"], warnings, {}
+        return ["response is not a JSON object"], warnings, {"stats": {}, "provenance": [], "checks": [], "quote_budget": {}, "quote_events": []}
     for key in ("title", "logline", "structure_name", "thesis", "central_question", "sections", "pronunciation"):
         if key not in structured:
             errors.append("missing required top-level key: %s" % key)
     if errors:
-        return errors, warnings, {}
+        return errors, warnings, {"stats": {}, "provenance": [], "checks": [], "quote_budget": {}, "quote_events": []}
     if not isinstance(structured["sections"], list) or not structured["sections"]:
-        return ["sections must be a non-empty list"], warnings, {}
+        return ["sections must be a non-empty list"], warnings, {"stats": {}, "provenance": [], "checks": [], "quote_budget": {}, "quote_events": []}
+
     title = structured.get("title")
+    title_max = rules.get("titleMaxChars", 70)
     if not isinstance(title, str) or not title.strip():
         errors.append("title must be a non-empty string")
-    elif len(title) > 100:
-        errors.append("title is too long (%d chars, max 100)" % len(title))
+    elif len(title.strip()) > title_max:
+        errors.append("title is too long (%d chars, max %d)" % (len(title.strip()), title_max))
+    if not isinstance(structured.get("logline"), str) or len(structured["logline"].strip()) < 15:
+        errors.append("logline must be a sentence")
     if not isinstance(structured["thesis"], str) or len(structured["thesis"].strip()) < 15:
         errors.append("thesis must be a sentence")
+    if not isinstance(structured["central_question"], str) or len(structured["central_question"].strip()) < 10:
+        errors.append("central_question must be a sentence")
     if not isinstance(structured["structure_name"], str) or not structured["structure_name"].strip():
         errors.append("structure_name must be a non-empty string")
     if not isinstance(structured["pronunciation"], dict) or not structured["pronunciation"]:
@@ -507,15 +847,19 @@ def validate_narrative(structured, claims_register, research, rules=None):
             elif guide.strip().lower() == str(name).strip().lower():
                 errors.append("pronunciation guide for %s is just the name repeated" % name)
     pkg = structured.get("packaging_titles")
-    if pkg is not None:
-        if not isinstance(pkg, list) or any(not isinstance(t, str) or len(t) > 80 for t in pkg):
-            errors.append("packaging_titles must be a list of short strings")
-        elif len(pkg) < 1:
-            errors.append("packaging_titles is empty")
-    # Sections and roles.
+    if pkg is None:
+        errors.append("packaging_titles is missing")
+    elif not isinstance(pkg, list) or any(not isinstance(t, str) or not t.strip() for t in pkg):
+        errors.append("packaging_titles must be a list of short strings")
+    elif len(pkg) < 3:
+        errors.append("packaging_titles must contain 3 titles")
+    elif any(len(t.strip()) > title_max for t in pkg):
+        errors.append("packaging_titles must each be at most %d characters" % title_max)
+
     roles_seen = []
     paragraphs = []
     all_spoken = []
+    raw_texts = []
     for si, section in enumerate(structured["sections"]):
         if not isinstance(section, dict):
             errors.append("section %d is not an object" % si)
@@ -534,37 +878,63 @@ def validate_narrative(structured, claims_register, research, rules=None):
             text = para.get("text")
             kind = para.get("kind")
             cids = para.get("claim_ids", [])
-            if not isinstance(text, str) or len(text.split()) < 8:
-                errors.append("section %d paragraph %d text is missing or too short" % (si, pi))
+            if not isinstance(text, str) or not text.strip():
+                errors.append("section %d paragraph %d text is missing" % (si, pi))
                 continue
+            raw_texts.append(text)
+            text = " ".join(text.split())
+            word_len = len(text.split())
+            if word_len < MIN_PARAGRAPH_WORDS:
+                errors.append("section %d paragraph %d text is too short (%d words)" % (si, pi, word_len))
+            if word_len > MAX_PARAGRAPH_WORDS:
+                errors.append("section %d paragraph %d is too long (%d words, max %d)" % (si, pi, word_len, MAX_PARAGRAPH_WORDS))
             if kind not in PARAGRAPH_KINDS:
                 errors.append("section %d paragraph %d has invalid kind %r" % (si, pi, kind))
             if not isinstance(cids, list) or any(not isinstance(x, str) for x in cids):
                 errors.append("section %d paragraph %d claim_ids must be a list of strings" % (si, pi))
                 cids = []
             paragraphs.append({
-                "index": len(paragraphs),
                 "section_index": si,
+                "paragraph_index": len(paragraphs),
                 "role": role,
-                "text": text.strip(),
+                "label": section.get("label"),
+                "purpose": section.get("purpose"),
+                "text": text,
                 "kind": kind,
                 "claim_ids": cids,
             })
-            all_spoken.append(text.strip())
+            all_spoken.append(text)
+
     if roles_seen:
         if roles_seen[0] != "hook":
             errors.append("first section must have role hook (got %r)" % roles_seen[0])
         if roles_seen[-1] != "conclusion":
             errors.append("last section must have role conclusion (got %r)" % roles_seen[-1])
-    for r in REQUIRED_ROLES:
-        if r not in roles_seen:
-            errors.append("missing required narrative role: %s" % r)
-    if len(structured["sections"]) < 6:
-        errors.append("too few sections (%d); expected at least 6" % len(structured["sections"]))
+    for role in REQUIRED_ROLES:
+        if role not in roles_seen:
+            errors.append("missing required narrative role: %s" % role)
+    # Required roles must appear in a logical order; an optional conflict section
+    # may sit anywhere without disturbing the relative order of the others.
+    required_order = ["hook", "question", "context", "background", "evidence",
+                      "analysis", "consequences", "conclusion"]
+    observed_order = [r for r in roles_seen if r in required_order]
+    if all(r in observed_order for r in required_order):
+        positions = [required_order.index(r) for r in observed_order]
+        if positions != sorted(positions):
+            errors.append("required narrative roles are out of order: %s" % ", ".join(str(r) for r in roles_seen))
+    if len(structured["sections"]) < MIN_SECTIONS:
+        errors.append("too few sections (%d); expected at least %d" % (len(structured["sections"]), MIN_SECTIONS))
+    elif len(structured["sections"]) > MAX_SECTIONS:
+        errors.append("too many sections (%d); expected at most %d" % (len(structured["sections"]), MAX_SECTIONS))
+    if len(paragraphs) < MIN_PARAGRAPHS:
+        errors.append("too few paragraphs (%d); expected at least %d" % (len(paragraphs), MIN_PARAGRAPHS))
+    elif len(paragraphs) > MAX_PARAGRAPHS:
+        errors.append("too many paragraphs (%d); expected at most %d" % (len(paragraphs), MAX_PARAGRAPHS))
 
-    # Provenance and grounding.
+    spoken_joined = "\n".join(all_spoken)
     spoken_text = "\n\n".join(all_spoken)
-    word_count = len(spoken_text.split())
+    words_flat = spoken_joined.split()
+    word_count = len(words_flat)
     min_words = rules.get("minWords", TARGET_MIN_WORDS)
     max_words = rules.get("maxWords", TARGET_MAX_WORDS)
     if word_count < min_words:
@@ -572,89 +942,281 @@ def validate_narrative(structured, claims_register, research, rules=None):
     if word_count > max_words:
         errors.append("narration is too long: %d words (max %d)" % (word_count, max_words))
 
-    forbidden = rules.get("forbiddenPhrases", [])
-    low_spoken = " " + normalise_text(spoken_text) + " "
-    for phrase in forbidden:
-        p = normalise_text(phrase)
-        if p and p in low_spoken:
-            errors.append("forbidden phrase in narration: %r" % phrase)
+    if _has_markdown_leak("\n".join(raw_texts)) or _has_markdown_leak(spoken_joined):
+        errors.append("Markdown formatting leaked into narration")
     for pat in META_LEAK_PATTERNS:
-        m = re.search(pat, spoken_text, flags=re.I)
+        m = re.search(pat, spoken_joined, flags=re.I)
         if m:
             errors.append("generator/source metadata leaked into narration: %r" % m.group(0))
-    if _has_markdown_leak(spoken_text):
-        errors.append("Markdown formatting leaked into narration")
+            break
+    low_spoken = normalise_text(spoken_joined)
+    for phrase in (rules.get("forbiddenPhrases") or FORBIDDEN_DEFAULT):
+        if normalise_text(phrase) in low_spoken:
+            errors.append("forbidden phrase in narration: %r" % phrase)
 
-    fact_paragraphs = 0
-    background_paragraphs = 0
-    analysis_paragraphs = 0
-    attributed_paragraphs = 0
-    grounded_paragraphs = 0
+    # Repetition: paragraph similarity and repeated 5-grams.
+    for i in range(len(paragraphs)):
+        for j in range(i + 1, len(paragraphs)):
+            ti = set(tokenize(paragraphs[i]["text"]))
+            tj = set(tokenize(paragraphs[j]["text"]))
+            if len(ti) >= 6 and len(tj) >= 6 and jaccard(ti, tj) >= 0.55:
+                errors.append("paragraphs %d and %d repeat the same argument (similarity %.2f)" %
+                              (paragraphs[i]["paragraph_index"], paragraphs[j]["paragraph_index"], jaccard(ti, tj)))
+    fivegrams = [" ".join(words_flat[k:k + 5]) for k in range(len(words_flat) - 4)]
+    counts5 = Counter(fivegrams)
+    if counts5:
+        top_phrase, top_count = counts5.most_common(1)[0]
+        if top_count > 3:
+            errors.append("repeated 5-word phrase %d times: %r" % (top_count, top_phrase))
+
     provenance = []
-    cited_claim_ids = set()
-    source_ids_cited = set()
+    quoted_words_by_source = defaultdict(int)
+    global_scope_terms = _story_scope_tokens(research)
+    global_scope_text = " ".join([
+        research.get("topic") or "",
+        research.get("central_question") or "",
+        " ".join(research.get("strong_terms") or []),
+    ]).lower()
+
     for p in paragraphs:
-        cids = p["claim_ids"]
+        idx = p["paragraph_index"]
+        text = p["text"]
         kind = p["kind"]
-        # Valid claim ids.
-        unknown = [c for c in cids if c not in claims_by_id]
+        cids = p["claim_ids"]
+        cited = [claims_by_id[cid] for cid in cids if cid in claims_by_id]
+        unknown = [cid for cid in cids if cid not in claims_by_id]
+        statuses = [c.get("verification_status") for c in cited]
+        p_errors = []
+        p_warnings = []
+        flags = {
+            "numbers_grounded": True,
+            "dates_grounded": True,
+            "entities_grounded": True,
+            "sentences_supported": True,
+            "quotes_valid": True,
+            "causal_language_ok": True,
+            "chronology_ok": True,
+            "status_rules_ok": True,
+        }
+        if word_count and len(text.split()) and not (MIN_PARAGRAPH_WORDS <= len(text.split()) <= MAX_PARAGRAPH_WORDS):
+            p_warnings.append("paragraph %d length %d words is outside the suggested 55-90 word range" % (idx, len(text.split())))
+        low = normalise_text(text)
+        for phrase in FILLER_PHRASES:
+            if normalise_text(phrase) in low:
+                msg = "paragraph %d uses filler phrase %r" % (idx, phrase)
+                p_errors.append(msg)
+
         if unknown:
-            errors.append("paragraph %d cites unknown claim IDs: %s" % (p["index"], ", ".join(unknown)))
-            continue
-        cited_claims = [claims_by_id[c] for c in cids if c in claims_by_id]
-        statuses = [c["verification_status"] for c in cited_claims]
+            msg = "paragraph %d cites unknown claim IDs: %s" % (idx, ", ".join(unknown))
+            p_errors.append(msg)
+            flags["status_rules_ok"] = False
         if kind == "fact":
-            fact_paragraphs += 1
             if not cids:
-                errors.append("fact paragraph %d has no claim IDs" % p["index"])
-            bad = [c["claim_id"] for c in cited_claims if c["verification_status"] in ("unverified", "allegation", "opinion_analysis")]
-            if bad:
-                errors.append("fact paragraph %d cites non-fact claim(s): %s" % (p["index"], ", ".join(bad)))
-            has_fact_base = any(c["verification_status"] in ("confirmed_fact", "corroborated_reporting", "single_source_reporting") for c in cited_claims)
-            has_bg = any(c["verification_status"] == "background" for c in cited_claims)
+                msg = "fact paragraph %d has no claim IDs" % idx
+                p_errors.append(msg)
+                flags["status_rules_ok"] = False
+            headline_bad = [
+                c["claim_id"] for c in cited
+                if c.get("evidence_basis") == "headline_only" or c.get("source_tier") == "headline_aggregator"
+            ]
+            if headline_bad:
+                msg = "fact paragraph %d cites headline-only claim(s): %s" % (idx, ", ".join(headline_bad))
+                p_errors.append(msg)
+                flags["status_rules_ok"] = False
+            non_fact = [
+                c["claim_id"] for c in cited
+                if c.get("verification_status") in ("unverified", "allegation", "opinion_analysis")
+            ]
+            if non_fact:
+                msg = "fact paragraph %d cites non-fact claim(s): %s" % (idx, ", ".join(non_fact))
+                p_errors.append(msg)
+                flags["status_rules_ok"] = False
+            has_fact_base = any(
+                c.get("verification_status") in ("confirmed_fact", "corroborated_reporting", "single_source_reporting")
+                for c in cited
+            )
+            has_bg = any(c.get("verification_status") == "background" for c in cited)
             if cids and has_bg and not has_fact_base:
-                errors.append("fact paragraph %d relies only on background claims; use kind background" % p["index"])
+                msg = "fact paragraph %d relies only on background claims; use kind background" % idx
+                p_errors.append(msg)
+                flags["status_rules_ok"] = False
             elif has_bg:
-                warnings.append("fact paragraph %d uses background claim(s) only for context alongside reported facts" % p["index"])
+                p_warnings.append("fact paragraph %d uses background claim(s) only for context alongside reported facts" % idx)
+            singles = [c for c in cited if c.get("verification_status") == "single_source_reporting"]
+            has_confirmed = any(c.get("verification_status") in ("confirmed_fact", "corroborated_reporting") for c in cited)
+            if singles and not any(m in low for m in ATTRIBUTION_MARKERS):
+                if not has_confirmed:
+                    msg = "fact paragraph %d cites single-source reporting without attribution" % idx
+                    p_errors.append(msg)
+                    flags["status_rules_ok"] = False
+                else:
+                    p_warnings.append("fact paragraph %d cites single-source reporting without attribution" % idx)
         elif kind == "background":
-            background_paragraphs += 1
             if not cids:
-                errors.append("background paragraph %d has no claim IDs" % p["index"])
-            bad = [c["claim_id"] for c in cited_claims if c["verification_status"] in ("unverified", "allegation", "opinion_analysis")]
+                msg = "background paragraph %d has no claim IDs" % idx
+                p_errors.append(msg)
+                flags["status_rules_ok"] = False
+            bad = [
+                c["claim_id"] for c in cited
+                if c.get("verification_status") in ("unverified", "allegation", "opinion_analysis")
+            ]
             if bad:
-                errors.append("background paragraph %d cites unverified/allegation/opinion claim(s): %s" % (p["index"], ", ".join(bad)))
+                msg = "background paragraph %d cites unverified/allegation/opinion claim(s): %s" % (idx, ", ".join(bad))
+                p_errors.append(msg)
+                flags["status_rules_ok"] = False
+            headline_bad = [
+                c["claim_id"] for c in cited
+                if c.get("evidence_basis") == "headline_only" or c.get("source_tier") == "headline_aggregator"
+            ]
+            if headline_bad:
+                msg = "background paragraph %d cites headline-only claim(s): %s" % (idx, ", ".join(headline_bad))
+                p_errors.append(msg)
+                flags["status_rules_ok"] = False
+            if cited and not any(c.get("verification_status") == "background" for c in cited):
+                p_warnings.append("background paragraph %d cites no background claims" % idx)
         elif kind == "attributed":
-            attributed_paragraphs += 1
             if not cids:
-                errors.append("attributed paragraph %d has no claim IDs" % p["index"])
-            low = normalise_text(p["text"])
+                msg = "attributed paragraph %d has no claim IDs" % idx
+                p_errors.append(msg)
+                flags["status_rules_ok"] = False
             if not any(m in low for m in ATTRIBUTION_MARKERS):
-                errors.append("attributed paragraph %d has no attribution language" % p["index"])
+                msg = "attributed paragraph %d has no attribution language" % idx
+                p_errors.append(msg)
+                flags["status_rules_ok"] = False
         elif kind == "analysis":
-            analysis_paragraphs += 1
-        # Numeric grounding for every paragraph.
-        nums_in_text = extract_numbers(p["text"])
-        claim_numbers = set()
-        for c in cited_claims:
-            claim_numbers.update(extract_numbers(c["claim"]))
-        if nums_in_text:
-            unsupported = sorted({n for n in nums_in_text if n not in claim_numbers})
-            if unsupported:
-                errors.append(
-                    "paragraph %d contains number(s) not found in its cited claims: %s"
-                    % (p["index"], ", ".join("%g" % n for n in unsupported))
-                )
-            elif cids:
-                grounded_paragraphs += 1
-        else:
-            grounded_paragraphs += 1
-        # Analysis/transition with no claims is allowed only without numbers (handled above).
-        if kind in ("analysis", "transition") and cids and any(
-            claims_by_id[c]["verification_status"] == "unverified" for c in cids if c in claims_by_id
-        ):
-            warnings.append("paragraph %d cites an unverified claim" % p["index"])
-        prov_entry = {
-            "paragraph_index": p["index"],
+            if not cids:
+                msg = "analysis paragraph %d must cite at least one claim" % idx
+                p_errors.append(msg)
+                flags["status_rules_ok"] = False
+            if any(c.get("verification_status") == "unverified" for c in cited):
+                msg = "analysis paragraph %d cites an unverified claim" % idx
+                p_errors.append(msg)
+                flags["status_rules_ok"] = False
+            if any(c.get("evidence_basis") == "headline_only" or c.get("source_tier") == "headline_aggregator" for c in cited):
+                msg = "analysis paragraph %d cites headline-only claims; use kind attributed" % idx
+                p_errors.append(msg)
+                flags["status_rules_ok"] = False
+        elif kind == "transition":
+            if any(c.get("verification_status") == "unverified" for c in cited):
+                msg = "transition paragraph %d cites an unverified claim" % idx
+                p_errors.append(msg)
+                flags["status_rules_ok"] = False
+
+        # Numbers grounding (every paragraph).
+        para_nums = set(extract_numbers(text))
+        claim_nums = set()
+        for c in cited:
+            if c.get("numbers"):
+                claim_nums.update(c.get("numbers") or [])
+            claim_nums.update(extract_numbers(_claim_text(c)))
+        if not para_nums.issubset(claim_nums):
+            missing = sorted(para_nums - claim_nums)
+            msg = "paragraph %d contains number(s) not found in its cited claims: %s" % (
+                idx, ", ".join("%g" % n for n in missing))
+            p_errors.append(msg)
+            flags["numbers_grounded"] = False
+        # Month/weekday grounding.
+        para_dates = _date_terms(text)
+        allowed_dates = _allowed_date_terms(cited)
+        if para_dates - allowed_dates:
+            msg = "paragraph %d uses date/season word(s) not found in cited claims: %s" % (
+                idx, ", ".join(sorted(para_dates - allowed_dates)))
+            p_errors.append(msg)
+            flags["dates_grounded"] = False
+        # Named entity grounding.
+        allowed_entity_text = normalise_text(" ".join(
+            [_claim_support_text(c) for c in cited]
+            + [_claim_text(c) for c in cited]
+            + [" ".join(c.get("claim_keywords") or []) for c in cited]
+            + [global_scope_text]
+        ))
+        allowed_entity_text_low = " " + allowed_entity_text + " "
+        bad_entities = []
+        for ent in _extract_entities(text):
+            ent_low = normalise_text(ent)
+            if not ent_low:
+                continue
+            candidates = [ent_low]
+            if ent_low.endswith("'s"):
+                candidates.append(ent_low[:-2])
+            if ent_low.endswith("s'"):
+                candidates.append(ent_low[:-2])
+            if any(re.search(r"(?<![a-z])" + re.escape(cand) + r"(?![a-z])", allowed_entity_text_low)
+                   for cand in candidates if cand):
+                continue
+            bad_entities.append(ent)
+        if bad_entities:
+            msg = "paragraph %d contains name(s)/place(s) not found in its cited evidence: %s" % (
+                idx, ", ".join(bad_entities))
+            p_errors.append(msg)
+            flags["entities_grounded"] = False
+
+        # Causal language checks.
+        for sentence in split_sentences(text):
+            m = CAUSAL_RE.search(sentence)
+            if not m:
+                continue
+            phrase = m.group(0).lower().strip()
+            claim_texts = [normalise_text(_claim_text(c)) for c in cited]
+            supported = any(phrase in ct for ct in claim_texts)
+            if kind in ("fact", "background"):
+                if not supported:
+                    msg = "paragraph %d uses unsupported cause-and-effect language: %r" % (idx, phrase)
+                    p_errors.append(msg)
+                    flags["causal_language_ok"] = False
+            elif kind == "analysis":
+                low_sent = normalise_text(sentence)
+                if not (supported or any(h in low_sent for h in HEDGE_MARKERS)):
+                    msg = "paragraph %d states a cause without hedging: %r" % (idx, phrase)
+                    p_errors.append(msg)
+                    flags["causal_language_ok"] = False
+
+        # Sentence-level grounding for fact/background.
+        if kind in ("fact", "background") and cited:
+            for sentence in split_sentences(text):
+                if not _sentence_supported(sentence, cited):
+                    msg = "paragraph %d contains a sentence not directly supported by its cited claims: %r" % (
+                        idx, sentence[:140])
+                    p_errors.append(msg)
+                    flags["sentences_supported"] = False
+
+        # Quotation checks and quote budget events.
+        for seg in _quote_segments(text):
+            seg_norm = normalise_text(seg)
+            quote_words = len(seg.split())
+            if quote_words > 8:
+                msg = "paragraph %d uses a direct quotation longer than 8 words: %r" % (idx, seg[:80])
+                p_errors.append(msg)
+                flags["quotes_valid"] = False
+            found_claim = None
+            for c in cited:
+                if seg_norm and seg_norm in normalise_text(_claim_text(c)):
+                    found_claim = c
+                    break
+            if found_claim is None:
+                msg = "paragraph %d contains a quotation not found verbatim in its cited claims: %r" % (idx, seg[:80])
+                p_errors.append(msg)
+                flags["quotes_valid"] = False
+            else:
+                src_id = found_claim.get("source_id")
+                quoted_words_by_source[src_id] += quote_words
+                quote_events.append({
+                    "paragraph_index": idx,
+                    "source_id": src_id,
+                    "claim_id": found_claim.get("claim_id"),
+                    "quote_words": quote_words,
+                })
+
+        # Chronology checks.
+        for ce in _chronology_errors(text, cited):
+            msg = "paragraph %d %s" % (idx, ce)
+            p_errors.append(msg)
+            flags["chronology_ok"] = False
+
+        used_source_ids = sorted({c.get("source_id") for c in cited if c.get("source_id")})
+        used_urls = sorted({c.get("source_url") for c in cited if c.get("source_url")})
+        provenance.append({
+            "paragraph_index": idx,
             "section_index": p["section_index"],
             "role": p["role"],
             "kind": kind,
@@ -662,51 +1224,107 @@ def validate_narrative(structured, claims_register, research, rules=None):
             "claims": [
                 {
                     "claim_id": c["claim_id"],
-                    "verification_status": c["verification_status"],
-                    "claim": c["claim"],
-                    "source_id": c["source_id"],
-                    "publisher": c["publisher"],
-                    "source_url": c["source_url"],
-                    "source_type": c["source_type"],
+                    "source_id": c.get("source_id"),
+                    "publisher": c.get("publisher"),
+                    "source_url": c.get("source_url"),
+                    "source_type": c.get("source_type"),
+                    "source_tier": c.get("source_tier"),
+                    "verification_status": c.get("verification_status"),
+                    "evidence_basis": c.get("evidence_basis"),
+                    "claim_keywords": c.get("claim_keywords") or [],
                     "publication_date": c.get("publication_date"),
                     "event_date": c.get("event_date"),
-                    "corroborated_by": c.get("corroborated_by", []),
-                    "contradictory_evidence": c.get("contradictory_evidence", []),
+                    "corroborated_by": c.get("corroborated_by") or [],
+                    "contradictory_evidence": c.get("contradictory_evidence") or [],
                 }
-                for c in cited_claims
+                for c in cited
             ],
-            "sources": sorted({c["source_url"] for c in cited_claims if c.get("source_url")}),
-            "numbers_grounded": not (nums_in_text and any(n not in claim_numbers for n in nums_in_text)),
-        }
-        provenance.append(prov_entry)
-        cited_claim_ids.update(cids)
-        for c in cited_claims:
-            source_ids_cited.add(c["source_id"])
+            "sources": used_source_ids,
+            "source_urls": used_urls,
+            "numbers_grounded": flags["numbers_grounded"],
+            "word_count": len(text.split()),
+        })
+        errors.extend(p_errors)
+        warnings.extend(p_warnings)
+        checks.append({
+            "paragraph_index": idx,
+            "role": p["role"],
+            "kind": kind,
+            "claim_ids": cids,
+            "statuses": statuses,
+            **flags,
+            "errors": p_errors,
+            "warnings": p_warnings,
+        })
 
+    # Quote budget across the persisted research excerpt + script quotes.
+    source_quote_words = {}
+    quote_budget = {}
+    for s in research.get("sources", []) or []:
+        sid = s.get("source_id")
+        if s.get("quote"):
+            rq = int(s.get("quote_word_count") or len((s.get("quote") or "").split()))
+        else:
+            rq = len(_research_source_quote(s).split())
+        source_quote_words[sid] = rq
+        sq = int(quoted_words_by_source.get(sid, 0))
+        total = rq + sq
+        quote_budget[sid] = {
+            "research_quote_words": rq,
+            "script_quote_words": sq,
+            "total_quote_words": total,
+            "limit": QUOTE_WORD_LIMIT,
+        }
+        if total > QUOTE_WORD_LIMIT:
+            msg = "direct quotation budget exceeded for source %s: %d quoted words (limit %d)" % (
+                sid, total, QUOTE_WORD_LIMIT)
+            errors.append(msg)
+            for chk in checks:
+                if any(ev["source_id"] == sid and ev["paragraph_index"] == chk["paragraph_index"] for ev in quote_events):
+                    chk["quotes_valid"] = False
+                    chk["errors"].append(msg)
+
+    # Overall editorial rules.
+    fact_paragraphs = sum(1 for p in paragraphs if p["kind"] == "fact")
+    background_paragraphs = sum(1 for p in paragraphs if p["kind"] == "background")
+    analysis_paragraphs = sum(1 for p in paragraphs if p["kind"] == "analysis")
+    attributed_paragraphs = sum(1 for p in paragraphs if p["kind"] == "attributed")
+    transition_paragraphs = sum(1 for p in paragraphs if p["kind"] == "transition")
     if fact_paragraphs == 0:
         errors.append("narrative has no factual paragraphs linked to claims")
+    elif fact_paragraphs < 2:
+        errors.append("narrative has fewer than 2 factual paragraphs linked to claims")
     if background_paragraphs == 0:
-        warnings.append("narrative has no background paragraphs")
+        errors.append("narrative has no background paragraphs (historical context is required)")
     if analysis_paragraphs == 0:
         errors.append("narrative has no analysis paragraphs")
     if attributed_paragraphs == 0 and any(
-        c["verification_status"] in ("allegation", "opinion_analysis") for c in claims_register.get("claims", [])
+        c.get("verification_status") in ("allegation", "opinion_analysis")
+        for c in claims_register.get("claims", [])
     ):
         warnings.append("claims register has allegations/opinion; narrative uses no attributed paragraphs (optional)")
 
-    # Repetition check.
-    words = normalise_text(spoken_text).split()
-    grams = Counter(" ".join(words[i:i + 5]) for i in range(max(0, len(words) - 4)))
-    max_repeat = max(grams.values()) if grams else 0
-    if max_repeat > 4:
-        errors.append("repeated 5-word phrase appears %d times" % max_repeat)
-    # Section length sanity.
+    if paragraphs:
+        first = paragraphs[0]
+        first_check = checks[0] if checks else {}
+        if first["kind"] in ("transition", "analysis") or not first["claim_ids"]:
+            errors.append("opening hook must be grounded in cited claims (use kind fact, background or attributed with claim IDs)")
+        elif not (first_check.get("numbers_grounded") and first_check.get("dates_grounded")
+                  and first_check.get("entities_grounded") and first_check.get("sentences_supported")):
+            errors.append("opening hook contains ungrounded details; ground every detail in cited claims")
+        last = paragraphs[-1]
+        last_check = checks[-1] if checks else {}
+        if not last["claim_ids"]:
+            errors.append("conclusion paragraph must cite at least one claim")
+        if last["kind"] in ("transition", "analysis") and not last["claim_ids"]:
+            errors.append("conclusion must be grounded in cited claims")
+
+    # Section length sanity and sentence metrics.
     for si, section in enumerate(structured["sections"]):
         if isinstance(section, dict) and isinstance(section.get("paragraphs"), list):
             sec_words = sum(len((p.get("text") or "").split()) for p in section["paragraphs"] if isinstance(p, dict))
             if sec_words > 420:
                 warnings.append("section %d (%s) is long: %d words" % (si, section.get("role"), sec_words))
-
     sentences = []
     for p in paragraphs:
         sentences.extend(split_sentences(p["text"]))
@@ -714,6 +1332,9 @@ def validate_narrative(structured, claims_register, research, rules=None):
     if avg_sentence > 28:
         warnings.append("average sentence length is high: %.1f words" % avg_sentence)
 
+    claims_cited = len({cid for p in paragraphs for cid in p["claim_ids"]})
+    sources_cited = len({c.get("source_id") for p in provenance for c in p["claims"] if c.get("source_id")})
+    grounded_paragraphs = sum(1 for c in checks if c.get("numbers_grounded", False))
     stats = {
         "word_count": word_count,
         "sentence_count": len(sentences),
@@ -728,396 +1349,35 @@ def validate_narrative(structured, claims_register, research, rules=None):
         "background_paragraphs": background_paragraphs,
         "analysis_paragraphs": analysis_paragraphs,
         "attributed_paragraphs": attributed_paragraphs,
-        "transition_paragraphs": sum(1 for p in paragraphs if p["kind"] == "transition"),
-        "paragraphs_with_claim_ids": sum(1 for p in paragraphs if p["claim_ids"]),
-        "grounded_paragraphs": grounded_paragraphs,
-        "claims_cited": len(cited_claim_ids),
-        "sources_cited": len(source_ids_cited),
-        "max_five_word_repeat": max_repeat,
-    }
-    return errors, warnings, {"stats": stats, "provenance": provenance, "spoken_text": spoken_text}
-
-
-MONTH_NAMES = ("january", "february", "march", "april", "may", "june", "july", "august",
-               "september", "october", "november", "december")
-WEEKDAY_NAMES = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
-
-
-def _date_terms(text):
-    low = normalise_text(text)
-    out = set()
-    for m in MONTH_NAMES + WEEKDAY_NAMES:
-        if re.search(r"\b" + m + r"\b", low):
-            out.add(m)
-    return out
-
-
-def _allowed_date_terms(cited, research):
-    out = set()
-    for c in cited:
-        out |= _date_terms(_claim_text(c))
-        for field in ("publication_date", "event_date"):
-            dt = parse_date(c.get(field)) if c.get(field) else None
-            if dt:
-                out.add(dt.strftime("%B").lower())
-                out.add(dt.strftime("%A").lower())
-    return out
-
-
-def _quote_segments(text):
-    out = []
-    for m in re.finditer(r'“([^”]{2,120})”|"([^"\n]{4,120})"|‘([^’]{2,120})’', text):
-        seg = next(g for g in m.groups() if g)
-        out.append(seg)
-    for m in re.finditer(r"(?<![A-Za-z])'([^'\n]{4,120})'(?![A-Za-z])", text):
-        out.append(m.group(1))
-    # de-duplicate
-    seen, uniq = set(), []
-    for s in out:
-        if s not in seen:
-            seen.add(s)
-            uniq.append(s)
-    return uniq
-
-
-def _sentence_supported(sentence, cited):
-    stems = stem_tokens(tokenize(sentence))
-    if not stems:
-        return True
-    claim_stems = set()
-    for c in cited:
-        claim_stems |= stem_tokens(tokenize(_claim_text(c)))
-    shared = stems & claim_stems
-    if len(stems) <= 3:
-        return len(shared) >= 1
-    return len(shared) >= 2 and (len(shared) / float(len(stems)) >= 0.45)
-
-
-def validate_narrative(structured, claims_register, research, rules=None):
-    """Validate structure, provenance, grounding, style and editorial quality."""
-    rules = rules or _load_channel_rules()
-    errors = []
-    warnings = []
-    claims_by_id = {c["claim_id"]: c for c in claims_register.get("claims", [])}
-    if not isinstance(structured, dict):
-        return ["response is not a JSON object"], warnings, {}
-    for key in ("title", "logline", "structure_name", "thesis", "central_question", "sections", "pronunciation"):
-        if key not in structured:
-            errors.append("missing required top-level key: %s" % key)
-    if errors:
-        return errors, warnings, {}
-    if not isinstance(structured["sections"], list) or not structured["sections"]:
-        return ["sections must be a non-empty list"], warnings, {}
-    title = structured.get("title")
-    if not isinstance(title, str) or not title.strip():
-        errors.append("title must be a non-empty string")
-    elif len(title) > 100:
-        errors.append("title is too long (%d chars, max 100)" % len(title))
-    if not isinstance(structured["thesis"], str) or len(structured["thesis"].strip()) < 15:
-        errors.append("thesis must be a sentence")
-    if not isinstance(structured["structure_name"], str) or not structured["structure_name"].strip():
-        errors.append("structure_name must be a non-empty string")
-    if not isinstance(structured["pronunciation"], dict) or not structured["pronunciation"]:
-        errors.append("pronunciation must be a non-empty object")
-    else:
-        for name, guide in structured["pronunciation"].items():
-            if not isinstance(guide, str) or len(guide.strip()) < 3:
-                errors.append("invalid pronunciation guide for %s" % name)
-            elif guide.strip().lower() == str(name).strip().lower():
-                errors.append("pronunciation guide for %s is just the name repeated" % name)
-    pkg = structured.get("packaging_titles")
-    if pkg is not None:
-        if not isinstance(pkg, list) or any(not isinstance(t, str) or len(t) > 80 for t in pkg):
-            errors.append("packaging_titles must be a list of short strings")
-        elif len(pkg) < 1:
-            errors.append("packaging_titles is empty")
-    roles_seen = []
-    paragraphs = []
-    all_spoken = []
-    for si, section in enumerate(structured["sections"]):
-        if not isinstance(section, dict):
-            errors.append("section %d is not an object" % si)
-            continue
-        role = section.get("role")
-        if role not in ALL_ROLES:
-            errors.append("section %d has unknown role %r" % (si, role))
-        roles_seen.append(role)
-        if not isinstance(section.get("paragraphs"), list) or not section["paragraphs"]:
-            errors.append("section %d (%s) has no paragraphs" % (si, role))
-            continue
-        for pi, para in enumerate(section["paragraphs"]):
-            if not isinstance(para, dict):
-                errors.append("section %d paragraph %d is not an object" % (si, pi))
-                continue
-            text = para.get("text")
-            kind = para.get("kind")
-            cids = para.get("claim_ids", [])
-            if not isinstance(text, str) or len(text.split()) < 8:
-                errors.append("section %d paragraph %d text is missing or too short" % (si, pi))
-                continue
-            if kind not in PARAGRAPH_KINDS:
-                errors.append("section %d paragraph %d has invalid kind %r" % (si, pi, kind))
-            if not isinstance(cids, list) or any(not isinstance(x, str) for x in cids):
-                errors.append("section %d paragraph %d claim_ids must be a list of strings" % (si, pi))
-                cids = []
-            paragraphs.append({
-                "section_index": si, "paragraph_index": len(paragraphs), "role": role,
-                "text": text, "kind": kind, "claim_ids": cids,
-            })
-            all_spoken.append(text)
-    # Required roles and order.
-    if roles_seen and roles_seen[0] != "hook":
-        errors.append("first section must have role hook")
-    if roles_seen and roles_seen[-1] != "conclusion":
-        errors.append("last section must have role conclusion")
-    for role in REQUIRED_ROLES:
-        if role not in roles_seen:
-            errors.append("missing required narrative role: %s" % role)
-    # Markdown and metadata leak.
-    spoken_joined = "\n".join(all_spoken)
-    if _has_markdown_leak(spoken_joined):
-        errors.append("Markdown formatting leaked into narration")
-    for pat in META_LEAK_PATTERNS:
-        if re.search(pat, spoken_joined):
-            errors.append("generator/source metadata leaked into narration")
-            break
-    # Forbidden phrases.
-    low_spoken = normalise_text(spoken_joined)
-    for phrase in (rules.get("forbiddenPhrases") or FORBIDDEN_DEFAULT):
-        if normalise_text(phrase) in low_spoken:
-            errors.append("forbidden phrase in narration: %r" % phrase)
-    # Filler phrases at paragraph level.
-    for p in paragraphs:
-        low = normalise_text(p["text"])
-        for phrase in FILLER_PHRASES:
-            if normalise_text(phrase) in low:
-                warnings.append("paragraph %d uses filler phrase %r" % (p["paragraph_index"], phrase))
-    # Repetition: paragraph similarity and repeated 5-grams.
-    for i in range(len(paragraphs)):
-        for j in range(i + 1, len(paragraphs)):
-            ti = set(tokenize(paragraphs[i]["text"]))
-            tj = set(tokenize(paragraphs[j]["text"]))
-            if len(ti) >= 6 and len(tj) >= 6 and jaccard(ti, tj) >= 0.55:
-                errors.append("paragraphs %d and %d repeat the same argument (similarity %.2f)" %
-                              (paragraphs[i]["paragraph_index"], paragraphs[j]["paragraph_index"], jaccard(ti, tj)))
-    words_flat = spoken_joined.split()
-    fivegrams = [" ".join(words_flat[k:k + 5]) for k in range(len(words_flat) - 4)]
-    counts5 = Counter(fivegrams)
-    if counts5:
-        top_phrase, top_count = counts5.most_common(1)[0]
-        if top_count > 3:
-            errors.append("repeated 5-word phrase %d times: %r" % (top_count, top_phrase))
-    # Word count.
-    word_count = len(words_flat)
-    min_words = rules.get("minWords", TARGET_MIN_WORDS)
-    max_words = rules.get("maxWords", TARGET_MAX_WORDS)
-    if word_count < min_words:
-        errors.append("narration is too short (%d words, min %d)" % (word_count, min_words))
-    if word_count > max_words:
-        errors.append("narration is too long (%d words, max %d)" % (word_count, max_words))
-    # Per-paragraph validation.
-    paragraph_errors = []
-    provenance = []
-    quoted_words_by_source = {}
-    for p in paragraphs:
-        idx = p["paragraph_index"]
-        text = p["text"]
-        kind = p["kind"]
-        cids = p["claim_ids"]
-        cited = [claims_by_id[cid] for cid in cids if cid in claims_by_id]
-        unknown = [cid for cid in cids if cid not in claims_by_id]
-        if unknown:
-            paragraph_errors.append("paragraph %d cites unknown claim IDs: %s" % (idx, ", ".join(unknown)))
-        if kind in ("fact", "background") and not cids:
-            paragraph_errors.append("%s paragraph %d has no claim IDs" % (kind, idx))
-        if kind == "analysis" and not cids:
-            paragraph_errors.append("analysis paragraph %d must cite at least one claim" % idx)
-        if kind == "fact":
-            if any(c.get("evidence_basis") == "headline_only" or c.get("source_tier") == "headline_aggregator" for c in cited):
-                paragraph_errors.append("fact paragraph %d cites headline-only claim(s): %s" % (
-                    idx, ", ".join(c["claim_id"] for c in cited if c.get("evidence_basis") == "headline_only" or c.get("source_tier") == "headline_aggregator")))
-            if any(c.get("verification_status") in ("background", "unverified", "allegation", "opinion_analysis") for c in cited):
-                paragraph_errors.append("fact paragraph %d cites non-fact claim(s): %s" % (
-                    idx, ", ".join(c["claim_id"] for c in cited if c.get("verification_status") in ("background", "unverified", "allegation", "opinion_analysis"))))
-            has_fact_base = any(c.get("verification_status") in ("confirmed_fact", "corroborated_reporting", "single_source_reporting") for c in cited)
-            has_bg = any(c.get("verification_status") == "background" for c in cited)
-            if cids and has_bg and not has_fact_base:
-                paragraph_errors.append("fact paragraph %d relies only on background claims; use kind background" % idx)
-            # single-source attribution
-            singles = [c for c in cited if c.get("verification_status") == "single_source_reporting"]
-            if singles and not any(m in normalise_text(text) for m in ATTRIBUTION_MARKERS):
-                warnings.append("fact paragraph %d cites single-source reporting without attribution" % idx)
-        if kind == "background":
-            if not cited:
-                paragraph_errors.append("background paragraph %d must cite at least one claim" % idx)
-            elif not any(c.get("verification_status") == "background" for c in cited):
-                warnings.append("background paragraph %d cites no background claims" % idx)
-        if kind == "attributed":
-            if not any(m in normalise_text(text) for m in ATTRIBUTION_MARKERS):
-                warnings.append("attributed paragraph %d has no attribution language" % idx)
-            if not cited:
-                paragraph_errors.append("attributed paragraph %d has no claim IDs" % idx)
-        if kind == "attributed" and any(c.get("evidence_basis") == "encyclopedia" for c in cited):
-            pass
-        # Numbers grounding (digits and written-out numbers).
-        para_nums = set(extract_numbers(text))
-        claim_nums = set()
-        for c in cited:
-            claim_nums |= set(c.get("numbers") or [])
-            claim_nums |= set(extract_numbers(_claim_text(c)))
-        if not para_nums.issubset(claim_nums):
-            missing = sorted(para_nums - claim_nums)
-            warnings.append("paragraph %d contains number(s) not found in its cited claims: %s" % (idx, ", ".join(str(n) for n in missing)))
-        # Month/weekday grounding.
-        para_dates = _date_terms(text)
-        allowed_dates = _allowed_date_terms(cited, research)
-        if para_dates - allowed_dates:
-            warnings.append("paragraph %d uses date/season word(s) not found in cited claims: %s" %
-                            (idx, ", ".join(sorted(para_dates - allowed_dates))))
-        # Causal language checks.
-        for sentence in split_sentences(text):
-            m = CAUSAL_RE.search(sentence)
-            if not m:
-                continue
-            phrase = m.group(0).lower()
-            claim_texts = [normalise_text(_claim_text(c)) for c in cited]
-            supported = any(phrase in ct for ct in claim_texts)
-            if kind in ("fact", "background"):
-                if not supported:
-                    paragraph_errors.append("paragraph %d uses unsupported cause-and-effect language: %r" % (idx, phrase))
-            elif kind == "analysis":
-                low_sent = normalise_text(sentence)
-                if not (supported or any(h in low_sent for h in HEDGE_MARKERS)):
-                    paragraph_errors.append("paragraph %d states a cause without hedging: %r" % (idx, phrase))
-        # Sentence-level grounding for fact/background.
-        if kind in ("fact", "background") and cited:
-            for sentence in split_sentences(text):
-                if not _sentence_supported(sentence, cited):
-                    warnings.append("paragraph %d contains a sentence not directly supported by its cited claims: %r" %
-                                    (idx, sentence[:120]))
-        # Quotation checks.
-        for seg in _quote_segments(text):
-            seg_norm = normalise_text(seg)
-            if len(seg.split()) > 8:
-                paragraph_errors.append("paragraph %d uses a direct quotation longer than 8 words: %r" % (idx, seg[:80]))
-            found_claim = None
-            for c in cited:
-                if seg_norm and seg_norm in normalise_text(_claim_text(c)):
-                    found_claim = c
-                    break
-            if found_claim is None:
-                paragraph_errors.append("paragraph %d contains a quotation not found verbatim in its cited claims: %r" % (idx, seg[:80]))
-            else:
-                src_id = found_claim.get("source_id")
-                quoted_words_by_source[src_id] = quoted_words_by_source.get(src_id, 0) + len(seg.split())
-        # Chronology checks.
-        for ce in _chronology_errors(text, cited):
-            warnings.append("paragraph %d %s" % (idx, ce))
-        # Provenance.
-        used_source_ids = sorted({c.get("source_id") for c in cited if c.get("source_id")})
-        provenance.append({
-            "paragraph_index": idx,
-            "role": p["role"],
-            "kind": kind,
-            "claim_ids": cids,
-            "claims": [
-                {
-                    "claim_id": c["claim_id"], "source_id": c.get("source_id"),
-                    "publisher": c.get("publisher"), "source_url": c.get("source_url"),
-                    "verification_status": c.get("verification_status"),
-                    "evidence_basis": c.get("evidence_basis"),
-                    "claim_keywords": c.get("claim_keywords") or [],
-                }
-                for c in cited
-            ],
-            "sources": used_source_ids,
-            "numbers_grounded": para_nums.issubset(claim_nums),
-            "word_count": len(text.split()),
-        })
-    errors.extend(paragraph_errors)
-    # Quote budget across persisted package.
-    # Load persisted source quote word counts from research (already <=12).
-    source_quote_words = {}
-    for s in research.get("sources", []):
-        source_quote_words[s.get("source_id")] = int(s.get("quote_word_count") or 0)
-    for src_id, qwords in quoted_words_by_source.items():
-        total = qwords + source_quote_words.get(src_id, 0)
-        if total > 25:
-            errors.append("direct quotation budget exceeded for source %s: %d quoted words (limit %d)" %
-                          (src_id, total, 25))
-    # Chronology helper defined below.
-    # Stats.
-    fact_paragraphs = sum(1 for p in paragraphs if p["kind"] == "fact")
-    background_paragraphs = sum(1 for p in paragraphs if p["kind"] == "background")
-    analysis_paragraphs = sum(1 for p in paragraphs if p["kind"] == "analysis")
-    attributed_paragraphs = sum(1 for p in paragraphs if p["kind"] == "attributed")
-    transition_paragraphs = sum(1 for p in paragraphs if p["kind"] == "transition")
-    claims_cited = len({cid for p in paragraphs for cid in p["claim_ids"]})
-    sources_cited = len({c.get("source_id") for p in provenance for c in p["claims"] if c.get("source_id")})
-    grounded_paragraphs = sum(1 for p in provenance if p["numbers_grounded"])
-    sentence_count = sum(len(split_sentences(p["text"])) for p in paragraphs)
-    average_sentence_words = round(word_count / max(1, sentence_count), 1)
-    stats = {
-        "word_count": word_count,
-        "paragraph_count": len(paragraphs),
-        "section_count": len(structured["sections"]),
-        "fact_paragraphs": fact_paragraphs,
-        "background_paragraphs": background_paragraphs,
-        "analysis_paragraphs": analysis_paragraphs,
-        "attributed_paragraphs": attributed_paragraphs,
         "transition_paragraphs": transition_paragraphs,
+        "paragraphs_with_claim_ids": sum(1 for p in paragraphs if p["claim_ids"]),
         "claims_cited": claims_cited,
         "sources_cited": sources_cited,
         "grounded_paragraphs": grounded_paragraphs,
-        "average_sentence_words": average_sentence_words,
         "max_five_word_repeat": max(counts5.values()) if counts5 else 0,
-        "estimated_duration_seconds": int(round(word_count / SPEAKING_RATE_WPM * 60)),
-        "estimated_duration_minutes": round(word_count / SPEAKING_RATE_WPM, 2),
-        "speaking_rate_wpm": SPEAKING_RATE_WPM,
+        "entities_grounded_paragraphs": sum(1 for c in checks if c.get("entities_grounded", False)),
+        "dates_grounded_paragraphs": sum(1 for c in checks if c.get("dates_grounded", False)),
+        "sentences_supported_paragraphs": sum(1 for c in checks if c.get("sentences_supported", False)),
+        "quotes_valid_paragraphs": sum(1 for c in checks if c.get("quotes_valid", False)),
+        "causal_language_ok_paragraphs": sum(1 for c in checks if c.get("causal_language_ok", False)),
+        "chronology_ok_paragraphs": sum(1 for c in checks if c.get("chronology_ok", False)),
+        "status_rules_ok_paragraphs": sum(1 for c in checks if c.get("status_rules_ok", False)),
     }
-    spoken_text = "\n\n".join(p["text"] for p in paragraphs)
-    extra = {"stats": stats, "provenance": provenance, "spoken_text": spoken_text}
+    extra = {
+        "stats": stats,
+        "provenance": provenance,
+        "spoken_text": spoken_text,
+        "checks": checks,
+        "quote_budget": quote_budget,
+        "quote_events": quote_events,
+    }
     return errors, warnings, extra
-
-
-def _chronology_errors(text, cited):
-    out = []
-    verb_year_re = re.compile(
-        r"\b(founded|formed|revived|relaunched|returned|folded|ceased|closed|began|started|ended|"
-        r"joined|moved|won|acquired|sold)\b[^.]{0,70}?\bin\s+((?:19|20)\d{2})\b",
-        flags=re.I,
-    )
-    for m in verb_year_re.finditer(text):
-        verb = m.group(1).lower()
-        year = m.group(2)
-        claim_has = any(
-            year in _claim_text(c) and any(v in normalise_text(_claim_text(c))
-                                           for v in ("relaunch", "reviv", "found", "fold", "cease", "clos", "return", "begin", "start", "end", "join", "move", "won", "acquir", "sold"))
-            for c in cited
-        )
-        if not claim_has:
-            out.append("associates %s with %s, but cited claims do not support that chronology" % (verb, year))
-    range_m = re.search(r"between\s+((?:19|20)\d{2})\s+and\s+((?:19|20)\d{2})", text, flags=re.I)
-    if range_m:
-        y1 = int(range_m.group(1))
-        y2 = int(range_m.group(2))
-        event_re = re.compile(
-            r"\b(?:relaunch|reviv|founded|formed|opened|started|began)\w*\b[^.]{0,50}?\bin\s+((?:19|20)\d{2})\b",
-            flags=re.I,
-        )
-        for em in event_re.finditer(text):
-            ey = int(em.group(1))
-            if y1 < ey <= y2:
-                out.append("chronology conflict: the range %d-%d begins before the %d event" % (y1, y2, ey))
-                break
-    return out
 
 
 def _enrich_feedback(errors, structured, claims_register):
     """Add precise, actionable hints to validation errors for the model retry."""
-    claims = claims_register.get("claims", [])
+    claims = claims_register.get("claims", []) or []
     claims_by_id = {c["claim_id"]: c for c in claims}
-    # Locate paragraphs by index from the structured response.
     paragraphs = []
     for section in structured.get("sections", []) if isinstance(structured, dict) else []:
         if not isinstance(section, dict):
@@ -1131,26 +1391,27 @@ def _enrich_feedback(errors, structured, claims_register):
         m = re.search(r"paragraph (\d+) contains number\(s\) not found in its cited claims: (.+)$", err)
         if m:
             idx = int(m.group(1))
-            missing_nums = [float(x.strip()) for x in m.group(2).split(",") if x.strip()]
+            try:
+                missing_nums = [float(x.strip()) for x in m.group(2).split(",") if x.strip()]
+            except Exception:
+                missing_nums = []
             para = paragraphs[idx] if idx < len(paragraphs) else {}
-            old_cids = set(para.get("claim_ids", []) or [])
             candidates = []
             for c in claims:
-                if c.get("verification_status") in ("confirmed_fact", "corroborated_reporting",
-                                                     "single_source_reporting", "background"):
-                    nums = set(extract_numbers(c["claim"]))
-                    if all(n in nums for n in missing_nums) or any(n in nums for n in missing_nums):
-                        candidates.append("%s(%s,%s)" % (c["claim_id"], c["verification_status"], c["source_tier"]))
+                if c.get("verification_status") in (
+                    "confirmed_fact", "corroborated_reporting", "single_source_reporting", "background",
+                ):
+                    nums = set(extract_numbers(_claim_text(c)))
+                    if any(n in nums for n in missing_nums):
+                        candidates.append("%s(%s)" % (c["claim_id"], c.get("verification_status")))
             if candidates:
-                hint = (" For paragraph %d, claims containing those numbers include: %s. "
-                        "Add the right claim ID to that paragraph and keep the paragraph kind consistent "
-                        "with the claim status, or remove the number." %
-                        (idx, ", ".join(candidates[:8])))
+                hint = (" For paragraph %d, claims containing those numbers include: %s. Add the right claim ID "
+                        "and keep paragraph kind consistent, or remove the number." % (idx, ", ".join(candidates[:8])))
             else:
-                hint = " For paragraph %d, no claim contains those numbers. Remove the number or rewrite the sentence." % idx
+                hint = " For paragraph %d, no selected claim contains those numbers. Remove the number or rewrite the sentence." % idx
         m2 = re.search(r"paragraph (\d+) cites unknown claim IDs: (.+)$", err)
         if m2:
-            hint = " Paragraph %d must cite only real claim IDs from the register." % int(m2.group(1))
+            hint = " Paragraph %d must cite only claim IDs present in the selected register." % int(m2.group(1))
         m3 = re.search(r"(fact|background) paragraph (\d+) cites (?:non-fact|unverified/allegation/opinion) claim\(s\): (.+)$", err)
         if m3:
             kind, idx_s, ids = m3.group(1), int(m3.group(2)), m3.group(3)
@@ -1158,23 +1419,34 @@ def _enrich_feedback(errors, structured, claims_register):
             for cid in [x.strip() for x in ids.split(",")]:
                 c = claims_by_id.get(cid)
                 if c:
-                    statuses.append("%s=%s" % (cid, c["verification_status"]))
-            if kind == "background":
-                hint = (" Paragraph %d is kind background; %s. Either change kind to fact (and keep only "
-                        "fact-usable claims) or replace those IDs with background-status claims." % (idx_s, ", ".join(statuses)))
-            else:
-                hint = (" Paragraph %d is kind fact; %s. Remove background/unverified/allegation/opinion claims "
-                        "from fact paragraphs; use kind background or attributed for them." % (idx_s, ", ".join(statuses)))
+                    statuses.append("%s=%s" % (cid, c.get("verification_status")))
+            hint = (" Paragraph %d is kind %s; %s. Change the paragraph kind or cite only statuses allowed for that kind."
+                    % (idx_s, kind, ", ".join(statuses)))
+        m4 = re.search(r"paragraph (\d+) contains a sentence not directly supported by its cited claims: (.+)$", err)
+        if m4:
+            hint = (" Paragraph %s: rewrite that sentence using the key nouns/verbs of its cited claims (or cite the claim "
+                    "that contains the detail); factual paragraphs must stay close to the cited evidence and add no commentary."
+                    % m4.group(1))
+        m5 = re.search(r"paragraph (\d+) contains name\(s\)/place\(s\) not found in its cited evidence: (.+)$", err)
+        if m5:
+            hint = " Paragraph %s: remove or attribute those names, or cite the claim that contains them." % m5.group(1)
         if "narration is too short" in err:
-            hint = " Add 2-3 extra paragraphs or expand existing evidence/analysis paragraphs."
+            hint = " Add 2-4 evidence/analysis paragraphs or expand existing paragraphs; total must be %d-%d words." % (
+                TARGET_MIN_WORDS, TARGET_MAX_WORDS)
         if "narration is too long" in err:
-            hint = " Trim paragraphs."
+            hint = " Trim paragraphs; total must be at most %d words." % TARGET_MAX_WORDS
         if "forbidden phrase" in err:
             hint = " Remove the forbidden phrase and rewrite that sentence."
+        if "filler phrase" in err:
+            hint = " Remove that filler phrase and state the specific point in plain words."
         if "Markdown formatting leaked" in err:
             hint = " Write plain spoken prose only; remove all #, *, _, backticks, bullet markers and links."
         if "generator/source metadata leaked" in err:
             hint = " Remove claim IDs, URLs, 'source', and generator words from the spoken text."
+        if "opening hook" in err:
+            hint = " The hook's first paragraph must be kind fact/attributed/background, cite claim IDs, and contain no ungrounded detail."
+        if "conclusion" in err and "cite" in err:
+            hint = " The final paragraph must cite claim IDs that support its claims."
         enriched.append(err + hint)
     return enriched
 
@@ -1185,6 +1457,60 @@ def _friendly_provider_error(exc):
     return "llm_error", "%s: %s" % (type(exc).__name__, exc)
 
 
+def _provider_result_meta(provider, result, reasoning_effort, reasoning_format,
+                          max_completion_tokens, temperature):
+    meta = provider.describe()
+    meta.update({
+        "model_returned": result.get("model"),
+        "request_id": result.get("request_id"),
+        "usage": result.get("usage"),
+        "transport_attempts": result.get("attempts"),
+        "transport_status": result.get("transport_status"),
+        "finish_reason": result.get("finish_reason"),
+        "rate_limit": result.get("rate_limit"),
+        "reasoning_effort": reasoning_effort,
+        "reasoning_format": reasoning_format,
+        "max_completion_tokens": max_completion_tokens,
+        "temperature": temperature,
+    })
+    return meta
+
+
+def _provider_error_meta(provider, exc):
+    meta = provider.describe() if provider is not None else {}
+    if isinstance(exc, LLMError):
+        meta["transport_attempts"] = getattr(exc, "attempts", None)
+        meta["transport_status"] = getattr(exc, "status", None)
+        for attr in ("request_id", "usage", "finish_reason", "rate_limit", "model_returned",
+                     "body_preview", "retry_after"):
+            val = getattr(exc, attr, None)
+            if val is not None:
+                meta[attr] = val
+    return meta
+
+
+def _clean_stale_outputs(story_dir, include_failure=True):
+    names = [
+        "narrative.json", "script.txt", "report.md",
+        "dossier.json", "dossier.md",
+        "selection-trace.json",
+        "factual-validation.json", "factual-validation.md",
+        "similarity-report.json", "similarity-report.md",
+        "topic-contamination-report.json", "topic-contamination-report.md",
+        "editorial-assessment.json", "editorial-assessment.md",
+        "generation-receipt.json",
+    ]
+    if include_failure:
+        names.append("failure-diagnostics.json")
+    for name in names:
+        path = story_dir / name
+        if path.exists():
+            try:
+                path.unlink()
+            except OSError:
+                pass
+
+
 def generate_narrative(research, claims_register, provider=None, provider_name=None,
                        max_model_attempts=2, log=None,
                        reasoning_effort=None, max_completion_tokens=8192):
@@ -1193,75 +1519,110 @@ def generate_narrative(research, claims_register, provider=None, provider_name=N
     rules = _load_channel_rules()
     slug = research.get("slug")
     story_dir = EDITORIAL_DIR / "stories" / slug
+    story_dir.mkdir(parents=True, exist_ok=True)
     narrative_path = story_dir / "narrative.json"
     script_path = story_dir / "script.txt"
 
-    # Remove stale outputs at the start so a failed run cannot leave an old script behind.
-    for p in (narrative_path, script_path):
-        if p.exists():
-            p.unlink()
+    _clean_stale_outputs(story_dir, include_failure=True)
 
     feedback = None
     previous_content = None
     last_errors = []
     last_provider_meta = {}
     last_selection_trace = None
+    last_selected_claims = []
+    last_prompt_chars = None
+    attempted_calls = 0
+    reasoning_effort = reasoning_effort or "low"
+    reasoning_format = "hidden"
+    temperature = 0.25
+
+    def fail_diagnostics(kind, message, errors_list, attempts, provider_meta, error_details=None):
+        try:
+            diag = build_failure_diagnostics(
+                slug=slug, kind=kind, message=message, errors=errors_list,
+                attempts=attempts, provider_meta=provider_meta,
+                research=research, claims_register=claims_register,
+                selection_trace=last_selection_trace, error_details=error_details,
+            )
+            write_json(story_dir / "failure-diagnostics.json", diag)
+        except Exception:
+            pass
+
     for attempt in range(1, max_model_attempts + 1):
         messages, included_claims, selection_trace = build_prompt(
             research, claims_register, rules=rules, feedback=feedback, attempt=attempt,
             previous_content=previous_content,
         )
+        last_selected_claims = included_claims
+        last_prompt_chars = getattr(build_prompt, "last_prompt_chars", None)
         if selection_trace is not None:
             last_selection_trace = selection_trace
             try:
-                write_json(EDITORIAL_DIR / "stories" / slug / "selection-trace.json", {
+                write_json(story_dir / "selection-trace.json", {
                     "schema_version": 1,
                     "generated_at": now_iso(),
                     "slug": slug,
                     "central_question": research.get("central_question"),
-                    "trace": selection_trace,
                     "selected_count": len(included_claims),
                     "selected_claim_ids": [c.get("claim_id") for c in included_claims],
+                    "prompt_chars": last_prompt_chars,
+                    "trace": selection_trace,
                 })
             except Exception:
                 pass
         if log:
-            log("LLM call attempt %d via %s (%s)" % (attempt, provider.provider_name, provider.model))
+            log("LLM call attempt %d via %s (%s); %d selected claims; prompt chars=%s" % (
+                attempt, provider.provider_name, provider.model, len(included_claims), last_prompt_chars))
+        attempted_calls = attempt
         try:
             result = provider.generate(
                 messages,
                 max_completion_tokens=max_completion_tokens,
-                temperature=0.25,
-                reasoning_effort=reasoning_effort or "low",
-                reasoning_format="hidden",
+                temperature=temperature,
+                reasoning_effort=reasoning_effort,
+                reasoning_format=reasoning_format,
             )
-            if result.get("finish_reason") == "length":
-                raise NarrativeGenerationError(
-                    "LLM output was truncated by the token budget; no complete script was written.",
-                    errors=["finish_reason=length"], attempts=attempt,
-                    provider=last_provider_meta, kind="token_limit",
-                )
         except Exception as e:
             kind, message = _friendly_provider_error(e)
-            meta = provider.describe()
-            meta["error_kind"] = kind
+            last_provider_meta = _provider_error_meta(provider, e)
+            last_provider_meta["error_kind"] = kind
+            full_message = "LLM call failed and no template fallback is allowed: " + message
+            details = {}
+            if isinstance(e, LLMError):
+                for attr in ("status", "attempts", "retry_after"):
+                    val = getattr(e, attr, None)
+                    if val is not None:
+                        details[attr] = val
+            fail_diagnostics(kind, full_message, [message], attempt, last_provider_meta, details)
             raise NarrativeGenerationError(
-                "LLM call failed and no template fallback is allowed: " + message,
-                errors=[message], attempts=attempt, provider=meta, kind=kind,
+                full_message, errors=[message], attempts=attempt,
+                provider=last_provider_meta, kind=kind,
             ) from e
-        last_provider_meta = provider.describe()
-        last_provider_meta["model_returned"] = result.get("model")
-        last_provider_meta["request_id"] = result.get("request_id")
-        last_provider_meta["usage"] = result.get("usage")
-        last_provider_meta["transport_attempts"] = result.get("attempts")
-        previous_content = result["content"]
+
+        result_meta = _provider_result_meta(
+            provider, result, reasoning_effort, reasoning_format,
+            max_completion_tokens, temperature,
+        )
+        last_provider_meta = result_meta
+        previous_content = result.get("content")
+        if result.get("finish_reason") == "length":
+            msg = "LLM output was truncated by the token budget; no complete script was written."
+            fail_diagnostics("token_limit", msg, ["finish_reason=length"], attempt, result_meta,
+                             {"finish_reason": "length"})
+            raise NarrativeGenerationError(
+                msg, errors=["finish_reason=length"], attempts=attempt,
+                provider=result_meta, kind="token_limit",
+            )
         try:
-            structured = parse_model_json(result["content"])
+            structured = parse_model_json(result.get("content"))
         except ValueError as e:
             last_errors = [str(e)]
-            feedback = ["The response was not valid JSON: %s" % e]
+            feedback = ["The response was not valid JSON: %s. Return only the complete JSON object." % e]
             if log:
                 log("attempt %d invalid JSON: %s" % (attempt, e))
+            if attempt < max_model_attempts:
+                time.sleep(min(30.0, max(0.0, float(os.environ.get("FOOTBALL_NARRATIVE_RETRY_DELAY", "30")))))
             continue
         errors, warnings, extra = validate_narrative(structured, claims_register, research, rules=rules)
         debug_dir = os.environ.get("FOOTBALL_NARRATIVE_DEBUG_DIR")
@@ -1277,15 +1638,14 @@ def generate_narrative(research, claims_register, provider=None, provider_name=N
             feedback = _enrich_feedback(errors, structured, claims_register)
             if log:
                 log("attempt %d failed validation with %d error(s): %s" % (attempt, len(errors), errors[0]))
-            import time as _time
-            _time.sleep(20)
+            if attempt < max_model_attempts:
+                time.sleep(min(30.0, max(0.0, float(os.environ.get("FOOTBALL_NARRATIVE_RETRY_DELAY", "30")))))
             continue
 
-        # Success: enrich and persist provenance.
+        # Success: enrich and persist provenance and reports.
         stats = extra["stats"]
         provenance = extra["provenance"]
         spoken_text = extra["spoken_text"]
-        # Add short source list (not spoken) to provenance metadata.
         story_sources = []
         used_source_ids = {c["source_id"] for p in provenance for c in p["claims"]}
         for s in research.get("sources", []):
@@ -1297,6 +1657,22 @@ def generate_narrative(research, claims_register, provider=None, provider_name=N
                     "source_type": s.get("source_type"), "source_tier": s.get("source_tier"),
                     "licence_note": s.get("licence_note"),
                 })
+        cleaned_sections = []
+        for si, section in enumerate(structured["sections"]):
+            cleaned_sections.append({
+                "role": section.get("role"),
+                "label": section.get("label") or (section.get("role") or "section").replace("_", " ").title(),
+                "purpose": section.get("purpose") or ROLE_DEFINITIONS.get(section.get("role"), ""),
+                "paragraphs": [
+                    {
+                        "text": " ".join((para.get("text") or "").split()),
+                        "kind": para.get("kind"),
+                        "claim_ids": list(para.get("claim_ids") or []),
+                    }
+                    for para in section.get("paragraphs", []) or []
+                    if isinstance(para, dict)
+                ],
+            })
         narrative = {
             "schema_version": 2,
             "generated_at": now_iso(),
@@ -1306,17 +1682,26 @@ def generate_narrative(research, claims_register, provider=None, provider_name=N
             "story_id": research.get("story_id"),
             "generation_method": "llm",
             "llm_generated": True,
-            "provider": last_provider_meta.get("provider"),
+            "provider": result_meta.get("provider"),
+            "request_id": result_meta.get("request_id"),
+            "usage": result_meta.get("usage"),
             "model": {
-                "provider": last_provider_meta.get("provider"),
-                "endpoint_host": last_provider_meta.get("endpoint_host"),
-                "model": last_provider_meta.get("model"),
-                "model_returned": last_provider_meta.get("model_returned"),
-                "request_id": last_provider_meta.get("request_id"),
-                "token_source": last_provider_meta.get("token_source"),
-                "usage": last_provider_meta.get("usage"),
-                "transport_attempts": last_provider_meta.get("transport_attempts"),
+                "provider": result_meta.get("provider"),
+                "endpoint_host": result_meta.get("endpoint_host"),
+                "model": result_meta.get("model"),
+                "model_returned": result_meta.get("model_returned"),
+                "request_id": result_meta.get("request_id"),
+                "token_source": result_meta.get("token_source"),
+                "usage": result_meta.get("usage"),
+                "rate_limit": result_meta.get("rate_limit"),
+                "finish_reason": result_meta.get("finish_reason"),
+                "transport_status": result_meta.get("transport_status"),
+                "transport_attempts": result_meta.get("transport_attempts"),
                 "validation_attempts": attempt,
+                "reasoning_effort": result_meta.get("reasoning_effort"),
+                "reasoning_format": result_meta.get("reasoning_format"),
+                "max_completion_tokens": result_meta.get("max_completion_tokens"),
+                "temperature": result_meta.get("temperature"),
                 "is_template_fallback": False,
                 "generated_by": "LLM",
                 "llm_generated": True,
@@ -1328,7 +1713,7 @@ def generate_narrative(research, claims_register, provider=None, provider_name=N
             "thesis": structured["thesis"].strip(),
             "central_question": structured["central_question"].strip(),
             "pronunciation": structured["pronunciation"],
-            "sections": structured["sections"],
+            "sections": cleaned_sections,
             "narration_text": spoken_text,
             "narration_word_count": stats["word_count"],
             "estimated_duration_seconds": stats["estimated_duration_seconds"],
@@ -1341,6 +1726,7 @@ def generate_narrative(research, claims_register, provider=None, provider_name=N
                 "errors": [],
                 "warnings": warnings,
                 "stats": stats,
+                "quote_budget": extra["quote_budget"],
             },
             "research_gaps": research.get("gaps", []),
             "claims_register": {
@@ -1348,10 +1734,37 @@ def generate_narrative(research, claims_register, provider=None, provider_name=N
                 "status_counts": claims_register.get("status_counts"),
                 "register_file": "claims.json",
             },
+            "generation_receipt": {
+                "prompt_chars": last_prompt_chars,
+                "selected_claim_count": len(last_selected_claims),
+                "selected_claim_ids": [c.get("claim_id") for c in last_selected_claims],
+                "requested_reasoning_effort": reasoning_effort,
+                "requested_reasoning_format": reasoning_format,
+                "max_completion_tokens": max_completion_tokens,
+                "validation_attempts": attempt,
+            },
         }
         write_json(narrative_path, narrative)
         write_text(script_path, spoken_text + "\n")
         _write_report(story_dir / "report.md", narrative, research, claims_register)
+
+        # Curated dossier with selection trace and shared quote budget.
+        dossier = build_dossier(
+            research, claims_register, selection_trace=last_selection_trace,
+            selected_claim_ids=[c.get("claim_id") for c in last_selected_claims],
+        )
+        merged_budget = {}
+        for sid, qb in (extra.get("quote_budget") or {}).items():
+            item = dict(qb)
+            item["remaining_for_script"] = max(0, item.get("limit", QUOTE_WORD_LIMIT) - item.get("total_quote_words", 0))
+            merged_budget[sid] = item
+        dossier["quote_budget"] = merged_budget
+        write_dossier(story_dir, dossier)
+
+        write_all_reports(
+            story_dir, narrative, research, claims_register, extra,
+            selection_trace=last_selection_trace, prompt_chars=last_prompt_chars,
+        )
         if log:
             log("narrative passed: %d words, ~%.1f min, %d paragraphs, %d claims cited"
                 % (stats["word_count"], stats["estimated_duration_minutes"],
@@ -1361,47 +1774,67 @@ def generate_narrative(research, claims_register, provider=None, provider_name=N
     # Exhausted model attempts: fail closed, leave no narrative output.
     for p in (narrative_path, script_path):
         if p.exists():
-            p.unlink()
+            try:
+                p.unlink()
+            except OSError:
+                pass
+    message = ("No valid narrative after %d model attempt(s). Generation stopped. No template fallback is allowed."
+               % max_model_attempts)
+    fail_diagnostics("validation_failed", message, last_errors, attempted_calls,
+                     last_provider_meta, {"last_errors": last_errors})
     raise NarrativeGenerationError(
-        "No valid narrative after %d model attempt(s). Generation stopped. No template fallback is allowed." % max_model_attempts,
-        errors=last_errors, attempts=max_model_attempts, provider=last_provider_meta, kind="validation_failed",
+        message, errors=last_errors, attempts=attempted_calls,
+        provider=last_provider_meta, kind="validation_failed",
     )
 
 
 def _write_report(path, narrative, research, claims_register):
     q = narrative["quality"]
     st = q["stats"]
+    model = narrative["model"]
+    qb = q.get("quote_budget") or {}
+    qb_ok = all(item.get("total_quote_words", 0) <= item.get("limit", QUOTE_WORD_LIMIT) for item in qb.values()) if qb else True
     lines = [
         "# Editorial quality report: %s" % narrative["topic"],
         "",
         "- Verdict: **%s**" % q["verdict"],
         "- Generated: %s" % narrative["generated_at"],
-        "- Model: `%s` via `%s` (host `%s`); template fallback: no" % (
-            narrative["model"].get("model"), narrative["model"].get("provider"),
-            narrative["model"].get("endpoint_host"),
-        ),
+        "- Generation method: `%s`; LLM generated: %s; template fallback: no" % (
+            narrative.get("generation_method"), narrative.get("llm_generated")),
+        "- Model: `%s` via `%s` (host `%s`); returned `%s`" % (
+            model.get("model"), model.get("provider"), model.get("endpoint_host"), model.get("model_returned")),
+        "- Request ID: `%s`; token source: `%s`; finish reason: `%s`" % (
+            model.get("request_id"), model.get("token_source"), model.get("finish_reason")),
+        "- Usage: `%s`" % json.dumps(model.get("usage") or {}, ensure_ascii=False, sort_keys=True),
+        "- Transport attempts: %s; validation attempts: %s" % (
+            model.get("transport_attempts"), model.get("validation_attempts")),
         "- Title: %s" % narrative["title"],
         "- Structure: `%s`" % narrative["structure_name"],
         "- Thesis: %s" % narrative["thesis"],
         "- Word count: %d" % st["word_count"],
         "- Estimated spoken duration: %.2f minutes (%.0f s at %d wpm)" % (
-            st["estimated_duration_minutes"], st["estimated_duration_seconds"], st["speaking_rate_wpm"],
-        ),
+            st["estimated_duration_minutes"], st["estimated_duration_seconds"], st["speaking_rate_wpm"]),
         "- Sections: %d; paragraphs: %d" % (st["section_count"], st["paragraph_count"]),
-        "- Fact paragraphs linked to claims: %d; background paragraphs: %d; analysis paragraphs: %d" % (
-            st["fact_paragraphs"], st["background_paragraphs"], st["analysis_paragraphs"],
-        ),
+        "- Fact paragraphs linked to claims: %d; background paragraphs: %d; analysis paragraphs: %d; attributed paragraphs: %d" % (
+            st["fact_paragraphs"], st["background_paragraphs"], st["analysis_paragraphs"], st["attributed_paragraphs"]),
         "- Claims cited: %d; sources cited: %d" % (st["claims_cited"], st["sources_cited"]),
         "- Numeric grounding: every number in every paragraph appears in its cited claims" if st["paragraph_count"] == st["grounded_paragraphs"] else "- Numeric grounding: CHECK WARNINGS",
-        "- Average sentence length: %.1f words" % st["average_sentence_words"],
-        "- Repeated 5-word phrase maximum: %d" % st["max_five_word_repeat"],
+        "- Dates grounded: %d/%d; entities grounded: %d/%d; sentences supported: %d/%d; quotes valid: %d/%d" % (
+            st.get("dates_grounded_paragraphs", 0), st["paragraph_count"],
+            st.get("entities_grounded_paragraphs", 0), st["paragraph_count"],
+            st.get("sentences_supported_paragraphs", 0), st["paragraph_count"],
+            st.get("quotes_valid_paragraphs", 0), st["paragraph_count"]),
+        "- Quote budget: %s (limit %d words per source across research excerpt + script)" % (
+            "ok" if qb_ok else "EXCEEDED", QUOTE_WORD_LIMIT),
+        "- Average sentence length: %.1f words; repeated 5-word phrase maximum: %d" % (
+            st["average_sentence_words"], st["max_five_word_repeat"]),
+        "- Errors: %d; warnings: %d" % (len(q.get("errors") or []), len(q.get("warnings") or [])),
         "",
         "## Research package summary",
         "",
         "- Sources: %d total; %d full text; %d independent full-text publishers; %d official full-text sources" % (
             research["research_quality"]["source_count"], research["research_quality"]["full_text_source_count"],
-            research["research_quality"]["full_text_publishers"], research["research_quality"]["official_full_text_count"],
-        ),
+            research["research_quality"]["full_text_publishers"], research["research_quality"]["official_full_text_count"]),
         "- Claims: %d total; statuses: %s" % (
             claims_register.get("total_claims"),
             ", ".join("%s=%d" % (k, v) for k, v in sorted(claims_register.get("status_counts", {}).items())),
@@ -1434,5 +1867,16 @@ def _write_report(path, narrative, research, claims_register):
     lines += ["", "## Packaging titles", ""]
     for t in narrative.get("packaging_titles", []):
         lines.append("- %s" % t)
-    lines.append("")
+    lines += [
+        "",
+        "## Supporting reports",
+        "",
+        "- `factual-validation.json` / `.md`: per-paragraph grounding checks and quote budget",
+        "- `similarity-report.json` / `.md`: source-to-script overlap and longest common word sequences",
+        "- `topic-contamination-report.json` / `.md`: off-topic/meta term checks",
+        "- `editorial-assessment.json` / `.md`: automated structural checklist (not a claim of editorial excellence)",
+        "- `generation-receipt.json`: real provider/model/request/usage metadata and selection receipt",
+        "- `dossier.json` / `.md`: curated research dossier, chronology and classification",
+        "",
+    ]
     write_text(path, "\n".join(lines))

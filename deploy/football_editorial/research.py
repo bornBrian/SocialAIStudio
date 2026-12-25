@@ -8,6 +8,7 @@ from . import feeds
 from .common import (
     EDITORIAL_DIR,
     QUOTE_WORD_LIMIT,
+    STOPWORDS,
     category_from_text,
     cleanup_work_cache,
     date_only,
@@ -165,15 +166,61 @@ def _apply_event_dates(src, text):
 
 
 def _short_quote(text, max_words=12):
-    """Pick a short lead phrase (never a full paragraph) for the persisted package."""
+    """Pick an informative short phrase (never a full paragraph) for the package.
+
+    Prefer an early clause that carries named subjects and content words, rather
+    than the first short punctuation fragment (which is often filler such as
+    "for now, at least."). Never exceeds max_words.
+    """
     text = " ".join((text or "").split())
     if not text:
         return ""
-    segs = re.split(r"(?<=[.!?;])\s+|\s+[\u2013\u2014-]\s+", text)
-    for seg in segs:
-        words = seg.strip().strip("\u201c\u201d\"'").split()
-        if 4 <= len(words) <= max_words:
-            return " ".join(words)
+    noise = set(STOPWORDS) | {
+        "said", "says", "according", "told", "would", "could", "also", "just",
+        "for", "now", "least", "at", "the", "a", "an", "and", "but", "or",
+    }
+    candidates = []
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+    for si, sent in enumerate(sentences[:5]):
+        sent = sent.strip().strip("\u201c\u201d\"'")
+        if not sent:
+            continue
+        clauses = [
+            c.strip(" ,;:\u2014\u2013-\u201c\u201d\"'")
+            for c in re.split(r"(?<=[.;:!?])\s+|\s+[\u2013\u2014]\s+|\s+-\s+|,\s+", sent)
+        ]
+        chunks = []
+        for ci, clause in enumerate(clauses):
+            words = clause.split()
+            if 3 <= len(words) <= max_words:
+                chunks.append((ci, clause))
+            elif len(words) > max_words:
+                for start in range(0, min(len(words) - max_words + 1, 12)):
+                    chunks.append((ci, " ".join(words[start:start + max_words])))
+        if not chunks and len(sent.split()) <= max_words:
+            chunks.append((0, sent))
+        for ci, chunk in chunks:
+            words = chunk.split()
+            n = len(words)
+            if n < 3:
+                continue
+            info = [
+                w for w in words
+                if re.sub(r"[^a-z0-9]", "", normalise_text(w)) not in noise
+                and len(re.sub(r"[^a-z0-9]", "", normalise_text(w))) >= 4
+            ]
+            proper = [w for w in words[1:] if w[:1].isupper()]
+            digits = sum(1 for w in words if re.search(r"\d", w))
+            score = len(info) + 1.5 * len(proper) + 1.5 * digits
+            if n < 5:
+                score -= 2.0
+            if chunk[:1].islower():
+                score -= 0.3
+            score -= 0.08 * ci + 0.5 * si
+            candidates.append((score, si, -ci, chunk))
+    if candidates:
+        candidates.sort(key=lambda x: (-x[0], x[1], x[2]))
+        return candidates[0][3].strip(" ,;:\u2014\u2013-")[:400]
     words = text.split()[:max_words]
     return " ".join(words).rstrip(".,;:")
 

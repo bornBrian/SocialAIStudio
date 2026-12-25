@@ -118,17 +118,45 @@ def cmd_claims(args):
     print("With contradictory/differing evidence: %d claims" % register["claims_with_contradictory_evidence"])
 
 
+def _claims_match_research(claims_register, research):
+    """Return True only if a claims register was built from this research package."""
+    if not claims_register or not claims_register.get("claims"):
+        return False
+    r_gen = research.get("generated_at")
+    c_gen = claims_register.get("generated_at")
+    if r_gen and c_gen and str(c_gen) < str(r_gen):
+        return False
+    source_index = {
+        s.get("source_id"): (s.get("publisher"), s.get("url"))
+        for s in research.get("sources", []) or []
+    }
+    for c in claims_register.get("claims", []) or []:
+        sid = c.get("source_id")
+        if sid not in source_index:
+            return False
+        publisher, url = source_index.get(sid) or (None, None)
+        if c.get("publisher") != publisher or c.get("source_url") != url:
+            return False
+    return True
+
+
 def cmd_narrative(args):
     research = research_mod.load_working_research(args.slug)
     claims_path = EDITORIAL_DIR / "stories" / args.slug / "claims.json"
-    if not (EDITORIAL_DIR / "stories" / args.slug / "claims.json").exists() or not (EDITORIAL_DIR / "stories" / args.slug / "claims.json").stat().st_size:
-        register = claims_mod.build_claims(research, log=_log if not args.quiet else None)
-    else:
-        # Prefer the working claims register, which keeps full claim text.
+    register = None
+    if claims_path.exists() and claims_path.stat().st_size:
         try:
-            register = claims_mod.load_working_claims(args.slug)
+            candidate = claims_mod.load_working_claims(args.slug)
         except FileNotFoundError:
-            register = claims_mod.load_claims(args.slug)
+            candidate = claims_mod.load_claims(args.slug)
+        if _claims_match_research(candidate, research):
+            register = candidate
+        else:
+            _log("working claims cache is stale or does not match research; rebuilding claims")
+    else:
+        _log("persisted claims register missing; rebuilding claims")
+    if register is None:
+        register = claims_mod.build_claims(research, log=_log if not args.quiet else None)
     provider = make_provider(
         args.provider, model=args.model or None, endpoint=args.endpoint or None,
     )

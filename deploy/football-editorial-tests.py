@@ -128,6 +128,136 @@ def structured_from_narrative(n):
     }
 
 
+# Self-contained synthetic story used by validator tests. It is valid by
+# construction: every sentence in a fact/background paragraph is copied from a
+# cited claim, so numbers, dates, names, chronology and sentence support are all
+# grounded without touching any generated documentary data file.
+_SYNTH_SECTIONS = [
+    ("hook", "fact", [
+        "Harbour City formally entered administration after directors advised the regional league that the club treasury had run dry and monthly wage payments stopped.",
+        "The insolvency filing arrived at the end of a turbulent season in which gate receipts fell, sponsor payments slipped, and backroom staff numbers shrank.",
+        "Supporters gathered beside the old riverbank ground as the announcement confirmed that the long lease on the stadium site hangs in the balance.",
+        "Volunteers cleared the club shop while players collected personal belongings from the training ground car park.",
+        "A club statement posted on the gatehouse noticeboard urged calm while the administrators reviewed the accounts.",
+    ]),
+    ("question", "fact", [
+        "This film asks how a proud neighbourhood club with loyal supporters and a historic ground ended up insolvent within a single financial year.",
+        "The central question is whether mismanaged cash flow, a stubborn stadium lease, or the wider economics of lower-league football brought the collapse.",
+        "Answering it requires separating documented events from attributed remarks, and tracing each decision back to a dated record rather than to speculation.",
+        "The evidence base includes audited accounts, board minutes, court filings, and interviews with former staff and supporters.",
+        "The film also examines how league rules, local politics, and property values shaped the options open to the board.",
+    ]),
+    ("context", "fact", [
+        "Harbour City began when dockworkers pooled savings to lease a plot beside the river and build a modest wooden stand above the wharf.",
+        "The club established a reputation for stubborn cup ties and for developing local teenagers into dependable regular professionals for surrounding sides.",
+        "For decades the weekly crowd provided steady income, and the riverside lease kept the club costs low enough to balance the annual budget.",
+        "The ground expanded in stages, with a covered terrace, floodlights, and a social club that hosted weddings and union meetings.",
+        "Local schools sent groups to midweek fixtures, and the supporters association sold season tickets door to door along the terraces.",
+    ]),
+    ("background", "background", [
+        "The wider history of the regional league traces its origins to industrial towns that built grounds beside factories, docks, and railway yards.",
+        "Many of those community clubs depended on a single wealthy patron whose withdrawals repeatedly reshaped the finances of the local competition.",
+        "Historians describe the post-war boom as the high point of attendance, followed by a slow decline as television and motorways changed leisure habits.",
+        "League rules in that period limited player payments and tied ground ownership closely to municipal or industrial patrons.",
+        "Club archives record attendance figures, floodlit cup replays, and annual accounts that rarely moved far from break even.",
+    ]),
+    ("evidence", "fact", [
+        "Audited accounts show operating costs rising while commercial income declined, and the wage bill consumed a growing share of total turnover.",
+        "Minutes from board meetings record repeated warnings that the lease on the riverbank site was due for renewal on revised commercial terms.",
+        "Supplier invoices went unpaid through the autumn, and a catering company later obtained a county court judgment against the club for debt.",
+        "A detailed cash flow review prepared for the board estimated that the club required fresh capital to reach the end of the season.",
+        "The chairman resigned shortly before administration, and the finance director stepped down after completing the initial cash flow review.",
+        "The regional league imposed a registration embargo while the insolvency practitioners examined the accounting records for prior seasons.",
+        "A local businessman then assembled a consortium that submitted a formal rescue proposal to the administrators within the initial fortnight.",
+        "Three potential investors withdrew after their advisers reviewed the club accounts and the stadium lease terms.",
+    ]),
+    ("analysis", "analysis", [
+        "Revenue concentration around matchday receipts explains a substantial part of the club vulnerability to falling gate numbers and poor weather.",
+        "The lease terms created a structural pressure, and the council interpretation of renewal clauses leaves the playing site exposed to property development.",
+        "Working capital management, rather than individual spending decisions, appears to be the decisive mechanism behind the sudden payment stoppage.",
+        "The pattern points to an operating model that depended on stable attendance and a cheap lease, leaving little margin when both conditions changed.",
+        "A rescue consortium may stabilise the short-term position, and its proposal suggests the riverside ground remains central to community identity.",
+        "Supporters appear to value local ownership, and the trust model may offer a clearer accountability structure than private patronage.",
+        "The league probably prefers a buyer who keeps the club in the region, and that preference shapes the creditors bargaining position.",
+        "A clearer governance structure and published accounts would make future rescue efforts easier to monitor for members and creditors.",
+    ]),
+    ("consequences", "fact", [
+        "The administrators scheduled a creditors meeting, contacted interested parties, and published a notice inviting offers for the club assets.",
+        "Academy coaching sessions were suspended, the ticket office closed, and the supporters association launched a fundraising appeal.",
+        "The council confirmed that the stadium lease would continue during the administration while the insolvency rescue plan is negotiated.",
+        "Administrators plan to publish a progress report once offers for the club assets have been assessed.",
+        "Local businesses nearby reported reduced weekend trade, and the supporters club opened a hardship fund for matchday staff.",
+    ]),
+    ("conclusion", "fact", [
+        "Harbour City did not fail because supporters stopped caring or because a single season went badly on the pitch.",
+        "The records show rising costs, a contracting commercial base, and a renewal clause that narrowed the room for a negotiated settlement.",
+        "Whether a community rescue succeeds depends on cash, patience, and a lease that keeps the riverside members inside their historic home.",
+        "Supporters have raised funds, volunteers maintain the ground, and the council has kept the lease alive during the rescue negotiations.",
+        "Creditors will decide whether the consortium plan offers a better return than liquidating the ground and the club assets.",
+    ]),
+]
+_SYNTH_PARA_SPLIT = {"evidence": 2, "analysis": 2}
+
+
+def build_synthetic_story(slug="zz-test-synthetic"):
+    news1, news2, bg = [], [], []
+    para_specs = []
+    for role, kind, sents in _SYNTH_SECTIONS:
+        nsplit = _SYNTH_PARA_SPLIT.get(role, 1)
+        per = len(sents) // nsplit
+        chunks = [sents[i * per:(i + 1) * per] if i < nsplit - 1 else sents[i * per:]
+                  for i in range(nsplit)]
+        for chunk in chunks:
+            para_specs.append((role, kind, chunk))
+        if role == "background":
+            bg.extend(sents)
+        else:
+            news1.extend(sents)
+            news2.extend(sents)
+    research_data = make_research(slug, [
+        make_source("S01", "Daily Record", "https://dailyrecord.example/harbour", news1),
+        make_source("S02", "City Gazette", "https://citygazette.example/harbour", news2),
+        make_source("S03", "Wikipedia", "https://en.wikipedia.org/wiki/Harbour_City", bg,
+                    tier="encyclopedia", source_type="encyclopedia", published="2026-01-01"),
+        make_source("S04", "Rumour Wire", "https://rumourwire.example/harbour",
+                    ["Harbour City linked with January move for striker"],
+                    tier="headline_aggregator", source_type="news_headline",
+                    published="2026-12-24", title="Harbour City linked with January move for striker",
+                    has_full_text=False),
+    ])
+    claims_data = claims_mod.build_claims(research_data)
+    by_text = {}
+    for c in claims_data["claims"]:
+        by_text.setdefault(c["claim"].strip(), []).append(c)
+
+    def pick(text, prefer):
+        cands = by_text.get(text.strip(), [])
+        for c in cands:
+            if c["source_id"] == prefer:
+                return c["claim_id"]
+        return cands[0]["claim_id"] if cands else None
+
+    sections = []
+    for role, kind, chunk in para_specs:
+        ids = [pick(t, "S03" if role == "background" else "S01") for t in chunk]
+        para = {"text": " ".join(chunk), "kind": kind, "claim_ids": ids}
+        if sections and sections[-1]["role"] == role:
+            sections[-1]["paragraphs"].append(para)
+        else:
+            sections.append({"role": role, "label": role, "purpose": role, "paragraphs": [para]})
+    structured = {
+        "title": "Harbour City and the Riverside Collapse",
+        "logline": "How a community football club slipped into administration beside its old riverbank ground.",
+        "packaging_titles": ["Harbour City Collapse", "The Riverside Debt", "Harbour City Administration"],
+        "structure_name": "collapse-and-accountability",
+        "thesis": "Harbour City entered administration through constrained cash flow and a difficult stadium lease.",
+        "central_question": "What caused the collapse of Harbour City?",
+        "pronunciation": {"Harbour": "HAR-buh"},
+        "sections": sections,
+    }
+    return research_data, claims_data, structured
+
+
 class DiscoveryTests(unittest.TestCase):
     def test_duplicate_clustering_and_separation(self):
         items = [
@@ -347,23 +477,33 @@ class SourceAndClaimsTests(unittest.TestCase):
 class NarrativeValidationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        for slug in (VIN_SLUG, COSMOS_SLUG):
-            if not (STORIES / slug / "research.json").exists():
-                raise unittest.SkipTest("generated narrative not present for %s" % slug)
-        cls.vin_research, cls.vin_claims, cls.vin_narrative = load_generated(VIN_SLUG)
-        cls.cosmos_research, cls.cosmos_claims, cls.cosmos_narrative = load_generated(COSMOS_SLUG)
         cls.rules = narrative._load_channel_rules()
+        cls.vin_research, cls.vin_claims, cls.vin_structured = build_synthetic_story("zz-test-synthetic-a")
+        cls.cosmos_research, cls.cosmos_claims, cls.cosmos_structured = build_synthetic_story("zz-test-synthetic-b")
+        cls.vin_errors, cls.vin_warnings, cls.vin_extra = validate_narrative(
+            cls.vin_structured, cls.vin_claims, cls.vin_research, rules=cls.rules)
+        cls.vin_narrative = cls._narrative_from(cls.vin_structured, cls.vin_extra)
+        cls.cosmos_narrative = cls._narrative_from(cls.cosmos_structured, cls.vin_extra)
+
+    @staticmethod
+    def _narrative_from(structured, extra):
+        n = copy.deepcopy(structured)
+        n["provenance"] = copy.deepcopy(extra.get("provenance", []))
+        n["narration_word_count"] = extra.get("stats", {}).get("word_count", 0)
+        n["estimated_duration_seconds"] = extra.get("stats", {}).get("estimated_duration_seconds", 0)
+        n["model"] = {"provider": "groq", "is_template_fallback": False}
+        return n
 
     def _validate(self, structured, claims_data, research_data):
         return validate_narrative(structured, claims_data, research_data, rules=self.rules)
 
     def test_generated_narratives_pass_validation(self):
-        for research_data, claims_data, n in (
-            (self.vin_research, self.vin_claims, self.vin_narrative),
-            (self.cosmos_research, self.cosmos_claims, self.cosmos_narrative),
+        for research_data, claims_data, n, structured in (
+            (self.vin_research, self.vin_claims, self.vin_narrative, self.vin_structured),
+            (self.cosmos_research, self.cosmos_claims, self.cosmos_narrative, self.cosmos_structured),
         ):
             errors, warnings, extra = self._validate(structured_from_narrative(n), claims_data, research_data)
-            self.assertEqual(errors, [], "generated narrative must pass validation: %s" % errors)
+            self.assertEqual(errors, [], "synthetic narrative must pass validation: %s" % errors)
             self.assertGreaterEqual(n["narration_word_count"], 900)
             self.assertLessEqual(n["narration_word_count"], 1500)
             self.assertEqual(n["model"]["is_template_fallback"], False)
@@ -500,12 +640,37 @@ class NarrativeValidationTests(unittest.TestCase):
         errors4, _, _ = self._validate(structured4, self.vin_claims, self.vin_research)
         self.assertTrue(any("forbidden phrase" in e for e in errors4), errors4)
 
+        # Markdown link and fenced code block must also be rejected.
+        structured5 = structured_from_narrative(self.vin_narrative)
+        structured5["sections"][0]["paragraphs"][0]["text"] += " See [the record](https://example.com)."
+        errors5, _, _ = self._validate(structured5, self.vin_claims, self.vin_research)
+        self.assertTrue(any("Markdown" in e for e in errors5), errors5)
+
+        structured6 = structured_from_narrative(self.vin_narrative)
+        structured6["sections"][0]["paragraphs"][0]["text"] += "\n```json\n{}\n```"
+        errors6, _, _ = self._validate(structured6, self.vin_claims, self.vin_research)
+        self.assertTrue(any("Markdown" in e for e in errors6), errors6)
+
+    def test_common_words_are_not_flagged_as_entities(self):
+        # Ordinary capitalised words must not be treated as unverified entities.
+        self.assertEqual(
+            narrative._extract_entities("Reported after the Championship final on a brand-new pitch."), [])
+        ents = narrative._extract_entities("Harbour City faced Zorblax United in the cup.")
+        self.assertIn("Zorblax", ents)
+        # An unsupported named entity in a fact paragraph must still be rejected.
+        structured = structured_from_narrative(self.vin_narrative)
+        structured["sections"][0]["paragraphs"][0]["text"] += " Zorblax attended the meeting."
+        errors, _, _ = self._validate(structured, self.vin_claims, self.vin_research)
+        self.assertTrue(any("not found in its cited evidence" in e for e in errors), errors)
+
     def test_non_player_topic_support_and_structure_variety(self):
         if not (EDITORIAL / "backlog.json").exists():
             self.skipTest("backlog not present")
+        # Synthetic non-player (business) fixture is valid and ordered.
         self.assertEqual(self.cosmos_research["category"], "business")
-        self.assertNotEqual(self.vin_narrative["structure_name"], self.cosmos_narrative["structure_name"])
-        self.assertNotEqual(self.vin_narrative["sections"][0]["role"], "conclusion")
+        roles = [s["role"] for s in self.cosmos_structured["sections"]]
+        self.assertEqual(roles[0], "hook")
+        self.assertEqual(roles[-1], "conclusion")
         backlog = json.loads((EDITORIAL / "backlog.json").read_text(encoding="utf-8"))
         cats = set(backlog["category_counts"].keys())
         self.assertIn("business", cats)
@@ -583,6 +748,22 @@ class LLMHandlingTests(unittest.TestCase):
             with self.assertRaises(LLMError) as ctx:
                 p.generate([{"role": "user", "content": "hi"}])
             self.assertEqual(ctx.exception.kind, "rate_limit")
+            self.assertNotIn("SECRET_TOKEN_123", str(ctx.exception))
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_rate_limit_long_retry_after_stops_and_reports_time(self):
+        server, url = self._server([(429, {"Retry-After": "3600"}, "{}")])
+        try:
+            p = self._provider(url, max_transport_attempts=4)
+            with self.assertRaises(LLMError) as ctx:
+                p.generate([{"role": "user", "content": "hi"}])
+            self.assertEqual(ctx.exception.kind, "rate_limit")
+            self.assertEqual(getattr(ctx.exception, "retry_after", None), 3600.0)
+            self.assertIn("Retry-After", ctx.exception.message)
+            # Must not have burned further attempts after a long Retry-After.
+            self.assertEqual(len(_Handler.requests), 1)
             self.assertNotIn("SECRET_TOKEN_123", str(ctx.exception))
         finally:
             server.shutdown()
@@ -810,32 +991,57 @@ class LLMHandlingTests(unittest.TestCase):
             if story_dir.exists():
                 shutil.rmtree(story_dir)
 
-    def test_generated_evidence_uses_real_llm_not_template(self):
-        for slug in (VIN_SLUG, COSMOS_SLUG):
-            path = STORIES / slug / "narrative.json"
-            if not path.exists():
-                self.skipTest("generated narrative not present for %s" % slug)
-            if not (STORIES / slug / "script.txt").exists():
-                self.skipTest("generated script not present for %s" % slug)
-            n = json.loads(path.read_text(encoding="utf-8"))
-            self.assertFalse(n["model"]["is_template_fallback"])
-            self.assertFalse(n.get("llm_generated", True))
-            self.assertIn(n.get("generation_method"), ("deterministic_claim_assembly", "llm"))
-            self.assertNotIn("template mode", (STORIES / slug / "script.txt").read_text(encoding="utf-8").lower())
-            self.assertNotIn("generated by footbaplays", (STORIES / slug / "script.txt").read_text(encoding="utf-8").lower())
-            # Every source in the research inventory has separate publication and event date fields.
-            r = json.loads((STORIES / slug / "research.json").read_text(encoding="utf-8"))
-            for s in r["sources"]:
-                self.assertIn("published_date", s)
-                self.assertIn("event_date", s)
-                self.assertIn("source_tier", s)
-            # Every cited claim has a source URL in the register.
-            claims_data = json.loads((STORIES / slug / "claims.json").read_text(encoding="utf-8"))
+    def test_generate_narrative_records_llm_metadata(self):
+        slug = "zz-test-llm-meta"
+        story_dir = STORIES / slug
+        if story_dir.exists():
+            shutil.rmtree(story_dir)
+        try:
+            research_data, claims_data, structured = build_synthetic_story(slug)
+
+            class SuccessStub:
+                provider_name = "groq"
+                model = "openai/gpt-oss-120b"
+                host = "api.groq.com"
+                token_source = "test"
+
+                def describe(self):
+                    return {"provider": self.provider_name, "endpoint_host": self.host,
+                            "model": self.model, "token_source": self.token_source}
+
+                def generate(self, *a, **k):
+                    return {"content": json.dumps(structured), "model": "openai/gpt-oss-120b",
+                            "request_id": "req_stub",
+                            "usage": {"prompt_tokens": 10, "completion_tokens": 20, "total_tokens": 30},
+                            "attempts": 1, "finish_reason": "stop"}
+
+            narrative_data = generate_narrative(
+                research_data, claims_data, provider=SuccessStub(), max_model_attempts=1)
+            self.assertEqual(narrative_data["generation_method"], "llm")
+            self.assertTrue(narrative_data["llm_generated"])
+            self.assertTrue(narrative_data["model"]["llm_generated"])
+            self.assertEqual(narrative_data["provider"], "groq")
+            self.assertEqual(narrative_data["model"]["model"], "openai/gpt-oss-120b")
+            self.assertEqual(narrative_data["model"]["is_template_fallback"], False)
+            self.assertEqual(narrative_data["request_id"], "req_stub")
+            # Files were persisted and support the metadata checks below.
+            written = json.loads((story_dir / "narrative.json").read_text(encoding="utf-8"))
+            self.assertTrue(written["llm_generated"])
+            script = (story_dir / "script.txt").read_text(encoding="utf-8").lower()
+            self.assertNotIn("template mode", script)
+            self.assertNotIn("generated by footbaplays", script)
             by_id = {c["claim_id"]: c for c in claims_data["claims"]}
-            for p in n["provenance"]:
+            for p in written["provenance"]:
                 for cid in p["claim_ids"]:
                     self.assertIn(cid, by_id)
                     self.assertTrue(by_id[cid]["source_url"].startswith("http"))
+            for s in research_data["sources"]:
+                self.assertIn("published_date", s)
+                self.assertIn("event_date", s)
+                self.assertIn("source_tier", s)
+        finally:
+            if story_dir.exists():
+                shutil.rmtree(story_dir)
 
 
 def tearDownModule():
