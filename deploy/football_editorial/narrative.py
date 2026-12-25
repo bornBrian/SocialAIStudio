@@ -437,12 +437,7 @@ Return only the JSON object. Attempt {attempt}.
             "Do not introduce new facts, numbers or claim IDs. Keep the total narration between 1,000 and 1,350 words.\n- "
             + "\n- ".join(feedback[:25])
         )
-        if previous_content:
-            prev = previous_content.strip()
-            if prev.startswith("```"):
-                prev = re.sub(r"^```(?:json)?\s*", "", prev)
-                prev = re.sub(r"\s*```$", "", prev)
-            user += "\n\nYOUR PREVIOUS JSON RESPONSE (edit this, keep valid parts):\n" + prev[:4000]
+        # Omit previous response to keep the retry request within the provider token limit.
     return [
         {"role": "system", "content": system},
         {"role": "user", "content": user},
