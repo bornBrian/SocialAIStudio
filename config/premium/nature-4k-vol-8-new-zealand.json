@@ -1,0 +1,458 @@
+{
+  "schemaVersion": 1,
+  "slug": "nature-4k-vol-8-new-zealand",
+  "chapter": 8,
+  "channel": {
+    "slug": "into-nature",
+    "handle": "@Into_Nature12",
+    "name": "Drift Into Nature"
+  },
+  "channelName": "DRIFT INTO NATURE",
+  "headline": "DRIFT INTO NATURE",
+  "tagline": "NEW ZEALAND 4K — ULTRA HD RELAXING FILM",
+  "uploadTitle": "Mountains & Lakes in 4K • New Zealand | Stress Relief & Deep Sleep (No Talking)",
+  "headline2": "4K ULTRA HD",
+  "description": "Stress Relief in New Zealand: calm 4K scenes of Mountains, Lakes, Valleys with a soft ambient score. No talking, no distractions.\n\nA 20-minute New Zealand nature film for 4K TVs, OLED screens and quiet evenings. This volume shows moody Milford Sound Fjordscape in New Zealand, big Waterfall in New Zealand, a Boardwalk Built As A Trail Towards The Mountain Areas, dramatic Ocean View from Raglan, New Zealand, a River Valley Between Mountains, serene Lake View with Couple on Bench, breathtaking New Zealand Landscape at Sunset, a Waterfalls From The Cliff Of A Mountain Forest, tranquil Glenorchy Lakeside View, a Brook Flowing over Rocks in a Rainforest, a Valley Of Water Residue From The Melting Snow On The Mountain Sides, a Rocky Off Road Trail Going Up The Mountain, aerial View of Scenic Ocean Cliff with Waves, a Stream Of River On A Mountains Valley, scenic Lake View in Lecco, Italy, scenic Aerial View of New Zealand Countryside, surfers are in the water at the beach, scenic Walk by Glenorchy Lake in New Zealand, stunning Aerial View of Coastal Cliffs, a view of a lake in the snow, aerial View of Scenic Coastal Cliffs and Ocean, couple Embracing Lakeside in Stunning New Zealand, majestic Snow-Capped Andes Mountains, scenic Aerial View of Lush New Zealand Forest, stunning Aerial View of Lush Green Forest Hills, majestic View of Mount Taranaki at Sunset, aerial View of Pink Sunset Over Ocean Waves, the Picturesque Scenery Of Snow Capped Mountain And Lake Valley, scenic Aerial View of Mountain Landscape, strolling Through Lupin Fields in New Zealand, serene Norwegian Fjord with Misty Mountains, stunning Maori Rock Carvings at Lake Taupo. Slow, smooth camera motion and vivid colour.\n\nPresented in real 4K UHD (3840x2160), 24 fps, SDR. Use it to relax, to work in the background, or to check colour and contrast on a new 4K screen.\n\nPopular right now: sleep, 4K OLED screens and calm music. This film has real 4K nature scenes, soft music and no talking.\n\nEvery scene is licensed stock footage edited, colour graded and scored for Drift Into Nature. Footage is stock, not filmed on location. Credits and licences are below.\n\nIf you enjoy this film, subscribe for new 4K nature films.",
+  "tags": [
+    "new zealand 4k",
+    "new zealand nature",
+    "new zealand relaxation",
+    "new zealand 4k video",
+    "new zealand nature film",
+    "4k nature film",
+    "4k uhd",
+    "nature relaxation",
+    "relaxing nature 4k",
+    "4k oled test",
+    "4k tv screen test",
+    "drift into nature",
+    "mountains 4k",
+    "lakes 4k",
+    "valleys 4k"
+  ],
+  "hashtags": [
+    "#4k",
+    "#newzealand",
+    "#naturefilm",
+    "#relaxing",
+    "#ultrahd",
+    "#sleep"
+  ],
+  "marketing": {
+    "planDate": "2026-12-25",
+    "trendKeywords": [
+      "sleep",
+      "oled",
+      "music",
+      "peaceful",
+      "asmr",
+      "study"
+    ],
+    "titlePlan": {
+      "formula": "{Hook} • {Scenes} in 4K | {Searched phrase} (No Talking)",
+      "hook": "Deep Sleep",
+      "secondHook": "Study & Focus",
+      "hooks": [
+        "Deep Sleep",
+        "Study & Focus",
+        "Stress Relief"
+      ],
+      "searchPhrase": "nature relaxation",
+      "searchPhrases": [
+        "rain sounds for sleeping",
+        "4k nature",
+        "rain sounds",
+        "night rain",
+        "sleep sounds",
+        "forest rain",
+        "ocean waves 4k",
+        "waterfall 4k",
+        "nature asmr",
+        "nature relaxation",
+        "cozy rain",
+        "nature asmr sleep",
+        "4k nature video",
+        "ocean waves 4k video ultra hd",
+        "nature relaxation films",
+        "forest rain sounds",
+        "cozy rainy day",
+        "ocean waves 4k video",
+        "waterfall 4k background",
+        "rain sounds for sleeping live"
+      ],
+      "scenePhraseIdeas": [
+        "rain sounds for sleeping",
+        "rain sounds",
+        "night rain",
+        "forest rain",
+        "ocean waves 4k",
+        "waterfall 4k",
+        "cozy rain",
+        "ocean waves 4k video ultra hd",
+        "forest rain sounds",
+        "cozy rainy day"
+      ],
+      "winningTitles": [
+        "The OLED Test for Bright Color and Fine Detail | 16K HDR 120fps Dolby Vision Demo (8K/4K Video TV) — 1003306 views (8K Earth)",
+        "Ghibli Inspired Rainy Mountain Café | Cozy Rain Ambiance — 887810 views (Araphen)",
+        "Best OLED TEST 120fps HDR Video | 16K Dolby Vision for 8K Video • 4K Video Ultra HD TVs — 791836 views (8K Earth)",
+        "Unbeatable HDR Clarity | Premium OLED Display Demo for 4K HDR &amp; 8K Video Ultra HD TVs — 765322 views (8K Earth)",
+        "Coziest HEAVY RAIN Camping 🌧️ in a GIANT Inflatable Tent | Relaxing fireplace in a hot tent ASMR — 757216 views (Go4x4)",
+        "ASMR Pillow Fitting &amp; Nap Service☁️ relaxing pillow sounds, sleep treatment — 707759 views (Latte ASMR)",
+        "Colors That Will Blow Your Mind | 16K HDR OLED Demo (120fps) 8K Video • 4K Video Ultra HD TVs — 695567 views (8K Earth)",
+        "CORTISOL RESET • Real Gentle Rain No Thunder for Nervous System Relief, Deep Sleep +528Hz|No Mid Ads — 613449 views (Blisspace)"
+      ]
+    },
+    "hook": "Stress Relief",
+    "secondHook": "Deep Sleep"
+  },
+  "categoryId": "15",
+  "transition": {
+    "type": "fade",
+    "seconds": 1
+  },
+  "openingTitle": {
+    "line1": "DRIFT INTO NATURE",
+    "line2": "NEW ZEALAND IN 4K ULTRA HD",
+    "seconds": 5
+  },
+  "slowmo": {
+    "mode": "blend"
+  },
+  "thumbnail": {
+    "headline": "NEW ZEALAND",
+    "subline": "Mountains • Lakes • Stress Relief",
+    "tag": "4K",
+    "style": "minimal",
+    "mood": "dark",
+    "picks": [
+      1,
+      15,
+      32
+    ]
+  },
+  "output": {
+    "width": 3840,
+    "height": 2160,
+    "fps": 24,
+    "videoBitrate": "18M",
+    "groupSize": 8
+  },
+  "preferClips": [],
+  "music": {
+    "trackIds": [
+      "mixkit-183"
+    ],
+    "volume": 0.6
+  },
+  "ambience": {
+    "clips": [
+      "Mixkit-SFX-2460.mp3",
+      "Mixkit-SFX-1785.mp3"
+    ],
+    "volume": 0.1
+  },
+  "sfx": {
+    "swell": "assets/sfx/finance/whoosh.wav",
+    "volume": 0.015
+  },
+  "grade": {
+    "useLut": false,
+    "lut": "assets/lut/nature-punch.cube",
+    "contrast": 1.09,
+    "saturation": 1.26,
+    "gamma": 0.98
+  },
+  "sourceDir": "assets/footage/nature-country",
+  "cleanupSources": true,
+  "shots": [
+    {
+      "clip": "Pexels-35834317.mp4",
+      "pexelsId": "35834317",
+      "title": "Moody Milford Sound Fjordscape in New Zealand",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-12768717.mp4",
+      "pexelsId": "12768717",
+      "title": "Big Waterfall in New Zealand",
+      "at": 0.4,
+      "duration": 21.9,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-3209953.mp4",
+      "pexelsId": "3209953",
+      "title": "A Boardwalk Built As A Trail Towards The Mountain Areas",
+      "at": 0.4,
+      "duration": 19.7,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-38478728.mp4",
+      "pexelsId": "38478728",
+      "title": "Dramatic Ocean View from Raglan, New Zealand",
+      "at": 0.4,
+      "duration": 40.6,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-3209957.mp4",
+      "pexelsId": "3209957",
+      "title": "A River Valley Between Mountains",
+      "at": 0.4,
+      "duration": 20.6,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-30333846.mp4",
+      "pexelsId": "30333846",
+      "title": "Serene Lake View with Couple on Bench",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-29618426.mp4",
+      "pexelsId": "29618426",
+      "title": "Breathtaking New Zealand Landscape at Sunset",
+      "at": 0.4,
+      "duration": 48.1,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-3209989.mp4",
+      "pexelsId": "3209989",
+      "title": "A Waterfalls From The Cliff Of A Mountain Forest",
+      "at": 0.4,
+      "duration": 33.9,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-30333848.mp4",
+      "pexelsId": "30333848",
+      "title": "Tranquil Glenorchy Lakeside View",
+      "at": 0.4,
+      "duration": 25.2,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-13796793.mp4",
+      "pexelsId": "13796793",
+      "title": "A Brook Flowing over Rocks in a Rainforest",
+      "at": 0.4,
+      "duration": 43,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-3210566.mp4",
+      "pexelsId": "3210566",
+      "title": "A Valley Of Water Residue From The Melting Snow On The Mountain Sides",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-3209240.mp4",
+      "pexelsId": "3209240",
+      "title": "A Rocky Off Road Trail Going Up The Mountain",
+      "at": 0.4,
+      "duration": 15.9,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-35908864.mp4",
+      "pexelsId": "35908864",
+      "title": "Aerial View of Scenic Ocean Cliff with Waves",
+      "at": 0.4,
+      "duration": 15.9,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-3209922.mp4",
+      "pexelsId": "3209922",
+      "title": "A Stream Of River On A Mountains Valley",
+      "at": 0.4,
+      "duration": 22.8,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-32793512.mp4",
+      "pexelsId": "32793512",
+      "title": "Scenic Lake View in Lecco, Italy",
+      "at": 0.4,
+      "duration": 13,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-34383273.mp4",
+      "pexelsId": "34383273",
+      "title": "Scenic Aerial View of New Zealand Countryside",
+      "at": 0.4,
+      "duration": 55.2,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-19950956.mp4",
+      "pexelsId": "19950956",
+      "title": "Surfers are in the water at the beach",
+      "at": 0.4,
+      "duration": 54.6,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-30333847.mp4",
+      "pexelsId": "30333847",
+      "title": "Scenic Walk by Glenorchy Lake in New Zealand",
+      "at": 0.4,
+      "duration": 50.3,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-31784568.mp4",
+      "pexelsId": "31784568",
+      "title": "Stunning Aerial View of Coastal Cliffs",
+      "at": 0.4,
+      "duration": 57.4,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-19610457.mp4",
+      "pexelsId": "19610457",
+      "title": "A view of a lake in the snow",
+      "at": 0.4,
+      "duration": 42.8,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-31784571.mp4",
+      "pexelsId": "31784571",
+      "title": "Aerial View of Scenic Coastal Cliffs and Ocean",
+      "at": 0.4,
+      "duration": 23.4,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-30333844.mp4",
+      "pexelsId": "30333844",
+      "title": "Couple Embracing Lakeside in Stunning New Zealand",
+      "at": 0.4,
+      "duration": 32.6,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-36758666.mp4",
+      "pexelsId": "36758666",
+      "title": "Majestic Snow-Capped Andes Mountains",
+      "at": 0.4,
+      "duration": 52.8,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-39389138.mp4",
+      "pexelsId": "39389138",
+      "title": "Scenic Aerial View of Lush New Zealand Forest",
+      "at": 0.4,
+      "duration": 41.4,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-39389140.mp4",
+      "pexelsId": "39389140",
+      "title": "Stunning Aerial View of Lush Green Forest Hills",
+      "at": 0.4,
+      "duration": 51.9,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-29626345.mp4",
+      "pexelsId": "29626345",
+      "title": "Majestic View of Mount Taranaki at Sunset",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-40427768.mp4",
+      "pexelsId": "40427768",
+      "title": "Aerial View of Pink Sunset Over Ocean Waves",
+      "at": 0.4,
+      "duration": 31,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-4511255.mp4",
+      "pexelsId": "4511255",
+      "title": "The Picturesque Scenery Of Snow Capped Mountain And Lake Valley",
+      "at": 0.4,
+      "duration": 44.3,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-30404224.mp4",
+      "pexelsId": "30404224",
+      "title": "Scenic Aerial View of Mountain Landscape",
+      "at": 0.4,
+      "duration": 31.4,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-30333850.mp4",
+      "pexelsId": "30333850",
+      "title": "Strolling Through Lupin Fields in New Zealand",
+      "at": 0.4,
+      "duration": 27.2,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-30443110.mp4",
+      "pexelsId": "30443110",
+      "title": "Serene Norwegian Fjord with Misty Mountains",
+      "at": 0.4,
+      "duration": 39,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-35834495.mp4",
+      "pexelsId": "35834495",
+      "title": "Stunning Maori Rock Carvings at Lake Taupo",
+      "at": 0.4,
+      "duration": 30.8,
+      "speed": 0.45,
+      "motion": "drift_down"
+    }
+  ]
+}

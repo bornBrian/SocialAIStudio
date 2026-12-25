@@ -771,6 +771,166 @@
       "kind": "pexels",
       "id": "32067889",
       "usedIn": "nature-4k-vol-7-iceland"
+    },
+    {
+      "kind": "pexels",
+      "id": "35834317",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "12768717",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "3209953",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "38478728",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "3209957",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "30333846",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "29618426",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "3209989",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "30333848",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "13796793",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "3210566",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "3209240",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "35908864",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "3209922",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "32793512",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "34383273",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "19950956",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "30333847",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "31784568",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "19610457",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "31784571",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "30333844",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "36758666",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "39389138",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "39389140",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "29626345",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "40427768",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "4511255",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "30404224",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "30333850",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "30443110",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "kind": "pexels",
+      "id": "35834495",
+      "usedIn": "nature-4k-vol-8-new-zealand"
     }
   ],
   "usedMusic": [
@@ -808,6 +968,11 @@
       "trackId": "mixkit-606",
       "title": "Drawing the Sky",
       "usedIn": "nature-4k-vol-7-iceland"
+    },
+    {
+      "trackId": "mixkit-183",
+      "title": "Roses",
+      "usedIn": "nature-4k-vol-8-new-zealand"
     }
   ],
   "usedSfx": [
@@ -874,6 +1039,14 @@
     {
       "id": "mixkit-sfx-2459",
       "usedIn": "nature-4k-vol-7-iceland"
+    },
+    {
+      "id": "mixkit-sfx-2460",
+      "usedIn": "nature-4k-vol-8-new-zealand"
+    },
+    {
+      "id": "mixkit-sfx-1785",
+      "usedIn": "nature-4k-vol-8-new-zealand"
     }
   ],
   "films": [
@@ -941,7 +1114,18 @@
       "music": "mixkit-606",
       "country": "iceland",
       "countryName": "Iceland"
+    },
+    {
+      "slug": "nature-4k-vol-8-new-zealand",
+      "title": "Mountains & Lakes in 4K • New Zealand | Stress Relief & Deep Sleep (No Talking)",
+      "videoId": "Gpqn2yrUDRQ",
+      "url": "https://www.youtube.com/watch?v=Gpqn2yrUDRQ",
+      "publishedAt": "2026-12-25T12:04:09.142Z",
+      "durationSeconds": 1194.598,
+      "music": "mixkit-183",
+      "country": "new-zealand",
+      "countryName": "New Zealand"
     }
   ],
-  "updatedAt": "2026-12-24T12:10:47.580Z"
+  "updatedAt": "2026-12-25T12:04:09.172Z"
 }
