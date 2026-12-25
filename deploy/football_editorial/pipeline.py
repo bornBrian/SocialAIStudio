@@ -47,11 +47,17 @@ def cmd_discover(args):
 
 def _resolve_story(args):
     story = None
+    # If a research package already exists for this slug, reuse it instead of
+    # fuzzy-matching a different backlog story (cmd_research handles the fallback).
+    if getattr(args, "slug", None):
+        from .common import EDITORIAL_DIR
+        if (EDITORIAL_DIR / "stories" / args.slug / "research.json").exists():
+            return None
     if getattr(args, "story_id", None) or getattr(args, "slug", None):
         story = research_mod._story_lookup(
             story_id=getattr(args, "story_id", None), slug=getattr(args, "slug", None)
         )
-        if story is None and not getattr(args, "topic", None):
+        if story is None and not getattr(args, "topic", None) and not getattr(args, "slug", None):
             raise SystemExit("Story not found in backlog: %s" % (args.story_id or args.slug))
     if story is None and getattr(args, "category", None):
         # Pick highest-scoring auto-discovered story in that category.
