@@ -304,7 +304,7 @@ function* endCard(stage: any, s: any, p: any, sceneStart: any) {
   if (s.caption) stage.add(<Txt text={s.caption} fontFamily={SANS} fontWeight={700} fontSize={38} fill={p.ink} x={0} y={430} textAlign={'center'} width={1600} />);
 
   yield* chip().x(-680, 0.25, Ease);
-  yield* typeText(question, (s.question ?? '').replace(/\n/g, ' '), Math.max(1.0, (s.question ?? '').length / 9));
+  yield* typeText(question, s.question ?? '', Math.max(1.0, (s.question ?? '').length / 9));
   yield* cta().opacity(1, 0.35);
   yield* holdAndExit(stage, s, sceneStart);
 }
