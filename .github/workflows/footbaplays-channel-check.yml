@@ -1,0 +1,127 @@
+﻿name: FootbaPlays - YouTube channel check (read only)
+
+# Read-only verification of the authenticated YouTube channel. The job exchanges
+# an existing OAuth refresh token for an access token, asks YouTube for
+# channels.list(mine=true), and prints only the channel identity. It never prints
+# a client secret, refresh token or access token and it cannot upload anything.
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "Which secret set to test"
+        required: true
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - FOOTBAPLAYS
+          - YOUTUBE
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify channel identity
+        env:
+          INPUT_SOURCE: ${{ inputs.source }}
+          FOOTBAPLAYS_YOUTUBE_CLIENT_ID: ${{ secrets.FOOTBAPLAYS_YOUTUBE_CLIENT_ID }}
+          FOOTBAPLAYS_YOUTUBE_CLIENT_SECRET: ${{ secrets.FOOTBAPLAYS_YOUTUBE_CLIENT_SECRET }}
+          FOOTBAPLAYS_YOUTUBE_REFRESH_TOKEN: ${{ secrets.FOOTBAPLAYS_YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          def pick(source):
+              sets = {
+                  "FOOTBAPLAYS": (
+                      "FOOTBAPLAYS_YOUTUBE_CLIENT_ID",
+                      "FOOTBAPLAYS_YOUTUBE_CLIENT_SECRET",
+                      "FOOTBAPLAYS_YOUTUBE_REFRESH_TOKEN",
+                  ),
+                  "YOUTUBE": (
+                      "YOUTUBE_CLIENT_ID",
+                      "YOUTUBE_CLIENT_SECRET",
+                      "YOUTUBE_REFRESH_TOKEN",
+                  ),
+              }
+              order = [source] if source in sets else ["FOOTBAPLAYS", "YOUTUBE"]
+              for name in order:
+                  cid, secret, refresh = sets[name]
+                  if os.environ.get(cid) and os.environ.get(secret) and os.environ.get(refresh):
+                      return name, os.environ[cid], os.environ[secret], os.environ[refresh]
+              return None, None, None, None
+
+          source = os.environ.get("INPUT_SOURCE", "auto")
+          name, client_id, client_secret, refresh = pick(source)
+          if not name:
+              print("No complete YouTube OAuth secret set is configured (need FOOTBAPLAYS_YOUTUBE_* or YOUTUBE_*).")
+              raise SystemExit(2)
+
+          body = urllib.parse.urlencode({
+              "client_id": client_id,
+              "client_secret": client_secret,
+              "refresh_token": refresh,
+              "grant_type": "refresh_token",
+          }).encode()
+          request = urllib.request.Request(
+              "https://oauth2.googleapis.com/token",
+              data=body,
+              headers={"Content-Type": "application/x-www-form-urlencoded"},
+          )
+          try:
+              with urllib.request.urlopen(request, timeout=60) as response:
+                  token = json.load(response)
+          except urllib.error.HTTPError as exc:
+              detail = exc.read().decode("utf-8", "replace")[:200]
+              print(f"OAuth exchange failed for secret set {name}: HTTP {exc.code}")
+              print(detail)
+              raise SystemExit(1)
+
+          access = token.get("access_token")
+          if not access:
+              print(f"OAuth exchange for {name} did not return an access token.")
+              raise SystemExit(1)
+          print(f"OAuth exchange OK using secret set {name}.")
+          print("Granted scopes:", token.get("scope", "(not reported)"))
+
+          api_request = urllib.request.Request(
+              "https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails,statistics&mine=true",
+              headers={"Authorization": f"Bearer {access}"},
+          )
+          try:
+              with urllib.request.urlopen(api_request, timeout=60) as response:
+                  data = json.load(response)
+          except urllib.error.HTTPError as exc:
+              print(f"channels.list failed: HTTP {exc.code}")
+              raise SystemExit(1)
+
+          items = data.get("items") or []
+          if not items:
+              print("No YouTube channel is attached to these credentials.")
+              raise SystemExit(1)
+          channel = items[0]
+          snippet = channel.get("snippet", {})
+          statistics = channel.get("statistics", {})
+          uploads = channel.get("contentDetails", {}).get("relatedPlaylists", {}).get("uploads")
+          print(json.dumps({
+              "secret_set": name,
+              "channel_id": channel.get("id"),
+              "title": snippet.get("title"),
+              "handle": snippet.get("customUrl"),
+              "uploads_playlist": uploads,
+              "subscribers": statistics.get("subscriberCount"),
+              "videos": statistics.get("videoCount"),
+          }, ensure_ascii=False, indent=2))
+          PY

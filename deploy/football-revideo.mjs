@@ -25,10 +25,33 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const VIDEO_APP = path.join(ROOT, "apps", "football-video");
 const FPS = 30;
-const ALLOWED_LAYOUTS = new Set(["title_card", "photo_full", "photo_right", "headline_wall", "stat_burst", "tactic_board", "doc_stamp", "split_two", "end_card", "stats_card", "search_mockup"]);
+const ALLOWED_LAYOUTS = new Set([
+  "title_card", "photo_full", "photo_right", "headline_wall", "stat_burst", "tactic_board",
+  "doc_stamp", "split_two", "end_card", "stats_card", "search_mockup", "jersey_back",
+  "jersey_title", "calendar_flip", "phone_call", "form_card", "tifo_end",
+]);
+const DEFAULT_SFX = {
+  title_card: "whoosh",
+  photo_full: "whoosh",
+  photo_right: "whoosh",
+  stats_card: "pop",
+  stat_burst: "pop",
+  search_mockup: "pop",
+  jersey_back: "pop",
+  jersey_title: "whoosh",
+  calendar_flip: "pop",
+  phone_call: "pop",
+  form_card: "pop",
+  headline_wall: "whoosh",
+  tactic_board: "whoosh",
+  doc_stamp: "pop",
+  split_two: "whoosh",
+  tifo_end: "whoosh",
+  end_card: "none",
+};
 
 function parseArgs(argv) {
-  const options = { slug: null, storyboard: null, out: null, engine: "kokoro", workers: 1, skipRender: false, voiceOnly: false };
+  const options = { slug: null, storyboard: null, out: null, engine: "kokoro", workers: 1, skipRender: false, voiceOnly: false, pilotSeconds: 0, skipGate: false };
   for (let i = 2; i < argv.length; i += 1) {
     const k = argv[i];
     if (k === "--slug") options.slug = argv[++i];
@@ -36,7 +59,9 @@ function parseArgs(argv) {
     else if (k === "--out") options.out = argv[++i];
     else if (k === "--engine") options.engine = argv[++i];
     else if (k === "--workers") options.workers = Number(argv[++i]) || 1;
+    else if (k === "--pilot") options.pilotSeconds = Number(argv[++i]) || 0;
     else if (k === "--skip-render") options.skipRender = true;
+    else if (k === "--skip-gate") options.skipGate = true;
     else if (k === "--voice-only") options.voiceOnly = true;
   }
   return options;
@@ -55,6 +80,8 @@ function run(command, args, { cwd = ROOT, timeoutMs = 0, shell = false, env = {}
   return { code: result.status ?? 1, stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
 }
 
+const PHOTO_LAYOUTS = new Set(["photo_full", "photo_right", "stats_card", "split_two"]);
+
 function validate(story) {
   const errors = [];
   const warnings = [];
@@ -62,6 +89,9 @@ function validate(story) {
   if (!story.title) errors.push("title is missing");
   if (scenes.length < 3) errors.push("need at least 3 scenes");
   const words = scenes.map((s) => String(s.narration ?? "").trim().split(/\s+/).filter(Boolean).length);
+  let photoScenes = 0;
+  let previousLayout = null;
+  let runLength = 0;
   scenes.forEach((scene, index) => {
     const label = `scene ${scene.scene_id ?? index + 1}`;
     if (Number(scene.scene_id) !== index + 1) errors.push(`${label}: scene_id must run 1..N`);
@@ -69,11 +99,27 @@ function validate(story) {
     const v = scene.visual ?? {};
     if (!ALLOWED_LAYOUTS.has(v.layout)) errors.push(`${label}: unknown layout "${v.layout}"`);
     if (!v.palette) errors.push(`${label}: palette is missing`);
-    if (words[index] > 34) warnings.push(`${label}: ${words[index]} words is long`);
+    if (words[index] > 40) warnings.push(`${label}: ${words[index]} words is long`);
+    if (words[index] < 5) warnings.push(`${label}: only ${words[index]} words, scene will feel rushed`);
+    if (PHOTO_LAYOUTS.has(v.layout)) {
+      if (!(v.photo && v.photo.file)) errors.push(`${label}: layout ${v.layout} needs visual.photo.file`);
+      if (v.layout === "split_two" && !(v.photo2 && v.photo2.file)) errors.push(`${label}: split_two needs visual.photo2.file`);
+      if (v.photo && v.photo.file) photoScenes += 1;
+    }
+    if (v.layout === previousLayout) runLength += 1; else runLength = 1;
+    if (runLength > 2) warnings.push(`${label}: three scenes in a row use ${v.layout}`);
+    previousLayout = v.layout;
   });
+  const photoShare = scenes.length ? photoScenes / scenes.length : 0;
+  if (scenes.length >= 8 && photoShare < 0.2) warnings.push(`only ${photoScenes}/${scenes.length} scenes use a real photo`);
   if (!Array.isArray(story.sources) || story.sources.length < 3) errors.push("sources needs at least 3 links");
   if (!Array.isArray(story.imageCredits) || !story.imageCredits.length) warnings.push("imageCredits is empty");
-  return { ok: errors.length === 0, errors, warnings, stats: { scenes: scenes.length, words: words.reduce((a, b) => a + b, 0) } };
+  return {
+    ok: errors.length === 0,
+    errors,
+    warnings,
+    stats: { scenes: scenes.length, words: words.reduce((a, b) => a + b, 0), photoScenes, photoShare: Math.round(photoShare * 100) / 100 },
+  };
 }
 
 function srtTime(t) {
@@ -105,9 +151,31 @@ async function main() {
   await mkdir(outDir, { recursive: true });
   await mkdir(workDir, { recursive: true });
 
+  // Optional pilot: keep only the opening scenes that fit inside the budget.
+  let scenes = story.scenes;
+  let pilotNote = null;
+  if (options.pilotSeconds > 0) {
+    const kept = [];
+    let estimate = 0;
+    for (const scene of scenes) {
+      const words = String(scene.narration ?? "").trim().split(/\s+/).filter(Boolean).length;
+      const sceneSeconds = Math.max(2.8, (words / 180) * 60 + 0.5);
+      if (kept.length && estimate + sceneSeconds > options.pilotSeconds) break;
+      kept.push(scene);
+      estimate += sceneSeconds;
+    }
+    if (kept.length < scenes.length) {
+      scenes = kept;
+      pilotNote = `pilot: first ${kept.length} of ${story.scenes.length} scenes (~${Math.round(estimate)}s)`;
+      console.log(pilotNote);
+    }
+  }
+
   // 1. Voice.
+  const storyFileForVoice = pilotNote ? path.join(workDir, "pilot-storyboard.json") : storyFile;
+  if (pilotNote) await writeFile(storyFileForVoice, `${JSON.stringify({ ...story, scenes }, null, 2)}\n`, "utf8");
   console.log(`Voice (${options.engine}) ...`);
-  const voice = run("python", [path.join(ROOT, "deploy", "football-voice.py"), storyFile, workDir, "--engine", options.engine]);
+  const voice = run("python", [path.join(ROOT, "deploy", "football-voice.py"), storyFileForVoice, workDir, "--engine", options.engine]);
   if (voice.code !== 0) throw new Error(`Voice failed: ${(voice.stderr || "").slice(-500)}`);
   const vo = JSON.parse(await readFile(path.join(workDir, "vo", "vo.json"), "utf8"));
   const voByScene = new Map(vo.scenes.map((s) => [Number(s.scene_id), s]));
@@ -133,13 +201,14 @@ async function main() {
   };
 
   // 3. Timeline + render story.
-  const lead = 0.15;
-  const tail = 0.45;
-  const minScene = 3.2;
+  const lead = 0.12;
+  const tail = 0.34;
+  const minScene = 2.8;
   let cursor = 0;
   const timeline = [];
   const renderScenes = [];
-  for (const scene of story.scenes) {
+  let previousLayout = null;
+  for (const scene of scenes) {
     const v = scene.visual ?? {};
     const voiceScene = voByScene.get(Number(scene.scene_id));
     if (!voiceScene) throw new Error(`No voice for scene ${scene.scene_id}`);
@@ -156,15 +225,22 @@ async function main() {
       photo2Src: assetPath(v.photo2),
       voiceDuration: voiceScene.durationSeconds,
     };
-    for (const key of ["kicker", "lines", "word", "caption", "badge", "values", "note", "headlines", "markers", "arrows", "boardLabel", "question", "cta", "tag", "photoCaption", "photo2Caption"]) {
+    for (const key of ["kicker", "lines", "word", "caption", "badge", "values", "note", "headlines", "markers", "arrows", "boardLabel", "question", "cta", "tag", "photoCaption", "photo2Caption", "results", "caller", "timerEnd", "name", "number", "headline", "months", "photos", "photo3Src", "photo3"]) {
       if (v[key] !== undefined) rs[key] = v[key];
     }
     renderScenes.push(rs);
+    const explicitSfx = typeof v.sfx === "string" ? v.sfx.toLowerCase() : null;
+    const sfx = explicitSfx ?? (timeline.length === 0 ? "none" : (v.layout !== previousLayout || v.palette !== timeline[timeline.length - 1].palette ? DEFAULT_SFX[v.layout] ?? "whoosh" : "none"));
+    previousLayout = v.layout;
+    const cues = Array.isArray(voiceScene.sentences) ? voiceScene.sentences : [];
     timeline.push({
       scene_id: Number(scene.scene_id),
       chapter: scene.chapter ?? "",
       visual: v.layout,
+      palette: v.palette ?? null,
       narration: scene.narration,
+      words: voiceScene.words ?? String(scene.narration ?? "").split(/\s+/).filter(Boolean).length,
+      wordsPerMinute: voiceScene.wordsPerMinute ?? null,
       startSeconds: Math.round(cursor * 1000) / 1000,
       sceneStartSeconds: Math.round(cursor * 1000) / 1000,
       sceneEndSeconds: Math.round((cursor + duration) * 1000) / 1000,
@@ -172,6 +248,13 @@ async function main() {
       voiceSeconds: voiceScene.durationSeconds,
       voiceFile: voiceScene.file,
       durationSeconds: Math.round(duration * 1000) / 1000,
+      sfx,
+      sfxOffsetSeconds: v.sfxOffsetSeconds ?? 0,
+      sentences: cues.map((cue) => ({
+        text: cue.text,
+        startSeconds: Math.round((cursor + lead + Number(cue.startSeconds)) * 1000) / 1000,
+        endSeconds: Math.round((cursor + lead + Number(cue.endSeconds)) * 1000) / 1000,
+      })),
     });
     cursor += durationInFrames / FPS;
   }
@@ -179,10 +262,18 @@ async function main() {
   const totalFrames = Math.round(totalSeconds * FPS);
   await writeFile(path.join(VIDEO_APP, "src", "story.json"), `${JSON.stringify({ assetBase: `/assets/${slug}`, total: totalSeconds, scenes: renderScenes }, null, 2)}\n`, "utf8");
   await writeFile(path.join(workDir, "timeline.json"), `${JSON.stringify({ totalSeconds, timeline }, null, 2)}\n`, "utf8");
-  console.log(`Timeline: ${story.scenes.length} scenes, ${totalSeconds}s, ${totalFrames} frames @ ${FPS} fps`);
+  console.log(`Timeline: ${scenes.length} scenes, ${totalSeconds}s, ${totalFrames} frames @ ${FPS} fps`);
 
-  // 4. Subtitles.
-  const srt = timeline.map((item, i) => `${i + 1}\n${srtTime(item.voiceStartSeconds)} --> ${srtTime(Math.max(item.voiceStartSeconds + 0.5, item.sceneEndSeconds - 0.05))}\n${item.narration.replace(/\s+/g, " ").trim()}\n`).join("\n");
+  // 4. Subtitles, one cue per spoken sentence when timings are available.
+  const cues = [];
+  for (const item of timeline) {
+    if (Array.isArray(item.sentences) && item.sentences.length) {
+      for (const sentence of item.sentences) cues.push(sentence);
+    } else {
+      cues.push({ text: item.narration, startSeconds: item.voiceStartSeconds, endSeconds: Math.max(item.voiceStartSeconds + 0.5, item.sceneEndSeconds - 0.05) });
+    }
+  }
+  const srt = cues.map((cue, i) => `${i + 1}\n${srtTime(cue.startSeconds)} --> ${srtTime(Math.max(cue.startSeconds + 0.4, cue.endSeconds))}\n${String(cue.text).replace(/\s+/g, " ").trim()}\n`).join("\n");
   const srtFile = path.join(outDir, `${slug}.srt`);
   await writeFile(srtFile, srt, "utf8");
 
@@ -200,37 +291,48 @@ async function main() {
     return;
   }
 
-  // 6. Audio mix.
-  const catalogue = JSON.parse(await readFile(path.join(ROOT, "services/orchestrator/data/music-catalog.json"), "utf8"));
-  const track = (catalogue.tracks ?? []).find((t) => t.trackId === (story.music?.trackId ?? "mixkit-614")) ?? (catalogue.tracks ?? []).find((t) => t.trackId === "mixkit-614");
-  if (!track || !track.localPath || !(await exists(path.join(ROOT, track.localPath)))) throw new Error("Music track file is missing.");
-  const musicFile = path.join(ROOT, track.localPath);
-  const musicVolume = Number(story.music?.volume ?? 0.16);
+  // 6. Audio: voice + music bed + ducking + SFX + loudness (see football-audio-mix.mjs).
   const videoDuration = Number(run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", silentFile]).stdout.trim()) || totalSeconds;
   const finalAudio = path.join(workDir, "final-audio.wav");
-  const inputs = [];
-  timeline.forEach((item) => inputs.push("-i", path.join(workDir, item.voiceFile)));
-  const musicInput = timeline.length;
-  inputs.push("-stream_loop", "-1", "-i", musicFile);
-  const filters = [];
-  timeline.forEach((item, index) => {
-    const delayMs = Math.max(0, Math.round(item.voiceStartSeconds * 1000));
-    filters.push(`[${index}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${delayMs}:all=1,volume=1.0[v${index}]`);
-  });
-  const voiceMix = timeline.map((_, i) => `[v${i}]`).join("");
-  filters.push(`${voiceMix}amix=inputs=${timeline.length}:duration=longest:normalize=0,apad=whole_dur=${videoDuration.toFixed(3)},atrim=duration=${videoDuration.toFixed(3)},asplit=2[vo][key]`);
-  filters.push(`[${musicInput}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=duration=${videoDuration.toFixed(3)},asetpts=PTS-STARTPTS,volume=${musicVolume},afade=t=in:st=0:d=1.2,afade=t=out:st=${Math.max(0, videoDuration - 2.2).toFixed(2)}:d=2.2[music]`);
-  filters.push(`[music][key]sidechaincompress=threshold=0.03:ratio=5:attack=30:release=600:makeup=1[ducked]`);
-  filters.push(`[vo][ducked]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[aout]`);
-  const mix = run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", ...inputs, "-filter_complex", filters.join(";"), "-map", "[aout]", "-t", videoDuration.toFixed(3), "-ar", "48000", "-c:a", "pcm_s16le", finalAudio]);
-  if (mix.code !== 0) throw new Error(`Audio mix failed: ${mix.stderr.slice(-600)}`);
-  console.log(`  audio mixed: ${track.title} by ${track.artist} (${track.trackId})`);
+  const audioReport = path.join(workDir, "audio-report.json");
+  console.log("Sound design + mix ...");
+  const mix = run("node", [
+    path.join(ROOT, "deploy", "football-audio-mix.mjs"),
+    "--timeline", path.join(workDir, "timeline.json"),
+    "--story", storyFile,
+    "--out", finalAudio,
+    "--report", audioReport,
+    "--duration", videoDuration.toFixed(3),
+  ]);
+  if (mix.code !== 0) throw new Error(`Audio mix failed:\n${(mix.stderr || mix.stdout || "").slice(-1200)}`);
+  process.stdout.write(mix.stdout);
+  const audioInfo = JSON.parse(await readFile(audioReport, "utf8"));
 
   // 7. Mux.
   const finalFile = path.join(outDir, `${slug}-revideo-1080p.mp4`);
-  const mux = run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-i", silentFile, "-i", finalAudio, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", finalFile]);
+  const mux = run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-i", silentFile, "-i", finalAudio, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2", "-shortest", "-movflags", "+faststart", finalFile]);
   if (mux.code !== 0) throw new Error(`Mux failed: ${mux.stderr.slice(-600)}`);
   console.log(`  film: ${path.relative(ROOT, finalFile)}`);
+
+  // 7b. Quality gate: fail loudly rather than shipping a slide show.
+  let gate = null;
+  if (!options.skipGate) {
+    const gateFile = path.join(outDir, "quality-gate.json");
+    const gateRun = run("node", [
+      path.join(ROOT, "deploy", "football-quality-gate.mjs"),
+      "--film", finalFile,
+      "--story", storyFile,
+      "--timeline", path.join(workDir, "timeline.json"),
+      "--audio-report", audioReport,
+      "--out", gateFile,
+    ]);
+    process.stdout.write(gateRun.stdout || "");
+    gate = await readFile(gateFile, "utf8").then(JSON.parse).catch(() => null);
+    if (gateRun.code !== 0) {
+      console.error(`Quality gate: ${gate?.verdict ?? "fail"}`);
+      if (!options.pilotSeconds) throw new Error("Quality gate failed. See quality-gate.json.");
+    }
+  }
 
   // 8. Thumbnails (clean source photos).
   const thumb = story.thumbnail ?? {};
@@ -254,19 +356,24 @@ async function main() {
 
   // 9. Report.
   const report = {
-    schemaVersion: 2,
+    schemaVersion: 3,
     kind: "football-film-revideo",
     slug,
     title: story.title,
     createdAt: new Date().toISOString(),
     renderer: "revideo-0.11",
-    voice: { engine: vo.engine, name: vo.voice, speed: vo.speed ?? null, lang: vo.lang ?? null },
-    music: { trackId: track.trackId, title: track.title, artist: track.artist, license: track.license?.name ?? null, volume: musicVolume },
+    pilot: pilotNote,
+    voice: {
+      engine: vo.engine, name: vo.voice, speed: vo.speed ?? null, lang: vo.lang ?? null,
+      wordsPerMinute: vo.wordsPerMinute ?? null,
+    },
+    audio: audioInfo,
     resolution: "1920x1080", fps: FPS, durationSeconds: videoDuration,
     file: path.relative(ROOT, finalFile).replaceAll("\\", "/"),
     bytes: (await stat(finalFile)).size,
     srt: path.relative(ROOT, srtFile).replaceAll("\\", "/"),
     thumbnails,
+    qualityGate: gate,
     timeline,
     credits: { images: story.imageCredits ?? [], sources: story.sources ?? [] },
     warnings: check.warnings,

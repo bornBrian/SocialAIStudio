@@ -47,10 +47,14 @@ async function download(url, destination) {
 }
 
 const catalogue = JSON.parse(await readFile(CATALOG_FILE, "utf8"));
+const args = process.argv.slice(2);
+const onlyIndex = args.indexOf("--only");
+const only = onlyIndex >= 0 ? new Set(String(args[onlyIndex + 1] ?? "").split(",").map((id) => id.trim()).filter(Boolean)) : null;
+const tracks = (catalogue.tracks ?? []).filter((track) => !only || only.size === 0 || only.has(track.trackId));
 let verified = 0;
 let failed = 0;
 
-for (const track of catalogue.tracks ?? []) {
+for (const track of tracks) {
   const destination = path.resolve(PROJECT_ROOT, track.localPath);
   const existing = await sha256Of(destination);
 
@@ -78,7 +82,7 @@ for (const track of catalogue.tracks ?? []) {
   }
 }
 
-console.log(`Music library: ${verified} verified, ${failed} unavailable (${catalogue.tracks?.length ?? 0} in catalogue).`);
+console.log(`Music library: ${verified} verified, ${failed} unavailable (${tracks.length} selected of ${catalogue.tracks?.length ?? 0} in catalogue).`);
 if (verified === 0) {
   console.log("::error::No verified music files are available.");
   process.exitCode = 1;
