@@ -1,32 +1,36 @@
-name: FootbaPlays - editorial engine (Milestone 2)
+name: FootbaPlays - no-API research dossier
 
-# Runs the Milestone 2 editorial engine checks on GitHub-hosted runners.
-# - editorial-tests: unit and evidence tests (no network LLM calls).
-# - llm-smoke: tests GitHub Models inside a real Actions runner with models: read.
-# - editorial-run: regenerates the research, claims and narrative package for one
-#   existing backlog story using GitHub Models. Publishing is disabled.
-#
-# No paid services, no cards, no Cloudflare R2. Tokens are never printed.
+# Research-only workflow. It runs discovery, source research, claim checks and
+# dossier generation without any LLM provider or API key. Publishing is disabled.
+# The daily schedule wakes GitHub-hosted runners to research the current football
+# stories; production, rendering and publishing stay separate and gated.
 
 on:
+  schedule:
+    - cron: "15 5 * * *"
   workflow_dispatch:
     inputs:
       slug:
-        description: "Story slug to regenerate (optional; empty skips editorial-run)"
+        description: "Existing backlog story slug (optional; empty selects a newly discovered story)"
         required: false
         default: ""
         type: string
-      max_attempts:
-        description: "Maximum LLM validation attempts"
+      category:
+        description: "Optional category filter when slug is empty"
         required: false
-        default: "4"
+        default: ""
+        type: string
+      max_articles:
+        description: "Maximum full-text articles to fetch"
+        required: false
+        default: "6"
         type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: footbaplays-editorial
+  group: footbaplays-editorial-dossier
   cancel-in-progress: false
 
 jobs:
@@ -39,110 +43,62 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Run Milestone 2 tests
+      - name: Run editorial tests
         run: python deploy/football-editorial-tests.py
 
-  llm-smoke:
-    name: GitHub Models runner test
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      models: read
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v7
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-
-      - name: Test GitHub Models API in this runner
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          FOOTBALL_LLM_ALLOW_GH_CLI: "0"
-        run: |
-          set -euo pipefail
-          python deploy/football-editorial.py smoke \
-            --provider github_models \
-            --out data/football/editorial/llm-smoke-github-models-runner.json
-          cat data/football/editorial/llm-smoke-github-models-runner.json
-
-      - name: Upload LLM smoke result
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: footbaplays-editorial-llm-smoke
-          path: data/football/editorial/llm-smoke-github-models-runner.json
-          if-no-files-found: warn
-          retention-days: 14
-
-  editorial-run:
-    name: Regenerate one story package with GitHub Models
-    needs: [editorial-tests, llm-smoke]
-    if: ${{ inputs.slug != '' }}
+  editorial-dossier:
+    name: Build no-API research dossier and editorial export
+    needs: [editorial-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions:
-      contents: read
-      models: read
     env:
-      SLUG: ${{ inputs.slug }}
-      MAX_ATTEMPTS: ${{ inputs.max_attempts }}
+      SLUG: ${{ inputs.slug || '' }}
+      CATEGORY: ${{ inputs.category || '' }}
+      MAX_ARTICLES: ${{ inputs.max_articles || '6' }}
       FOOTBALL_LLM_ALLOW_GH_CLI: "0"
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Rebuild claims and narrative for the selected story
+      - name: Build research dossier without any LLM provider
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          FOOTBALL_EDITORIAL_WORK_DIR: ${{ runner.temp }}/footbaplays-editorial-work
+          FOOTBALL_EDITORIAL_OUTPUT_DIR: ${{ runner.temp }}/footbaplays-editorial-work/dossier-output
         run: |
           set -euo pipefail
-          test -f "data/football/editorial/stories/${SLUG}/research.json"
-          python deploy/football-editorial.py claims "${SLUG}"
-          python deploy/football-editorial.py narrative "${SLUG}" \
-            --provider github_models \
-            --max-attempts "${MAX_ATTEMPTS}"
-          # Fail closed if no narrative or script was written.
-          test -s "data/football/editorial/stories/${SLUG}/narrative.json"
-          test -s "data/football/editorial/stories/${SLUG}/script.txt"
-          python - <<'PY'
-          import json, os
-          slug = os.environ["SLUG"]
-          base = f"data/football/editorial/stories/{slug}"
-          n = json.load(open(f"{base}/narrative.json", encoding="utf-8"))
-          print("title:", n["title"])
-          print("words:", n["narration_word_count"])
-          print("structure:", n["structure_name"])
-          print("model:", n["model"]["model"], "via", n["model"]["provider"])
-          print("template_fallback:", n["model"]["is_template_fallback"])
-          assert n["model"]["is_template_fallback"] is False
-          assert n["quality"]["verdict"] == "pass"
-          PY
+          ARGS=(dossier --max-articles "${MAX_ARTICLES}" --output-dir "${FOOTBALL_EDITORIAL_OUTPUT_DIR}")
+          if [ -n "${SLUG}" ]; then
+            ARGS+=("${SLUG}")
+          fi
+          if [ -n "${CATEGORY}" ]; then
+            ARGS+=(--category "${CATEGORY}")
+          fi
+          python deploy/football-editorial.py "${ARGS[@]}"
+          test -s "${FOOTBALL_EDITORIAL_OUTPUT_DIR}/dossier.json"
+          test -s "${FOOTBALL_EDITORIAL_OUTPUT_DIR}/dossier.md"
+          test -s "${FOOTBALL_EDITORIAL_OUTPUT_DIR}/editorial-package.json"
+          test -s "${FOOTBALL_EDITORIAL_OUTPUT_DIR}/editorial-package.md"
+          echo "Dossier output validated in ${FOOTBALL_EDITORIAL_OUTPUT_DIR}"
 
-      - name: Upload editorial package
+      - name: Upload dossier and editorial export
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: footbaplays-editorial-package
+          name: footbaplays-research-dossier
           path: |
-            data/football/editorial/stories/${{ inputs.slug }}/research.json
-            data/football/editorial/stories/${{ inputs.slug }}/sources.json
-            data/football/editorial/stories/${{ inputs.slug }}/claims.json
-            data/football/editorial/stories/${{ inputs.slug }}/claims.md
-            data/football/editorial/stories/${{ inputs.slug }}/narrative.json
-            data/football/editorial/stories/${{ inputs.slug }}/script.txt
-            data/football/editorial/stories/${{ inputs.slug }}/report.md
+            ${{ runner.temp }}/footbaplays-editorial-work/dossier-output/dossier.json
+            ${{ runner.temp }}/footbaplays-editorial-work/dossier-output/dossier.md
+            ${{ runner.temp }}/footbaplays-editorial-work/dossier-output/editorial-package.json
+            ${{ runner.temp }}/footbaplays-editorial-work/dossier-output/editorial-package.md
           if-no-files-found: warn
           retention-days: 14

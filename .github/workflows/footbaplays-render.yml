@@ -1,21 +1,21 @@
-name: FootbaPlays - remote documentary render
+﻿name: FootbaPlays - full preview render (no upload)
 
-# Renders the FootbaPlays documentary entirely on GitHub-hosted infrastructure.
-# No dependency on any local PC, port or process.
-# Publishing is disabled: this workflow only renders and uploads an artifact.
+# Renders one finished preview film entirely on GitHub-hosted runners:
+# storyboard -> Kokoro narration -> photo treatments -> Revideo motion ->
+# music/SFX mix -> loudness normalisation -> quality gate -> artifact upload.
+# Publishing is disabled: there is no social upload step and no social
+# platform credential in this workflow.
 
 on:
   workflow_dispatch:
     inputs:
-      topic:
-        description: "Documentary topic / storyboard to render"
+      slug:
+        description: "Story slug under data/football/stories/<slug>/revideo.json"
         required: true
-        default: "Vinicius Junior"
-        type: choice
-        options:
-          - "Vinicius Junior"
+        default: "vinicius-bench"
+        type: string
       workers:
-        description: "Number of render workers (1 is safest on free runners)"
+        description: "Revideo render workers (1 is safest on free runners)"
         required: true
         default: "1"
         type: choice
@@ -27,19 +27,18 @@ permissions:
   contents: read
 
 concurrency:
-  group: footbaplays-render
+  group: footbaplays-preview
   cancel-in-progress: false
 
 jobs:
   render:
-    name: Render FootbaPlays documentary on Ubuntu
+    name: Render FootbaPlays preview on Ubuntu
     runs-on: ubuntu-latest
     timeout-minutes: 120
-
     env:
-      TOPIC: ${{ inputs.topic }}
+      SLUG: ${{ inputs.slug }}
       WORKERS: ${{ inputs.workers }}
-      OUT_DIR: ${{ github.workspace }}/render-output
+      OUT_DIR: ${{ github.workspace }}/exports/football/${{ inputs.slug }}-revideo
 
     steps:
       - name: Check out repository
@@ -61,23 +60,37 @@ jobs:
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            ffmpeg fonts-dejavu-core \
+            ffmpeg fonts-dejavu-core libsndfile1 espeak-ng \
             libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
             libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
             libgbm1 libasound2t64 libpango-1.0-0 libcairo2 libatspi2.0-0
 
-      - name: Check tools
+      - name: Install narration dependencies
         run: |
           set -euo pipefail
-          node --version
-          npm --version
-          ffmpeg -version | head -n 1
-          ffprobe -version | head -n 1
-          test -f apps/football-video/package.json
-          test -f apps/football-video/src/render.ts
-          test -f apps/football-video/src/scenes/film.tsx
-          test -f "tmp/football-storyboard/${TOPIC}/story.json"
-          echo "Topic: ${TOPIC}"
+          python -m pip install --disable-pip-version-check --no-cache-dir \
+            "kokoro-onnx==0.4.7" "soundfile" "pillow" "numpy"
+
+      - name: Cache Kokoro model
+        uses: actions/cache@v4
+        with:
+          path: ~/.clearskin/kokoro
+          key: kokoro-model-v1.1-f32
+
+      - name: Download Kokoro model when missing
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.clearskin/kokoro"
+          cd "$HOME/.clearskin/kokoro"
+          if [ ! -s kokoro-v1.0.onnx ]; then
+            curl -fL --retry 3 --retry-delay 3 -o kokoro-v1.0.onnx \
+              https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.onnx
+          fi
+          if [ ! -s voices-v1.0.bin ]; then
+            curl -fL --retry 3 --retry-delay 3 -o voices-v1.0.bin \
+              https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin
+          fi
+          ls -lh
 
       - name: Install renderer dependencies
         working-directory: apps/football-video
@@ -93,122 +106,48 @@ jobs:
           npx --no-install puppeteer browsers install chrome 2>&1 | tail -5 || true
           node -e "const p=require('puppeteer'); console.log('puppeteer', p.product || 'ok')" 2>/dev/null || true
 
-      - name: Prepare storyboard and assets
+      - name: Fetch verified music tracks
         run: |
           set -euo pipefail
-          SLUG="$(echo "${TOPIC}" | tr '[:upper:]' '[:lower:]' | tr ' ' '-')"
-          echo "SLUG=${SLUG}" >> "$GITHUB_ENV"
-          # Select the completed storyboard for this topic.
-          cp "tmp/football-storyboard/${TOPIC}/story.json" apps/football-video/src/story.json
-          # Ensure the asset directory the storyboard expects exists.
-          mkdir -p "apps/football-video/public/assets/football-${SLUG}"
-          cp -r apps/football-video/public/assets/vinicius-bench/. "apps/football-video/public/assets/football-${SLUG}/" 2>/dev/null || true
-          # Verify storyboard is valid JSON and report expected duration.
-          node -e "
-            const d = require('./apps/football-video/src/story.json');
-            if (!d.scenes || !Array.isArray(d.scenes) || d.scenes.length === 0) { console.error('invalid storyboard'); process.exit(1); }
-            console.log('scenes=' + d.scenes.length);
-            console.log('expected_duration=' + (d.total || d.scenes.reduce((a,s)=>a+(s.duration||0),0)));
-          "
-          EXPECTED="$(node -e "const d=require('./apps/football-video/src/story.json'); console.log(d.total || d.scenes.reduce((a,s)=>a+(s.duration||0),0))")"
-          echo "EXPECTED_DURATION=${EXPECTED}" >> "$GITHUB_ENV"
-          echo "OUT_NAME=footbaplays-${SLUG}" >> "$GITHUB_ENV"
+          TRACK_IDS=$(node -e 'const s=require("./data/football/stories/" + process.env.SLUG + "/revideo.json"); const m=s.music||{}; const ids=Array.isArray(m.segments)&&m.segments.length?m.segments.map((x)=>x.trackId):[m.trackId||"mixkit-614"]; console.log(ids.filter(Boolean).join(","))')
+          echo "Tracks for ${SLUG}: ${TRACK_IDS}"
+          node deploy/fetch-music.mjs --only "${TRACK_IDS}"
 
-      - name: Compile TypeScript
-        working-directory: apps/football-video
+      - name: Render full preview (narration, photos, motion, music, gate)
         run: |
           set -euo pipefail
-          npx tsc
+          test -s "data/football/stories/${SLUG}/revideo.json"
+          node deploy/football-revideo.mjs --slug "${SLUG}" --out "${OUT_DIR}" --workers "${WORKERS}"
 
-      - name: Render documentary
-        working-directory: apps/football-video
-        env:
-          OUT_NAME: ${{ env.OUT_NAME }}
-          OUT_DIR: ${{ env.OUT_DIR }}
-          WORKERS: ${{ env.WORKERS }}
+      - name: Verify final MP4
         run: |
           set -euo pipefail
-          mkdir -p "${OUT_DIR}"
-          node dist/render.js 2>&1 | tee render.log
-          echo "--- render exit: ${PIPESTATUS[0]} ---"
-          test "${PIPESTATUS[0]}" -eq 0
+          MP4="${OUT_DIR}/${SLUG}-revideo-1080p.mp4"
+          test -s "${MP4}"
+          ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height,r_frame_rate \
+            -of default=noprint_wrappers=1 "${MP4}"
 
-      - name: Verify rendered MP4 with FFprobe
+      - name: Build contact sheet
         run: |
           set -euo pipefail
-          MP4="${OUT_DIR}/${OUT_NAME}.mp4"
-          echo "Expected MP4: ${MP4}"
-          test -s "${MP4}" || { echo "::error::MP4 not found or empty: ${MP4}"; exit 1; }
-          ffprobe -v error -show_format -show_streams "${MP4}" > ffprobe-report.txt
-          cat ffprobe-report.txt
-          # Extract values.
-          DUR="$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "${MP4}")"
-          WIDTH="$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of default=noprint_wrappers=1:nokey=1 "${MP4}")"
-          HEIGHT="$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of default=noprint_wrappers=1:nokey=1 "${MP4}")"
-          FPS="$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of default=noprint_wrappers=1:nokey=1 "${MP4}")"
-          VCODEC="$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of default=noprint_wrappers=1:nokey=1 "${MP4}")"
-          ACODEC="$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of default=noprint_wrappers=1:nokey=1 "${MP4}" || true)"
-          echo "duration=${DUR} resolution=${WIDTH}x${HEIGHT} fps=${FPS} vcodec=${VCODEC} acodec=${ACODEC}"
-          # Basic checks.
-          test -n "${WIDTH}" && test "${WIDTH}" = "1920" || { echo "::error::unexpected width ${WIDTH}"; exit 1; }
-          test -n "${HEIGHT}" && test "${HEIGHT}" = "1080" || { echo "::error::unexpected height ${HEIGHT}"; exit 1; }
-          test -n "${VCODEC}" || { echo "::error::no video stream"; exit 1; }
-          # Duration tolerance: within 5% of expected (or 10 seconds, whichever is larger).
-          node -e "
-            const dur = parseFloat(process.argv[1]);
-            const exp = parseFloat(process.argv[2]);
-            if (!isFinite(dur) || dur <= 0) { console.error('bad duration'); process.exit(1); }
-            const tol = Math.max(10, exp * 0.05);
-            console.log('measured=' + dur + ' expected=' + exp + ' tolerance=' + tol);
-            if (Math.abs(dur - exp) > tol) { console.error('duration mismatch'); process.exit(1); }
-          " "${DUR}" "${EXPECTED_DURATION}"
-          echo "FFprobe validation passed."
+          MP4="${OUT_DIR}/${SLUG}-revideo-1080p.mp4"
+          ffmpeg -y -hide_banner -loglevel error -i "${MP4}" \
+            -vf "fps=1/6,scale=480:-1,tile=4x4" -frames:v 1 "${OUT_DIR}/contact-sheet.jpg"
+          test -s "${OUT_DIR}/contact-sheet.jpg"
 
-      - name: Write render report
+      - name: Upload preview artifact
         if: always()
-        run: |
-          set -euo pipefail
-          MP4="${OUT_DIR}/${OUT_NAME}.mp4"
-          {
-            echo "{"
-            echo "  \"topic\": \"${TOPIC}\","
-            echo "  \"slug\": \"${SLUG}\","
-            echo "  \"expected_duration\": ${EXPECTED_DURATION},"
-            if [ -s "${MP4}" ]; then
-              DUR="$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "${MP4}")"
-              SIZE="$(stat -c%s "${MP4}")"
-              echo "  \"mp4\": \"${MP4}\","
-              echo "  \"mp4_bytes\": ${SIZE},"
-              echo "  \"measured_duration\": ${DUR},"
-              echo "  \"status\": \"success\""
-            else
-              echo "  \"status\": \"failed\""
-            fi
-            echo "}"
-          } > render-report.json
-          cat render-report.json
-
-      - name: Upload documentary artifact
-        if: success()
         uses: actions/upload-artifact@v6
         with:
-          name: footbaplays-documentary
+          name: footbaplays-preview-${{ github.run_number }}
           path: |
-            ${{ env.OUT_DIR }}/${{ env.OUT_NAME }}.mp4
-            render-report.json
-            ffprobe-report.txt
-            ${{ github.workspace }}/apps/football-video/render.log
-          if-no-files-found: error
+            ${{ env.OUT_DIR }}/${{ inputs.slug }}-revideo-1080p.mp4
+            ${{ env.OUT_DIR }}/${{ inputs.slug }}.srt
+            ${{ env.OUT_DIR }}/${{ inputs.slug }}-thumb-*.jpg
+            ${{ env.OUT_DIR }}/report.json
+            ${{ env.OUT_DIR }}/quality-gate.json
+            ${{ env.OUT_DIR }}/contact-sheet.jpg
+            ${{ github.workspace }}/tmp/football-revideo/${{ inputs.slug }}/audio-report.json
+            ${{ github.workspace }}/tmp/football-revideo/${{ inputs.slug }}/timeline.json
+          if-no-files-found: warn
           retention-days: 14
-
-      - name: Upload logs on failure
-        if: failure()
-        uses: actions/upload-artifact@v6
-        with:
-          name: footbaplays-render-logs
-          path: |
-            ${{ github.workspace }}/apps/football-video/render.log
-            ffprobe-report.txt
-            render-report.json
-          if-no-files-found: ignore
-          retention-days: 7
