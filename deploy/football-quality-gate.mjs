@@ -227,12 +227,12 @@ async function main() {
   else add("layout_variety", "fail", `only ${distinctLayouts.size} distinct layouts`);
 
   let longestRun = 0;
-  let run = 0;
+  let sameLayoutRun = 0;
   let previous = null;
   for (const layout of layouts) {
-    if (layout === previous) run += 1; else run = 1;
+    if (layout === previous) sameLayoutRun += 1; else sameLayoutRun = 1;
     previous = layout;
-    longestRun = Math.max(longestRun, run);
+    longestRun = Math.max(longestRun, sameLayoutRun);
   }
   if (longestRun <= 2) add("layout_runs", "pass", `max consecutive ${longestRun}`);
   else if (longestRun <= 3) add("layout_runs", "warn", `${longestRun} scenes in the same layout`);
