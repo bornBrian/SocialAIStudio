@@ -29,6 +29,34 @@ refresh token stored as repository secrets:
 The generic `YOUTUBE_*` secrets are shared with the ClearSkin autopilot and must
 not be assumed to belong to FootbaPlays.
 
+### Connecting the @footbaplays channel (owner action)
+
+The existing shared `YOUTUBE_*` refresh token returned OAuth `400 invalid_grant`
+(expired or revoked) and no `FOOTBAPLAYS_*` secrets are configured yet. To
+connect `@footbaplays`:
+
+1. In Google Cloud Console create (or reuse) a project with **YouTube Data API
+   v3** enabled.
+2. Create an OAuth client of type **Web application** with redirect URI
+   `https://developers.google.com/oauthplayground`.
+3. On the OAuth consent screen, add the Google account that owns `@footbaplays`
+   as a test user, then publish the app to production so refresh tokens do not
+   expire after 7 days.
+4. Open <https://developers.google.com/oauthplayground>, open the settings gear,
+   tick **Use your own OAuth credentials** and paste the client ID and secret.
+   Authorise these scopes with the channel's Google account:
+   - `https://www.googleapis.com/auth/youtube.upload`
+   - `https://www.googleapis.com/auth/youtube.readonly`
+   - `https://www.googleapis.com/auth/yt-analytics.readonly`
+5. Exchange the authorisation code for tokens and copy the **refresh token**.
+6. Store them as repository secrets (GitHub UI, or `gh secret set <NAME>`
+   locally — never paste a secret into chat or a file):
+   - `FOOTBAPLAYS_YOUTUBE_CLIENT_ID`
+   - `FOOTBAPLAYS_YOUTUBE_CLIENT_SECRET`
+   - `FOOTBAPLAYS_YOUTUBE_REFRESH_TOKEN`
+7. Run **Actions -> FootbaPlays - YouTube channel check (read only)**. It must
+   report the @footbaplays channel before any publishing path is considered.
+
 ## Preview render
 
 Manual run: **Actions -> FootbaPlays - full preview render (no upload) -> Run
