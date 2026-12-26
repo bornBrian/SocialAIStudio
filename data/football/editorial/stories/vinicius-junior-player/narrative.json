@@ -1,0 +1,1682 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-24T22:47:35Z",
+  "slug": "vinicius-junior-player",
+  "topic": "Vinícius Júnior",
+  "category": "transfers",
+  "story_id": "story-d740706324e3",
+  "model": {
+    "provider": null,
+    "endpoint_host": null,
+    "model": null,
+    "model_returned": null,
+    "request_id": "manual-assembly",
+    "token_source": "manual",
+    "usage": {},
+    "transport_attempts": 1,
+    "validation_attempts": 1,
+    "is_template_fallback": false,
+    "generated_by": "deterministic_claim_assembly"
+  },
+  "title": "Vinícius Júnior",
+  "logline": "A documentary about Vinícius Júnior.",
+  "packaging_titles": [
+    "Title one",
+    "Title two",
+    "Title three"
+  ],
+  "structure_name": "rise-and-scrutiny",
+  "thesis": "The evidence shows a documented story with verifiable facts.",
+  "central_question": "How did Vinícius Júnior develop from a young Brazilian prospect into a decisive Real Madrid forward, and what does his career reveal about modern football?",
+  "pronunciation": {
+    "Name": "NAIM"
+  },
+  "sections": [
+    {
+      "role": "hook",
+      "label": "hook",
+      "purpose": "hook",
+      "paragraphs": [
+        {
+          "text": "Junior made his Flamengo debut this month after impressing for Brazil U17s at the South American U17 Championship in Chile. On Sunday, Brazilian starlet Vinicius Jnr started for the first time for Flamengo at senior level. Reported.",
+          "kind": "attributed",
+          "claim_ids": [
+            "C027",
+            "C029"
+          ]
+        },
+        {
+          "text": "Starting the teenager does however show the confidence that coach Ze Ricardo has in his in the youngster. Though both Real Madrid and Atletico really went for the win in the Madrid derby, goals were the only thing that was missing in a pulsating clash. Reported.",
+          "kind": "attributed",
+          "claim_ids": [
+            "C032",
+            "C033"
+          ]
+        }
+      ]
+    },
+    {
+      "role": "question",
+      "label": "question",
+      "purpose": "question",
+      "paragraphs": [
+        {
+          "text": "What does the evidence establish about this subject?",
+          "kind": "transition",
+          "claim_ids": []
+        }
+      ]
+    },
+    {
+      "role": "context",
+      "label": "context",
+      "purpose": "context",
+      "paragraphs": [
+        {
+          "text": "Real came out of the blocks like a team possessed, and it was nearly a minute and a half into the game before an Atletico player touched the ball, keeper Jan Oblak. The action was end to end and spaces appeared as early as the seventh minute for either side to exploit. Reported.",
+          "kind": "attributed",
+          "claim_ids": [
+            "C034",
+            "C037"
+          ]
+        },
+        {
+          "text": "Gareth Bale began to have an influence on proceedings but was forced wide by Diego Godin as he looked to give Real an early advantage. Thomas Lemar was lively for the visitors and with Sergio Ramos involved, and getting a bloodied eye for his trouble, the battle was heating up nicely. Reported.",
+          "kind": "attributed",
+          "claim_ids": [
+            "C038",
+            "C040"
+          ]
+        }
+      ]
+    },
+    {
+      "role": "background",
+      "label": "background",
+      "purpose": "background",
+      "paragraphs": [
+        {
+          "text": "The group consisted of Brazil, Morocco, Haiti, and Scotland. The winner of Group C, Brazil, advanced to play the runner-up of Group F, Japan.",
+          "kind": "background",
+          "claim_ids": [
+            "C128",
+            "C135"
+          ]
+        },
+        {
+          "text": "The runner-up of Group C, Morocco, advanced to play the winner of Group F, the Netherlands. Morocco made a fast start in the match, with Neil El Aynaoui having an effort blocked away by Bruno Guimarães after Noussair Mazraoui had dribbled past Roger Ibañez.",
+          "kind": "background",
+          "claim_ids": [
+            "C136",
+            "C138"
+          ]
+        },
+        {
+          "text": "Both sides had promising chances to win the game in the second half, including from Danilo Santos for Brazil and Ayoube Amaimouni for Morocco, however the match ultimately ended in a draw. Haiti pushed for an equaliser, with Ruben Providence playing an intriguing ball into the Scotland penalty area which Wilson Isidor could not quite latch on to.",
+          "kind": "background",
+          "claim_ids": [
+            "C142",
+            "C146"
+          ]
+        },
+        {
+          "text": "Early in the second half, Scotland players protested for a penalty following an alleged foul by El Aynaoui on John McGinn inside the penalty area, however no penalty was forthcoming. Morocco pushed forward again through El Khannouss, who squared the ball across to Saibari whose deflected effort struck the crossbar.",
+          "kind": "background",
+          "claim_ids": [
+            "C153",
+            "C154"
+          ]
+        },
+        {
+          "text": "With this result, Haiti became the first team eliminated from the tournament after losing two consecutive matches. The teams had faced each other in ten previous matches including at the FIFA World Cup on four previous occasions, all of them in the first round.",
+          "kind": "background",
+          "claim_ids": [
+            "C161",
+            "C162"
+          ]
+        },
+        {
+          "text": "Ultimately, Scotland were eliminated from the group stage after missing out on the top eight of third-place teams. The score was calculated based on yellow and red cards received by players and team officials in all group matches as follows:.",
+          "kind": "background",
+          "claim_ids": [
+            "C165",
+            "C171"
+          ]
+        },
+        {
+          "text": "Only one of the above deductions could be applied to a player or team official in a single match. Note: Flags indicate national team as defined under FIFA eligibility rules; some limited exceptions apply.",
+          "kind": "background",
+          "claim_ids": [
+            "C172",
+            "C225"
+          ]
+        },
+        {
+          "text": "His club document described him as a left-back. He started to receive financial aid from Flamengo as well as aid from entrepreneurs.",
+          "kind": "background",
+          "claim_ids": [
+            "C240",
+            "C242"
+          ]
+        }
+      ]
+    },
+    {
+      "role": "evidence",
+      "label": "evidence",
+      "purpose": "evidence",
+      "paragraphs": [
+        {
+          "text": "Check out the full LALIGA EA SPORTS table on the official LALIGA website.",
+          "kind": "fact",
+          "claim_ids": [
+            "C007"
+          ]
+        },
+        {
+          "text": "Bale was left unmarked at the back post as Toni Kroos arrowed in a free kick a few minutes later, but his attempt missed the far post. Real were beginning to turn the screw on their opponents, but the Frenchman fluffed his lines when he was about to pull the trigger. Reported.",
+          "kind": "attributed",
+          "claim_ids": [
+            "C042",
+            "C044"
+          ]
+        },
+        {
+          "text": "In fact, Benzema almost scored at the wrong end when mistiming his clearance from a corner and sending the ball just over his own crossbar. Marco Asensio had overhit a ball but raced towards Oblak to try and put him off. Reported.",
+          "kind": "attributed",
+          "claim_ids": [
+            "C045",
+            "C049"
+          ]
+        }
+      ]
+    },
+    {
+      "role": "conflict",
+      "label": "conflict",
+      "purpose": "conflict",
+      "paragraphs": [
+        {
+          "text": "With plenty of time, the Slovenian inexplicably played it straight to the Real forward, only to get lucky with the ricochet which fell straight back to him. Still goalless at the break, there was nothing to split the sides. Reported.",
+          "kind": "attributed",
+          "claim_ids": [
+            "C050",
+            "C051"
+          ]
+        },
+        {
+          "text": "What that meant was he would have to watch his step for the rest of the game, diluting his battling qualities to an extent. Though Atleti looked comfortable for the most part, when the young Real Madrid midfielder was on the ball, the Rojiblanocs appeared more nervous. Reported.",
+          "kind": "attributed",
+          "claim_ids": [
+            "C055",
+            "C057"
+          ]
+        }
+      ]
+    },
+    {
+      "role": "analysis",
+      "label": "analysis",
+      "purpose": "analysis",
+      "paragraphs": [
+        {
+          "text": "Vinicius Junior attempted four shots in the first half of El Clasico on Wednesday - as many as all Barcelona players combined. But he got his chance at the right time and really took it. Reported.",
+          "kind": "attributed",
+          "claim_ids": [
+            "C066",
+            "C089"
+          ]
+        },
+        {
+          "text": "Brand-new audio comedy series by Richard Curtis starring Bill Nighy. The lost art of nicknames, and why Brazilians are dropping them. Reported.",
+          "kind": "attributed",
+          "claim_ids": [
+            "C092",
+            "C094"
+          ]
+        },
+        {
+          "text": "The coach leaving his hometown club for the unknown in Romania. Man City appeal hearing concludes - this is what happens now. Reported.",
+          "kind": "attributed",
+          "claim_ids": [
+            "C099",
+            "C103"
+          ]
+        },
+        {
+          "text": "Jose Mourinho issues apology to Vinicius Junior after Arsenal defeat to Real Madrid. Real Madrid boss Jose Mourinho sets record straight on Vinicius Junior after Arsenal ordeal. Reported.",
+          "kind": "attributed",
+          "claim_ids": [
+            "C292",
+            "C293"
+          ]
+        },
+        {
+          "text": "Arsenal will sign Vinicus Junior from Real Madrid in January if three conditions are met. Vinicius Júnior misbehaves on touchline as Real Madrid team manager steps in. Reported.",
+          "kind": "attributed",
+          "claim_ids": [
+            "C294",
+            "C297"
+          ]
+        }
+      ]
+    },
+    {
+      "role": "consequences",
+      "label": "consequences",
+      "purpose": "consequences",
+      "paragraphs": [
+        {
+          "text": "Mourinho makes Vinicius Jr admission as Arsenal get new transfer update. Mourinho drops huge Vini Jr transfer update after leaving him on bench. Reported.",
+          "kind": "attributed",
+          "claim_ids": [
+            "C299",
+            "C300"
+          ]
+        },
+        {
+          "text": "Jose Mourinho is making Vinicius Junior realise the obvious Yan Diomande truth. Vinicius to Arsenal? Merson: This is a deal that takes us to the Champions League. Reported.",
+          "kind": "attributed",
+          "claim_ids": [
+            "C301",
+            "C313"
+          ]
+        }
+      ]
+    },
+    {
+      "role": "conclusion",
+      "label": "conclusion",
+      "purpose": "conclusion",
+      "paragraphs": [
+        {
+          "text": "Asensio then broke again, showing a clean pair of heels to the Atleti defence, but he was unable to find Benzema who was unmarked in the middle. Rodrigo then made way for Nikola Kalinic, suggesting that Simeone still believed that the game was there to be won. Reported.",
+          "kind": "attributed",
+          "claim_ids": [
+            "C059",
+            "C062"
+          ]
+        }
+      ]
+    }
+  ],
+  "narration_text": "Junior made his Flamengo debut this month after impressing for Brazil U17s at the South American U17 Championship in Chile. On Sunday, Brazilian starlet Vinicius Jnr started for the first time for Flamengo at senior level. Reported.\n\nStarting the teenager does however show the confidence that coach Ze Ricardo has in his in the youngster. Though both Real Madrid and Atletico really went for the win in the Madrid derby, goals were the only thing that was missing in a pulsating clash. Reported.\n\nWhat does the evidence establish about this subject?\n\nReal came out of the blocks like a team possessed, and it was nearly a minute and a half into the game before an Atletico player touched the ball, keeper Jan Oblak. The action was end to end and spaces appeared as early as the seventh minute for either side to exploit. Reported.\n\nGareth Bale began to have an influence on proceedings but was forced wide by Diego Godin as he looked to give Real an early advantage. Thomas Lemar was lively for the visitors and with Sergio Ramos involved, and getting a bloodied eye for his trouble, the battle was heating up nicely. Reported.\n\nThe group consisted of Brazil, Morocco, Haiti, and Scotland. The winner of Group C, Brazil, advanced to play the runner-up of Group F, Japan.\n\nThe runner-up of Group C, Morocco, advanced to play the winner of Group F, the Netherlands. Morocco made a fast start in the match, with Neil El Aynaoui having an effort blocked away by Bruno Guimarães after Noussair Mazraoui had dribbled past Roger Ibañez.\n\nBoth sides had promising chances to win the game in the second half, including from Danilo Santos for Brazil and Ayoube Amaimouni for Morocco, however the match ultimately ended in a draw. Haiti pushed for an equaliser, with Ruben Providence playing an intriguing ball into the Scotland penalty area which Wilson Isidor could not quite latch on to.\n\nEarly in the second half, Scotland players protested for a penalty following an alleged foul by El Aynaoui on John McGinn inside the penalty area, however no penalty was forthcoming. Morocco pushed forward again through El Khannouss, who squared the ball across to Saibari whose deflected effort struck the crossbar.\n\nWith this result, Haiti became the first team eliminated from the tournament after losing two consecutive matches. The teams had faced each other in ten previous matches including at the FIFA World Cup on four previous occasions, all of them in the first round.\n\nUltimately, Scotland were eliminated from the group stage after missing out on the top eight of third-place teams. The score was calculated based on yellow and red cards received by players and team officials in all group matches as follows:.\n\nOnly one of the above deductions could be applied to a player or team official in a single match. Note: Flags indicate national team as defined under FIFA eligibility rules; some limited exceptions apply.\n\nHis club document described him as a left-back. He started to receive financial aid from Flamengo as well as aid from entrepreneurs.\n\nCheck out the full LALIGA EA SPORTS table on the official LALIGA website.\n\nBale was left unmarked at the back post as Toni Kroos arrowed in a free kick a few minutes later, but his attempt missed the far post. Real were beginning to turn the screw on their opponents, but the Frenchman fluffed his lines when he was about to pull the trigger. Reported.\n\nIn fact, Benzema almost scored at the wrong end when mistiming his clearance from a corner and sending the ball just over his own crossbar. Marco Asensio had overhit a ball but raced towards Oblak to try and put him off. Reported.\n\nWith plenty of time, the Slovenian inexplicably played it straight to the Real forward, only to get lucky with the ricochet which fell straight back to him. Still goalless at the break, there was nothing to split the sides. Reported.\n\nWhat that meant was he would have to watch his step for the rest of the game, diluting his battling qualities to an extent. Though Atleti looked comfortable for the most part, when the young Real Madrid midfielder was on the ball, the Rojiblanocs appeared more nervous. Reported.\n\nVinicius Junior attempted four shots in the first half of El Clasico on Wednesday - as many as all Barcelona players combined. But he got his chance at the right time and really took it. Reported.\n\nBrand-new audio comedy series by Richard Curtis starring Bill Nighy. The lost art of nicknames, and why Brazilians are dropping them. Reported.\n\nThe coach leaving his hometown club for the unknown in Romania. Man City appeal hearing concludes - this is what happens now. Reported.\n\nJose Mourinho issues apology to Vinicius Junior after Arsenal defeat to Real Madrid. Real Madrid boss Jose Mourinho sets record straight on Vinicius Junior after Arsenal ordeal. Reported.\n\nArsenal will sign Vinicus Junior from Real Madrid in January if three conditions are met. Vinicius Júnior misbehaves on touchline as Real Madrid team manager steps in. Reported.\n\nMourinho makes Vinicius Jr admission as Arsenal get new transfer update. Mourinho drops huge Vini Jr transfer update after leaving him on bench. Reported.\n\nJose Mourinho is making Vinicius Junior realise the obvious Yan Diomande truth. Vinicius to Arsenal? Merson: This is a deal that takes us to the Champions League. Reported.\n\nAsensio then broke again, showing a clean pair of heels to the Atleti defence, but he was unable to find Benzema who was unmarked in the middle. Rodrigo then made way for Nikola Kalinic, suggesting that Simeone still believed that the game was there to be won. Reported.",
+  "narration_word_count": 944,
+  "estimated_duration_seconds": 378,
+  "estimated_duration_minutes": 6.29,
+  "speaking_rate_wpm": 150,
+  "provenance": [
+    {
+      "paragraph_index": 0,
+      "role": "hook",
+      "kind": "attributed",
+      "claim_ids": [
+        "C027",
+        "C029"
+      ],
+      "claims": [
+        {
+          "claim_id": "C027",
+          "source_id": "S05",
+          "publisher": "Sky Sports",
+          "source_url": "http://www.skysports.com/football/news/11835/10890441/real-madrid-sign-vinicius-junior-from-flamengo-for-reported-38m-fee",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "junior",
+            "flamengo",
+            "debut",
+            "month",
+            "impressing",
+            "brazil",
+            "u17s",
+            "south",
+            "american",
+            "u17"
+          ]
+        },
+        {
+          "claim_id": "C029",
+          "source_id": "S06",
+          "publisher": "Marca",
+          "source_url": "http://www.marca.com/en/football/real-madrid/2017/06/11/593da621e2704e9a6a8b468d.html",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "sunday",
+            "brazilian",
+            "starlet",
+            "vinicius",
+            "jnr",
+            "started",
+            "flamengo",
+            "senior",
+            "level"
+          ]
+        }
+      ],
+      "sources": [
+        "S05",
+        "S06"
+      ],
+      "numbers_grounded": true,
+      "word_count": 37
+    },
+    {
+      "paragraph_index": 1,
+      "role": "hook",
+      "kind": "attributed",
+      "claim_ids": [
+        "C032",
+        "C033"
+      ],
+      "claims": [
+        {
+          "claim_id": "C032",
+          "source_id": "S06",
+          "publisher": "Marca",
+          "source_url": "http://www.marca.com/en/football/real-madrid/2017/06/11/593da621e2704e9a6a8b468d.html",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "starting",
+            "teenager",
+            "however",
+            "show",
+            "confidence",
+            "coach",
+            "ricardo",
+            "youngster"
+          ]
+        },
+        {
+          "claim_id": "C033",
+          "source_id": "S07",
+          "publisher": "Marca",
+          "source_url": "http://www.marca.com/en/football/real-madrid/2018/09/29/5bafe36c46163f96708b4577.html",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "though",
+            "both",
+            "real",
+            "madrid",
+            "atletico",
+            "really",
+            "went",
+            "win",
+            "derby",
+            "goals"
+          ]
+        }
+      ],
+      "sources": [
+        "S06",
+        "S07"
+      ],
+      "numbers_grounded": true,
+      "word_count": 46
+    },
+    {
+      "paragraph_index": 2,
+      "role": "question",
+      "kind": "transition",
+      "claim_ids": [],
+      "claims": [],
+      "sources": [],
+      "numbers_grounded": true,
+      "word_count": 8
+    },
+    {
+      "paragraph_index": 3,
+      "role": "context",
+      "kind": "attributed",
+      "claim_ids": [
+        "C034",
+        "C037"
+      ],
+      "claims": [
+        {
+          "claim_id": "C034",
+          "source_id": "S07",
+          "publisher": "Marca",
+          "source_url": "http://www.marca.com/en/football/real-madrid/2018/09/29/5bafe36c46163f96708b4577.html",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "real",
+            "came",
+            "blocks",
+            "possessed",
+            "nearly",
+            "minute",
+            "half",
+            "atletico",
+            "touched",
+            "ball"
+          ]
+        },
+        {
+          "claim_id": "C037",
+          "source_id": "S07",
+          "publisher": "Marca",
+          "source_url": "http://www.marca.com/en/football/real-madrid/2018/09/29/5bafe36c46163f96708b4577.html",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "action",
+            "end",
+            "spaces",
+            "appeared",
+            "early",
+            "seventh",
+            "minute",
+            "either",
+            "side",
+            "exploit"
+          ]
+        }
+      ],
+      "sources": [
+        "S07"
+      ],
+      "numbers_grounded": true,
+      "word_count": 53
+    },
+    {
+      "paragraph_index": 4,
+      "role": "context",
+      "kind": "attributed",
+      "claim_ids": [
+        "C038",
+        "C040"
+      ],
+      "claims": [
+        {
+          "claim_id": "C038",
+          "source_id": "S07",
+          "publisher": "Marca",
+          "source_url": "http://www.marca.com/en/football/real-madrid/2018/09/29/5bafe36c46163f96708b4577.html",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "gareth",
+            "bale",
+            "began",
+            "influence",
+            "proceedings",
+            "forced",
+            "wide",
+            "diego",
+            "godin",
+            "looked"
+          ]
+        },
+        {
+          "claim_id": "C040",
+          "source_id": "S07",
+          "publisher": "Marca",
+          "source_url": "http://www.marca.com/en/football/real-madrid/2018/09/29/5bafe36c46163f96708b4577.html",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "thomas",
+            "lemar",
+            "lively",
+            "visitors",
+            "sergio",
+            "ramos",
+            "involved",
+            "getting",
+            "bloodied",
+            "eye"
+          ]
+        }
+      ],
+      "sources": [
+        "S07"
+      ],
+      "numbers_grounded": true,
+      "word_count": 52
+    },
+    {
+      "paragraph_index": 5,
+      "role": "background",
+      "kind": "background",
+      "claim_ids": [
+        "C128",
+        "C135"
+      ],
+      "claims": [
+        {
+          "claim_id": "C128",
+          "source_id": "S11",
+          "publisher": "Wikipedia",
+          "source_url": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_Group_C",
+          "verification_status": "background",
+          "evidence_basis": "encyclopedia",
+          "claim_keywords": [
+            "group",
+            "consisted",
+            "brazil",
+            "morocco",
+            "haiti",
+            "scotland"
+          ]
+        },
+        {
+          "claim_id": "C135",
+          "source_id": "S11",
+          "publisher": "Wikipedia",
+          "source_url": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_Group_C",
+          "verification_status": "background",
+          "evidence_basis": "encyclopedia",
+          "claim_keywords": [
+            "winner",
+            "group",
+            "brazil",
+            "advanced",
+            "play",
+            "runner",
+            "japan"
+          ]
+        }
+      ],
+      "sources": [
+        "S11"
+      ],
+      "numbers_grounded": true,
+      "word_count": 24
+    },
+    {
+      "paragraph_index": 6,
+      "role": "background",
+      "kind": "background",
+      "claim_ids": [
+        "C136",
+        "C138"
+      ],
+      "claims": [
+        {
+          "claim_id": "C136",
+          "source_id": "S11",
+          "publisher": "Wikipedia",
+          "source_url": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_Group_C",
+          "verification_status": "background",
+          "evidence_basis": "encyclopedia",
+          "claim_keywords": [
+            "runner",
+            "group",
+            "morocco",
+            "advanced",
+            "play",
+            "winner",
+            "netherlands"
+          ]
+        },
+        {
+          "claim_id": "C138",
+          "source_id": "S11",
+          "publisher": "Wikipedia",
+          "source_url": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_Group_C",
+          "verification_status": "background",
+          "evidence_basis": "encyclopedia",
+          "claim_keywords": [
+            "morocco",
+            "fast",
+            "start",
+            "neil",
+            "aynaoui",
+            "having",
+            "effort",
+            "blocked",
+            "away",
+            "bruno"
+          ]
+        }
+      ],
+      "sources": [
+        "S11"
+      ],
+      "numbers_grounded": true,
+      "word_count": 44
+    },
+    {
+      "paragraph_index": 7,
+      "role": "background",
+      "kind": "background",
+      "claim_ids": [
+        "C142",
+        "C146"
+      ],
+      "claims": [
+        {
+          "claim_id": "C142",
+          "source_id": "S11",
+          "publisher": "Wikipedia",
+          "source_url": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_Group_C",
+          "verification_status": "background",
+          "evidence_basis": "encyclopedia",
+          "claim_keywords": [
+            "both",
+            "sides",
+            "promising",
+            "chances",
+            "win",
+            "second",
+            "half",
+            "including",
+            "danilo",
+            "santos"
+          ]
+        },
+        {
+          "claim_id": "C146",
+          "source_id": "S11",
+          "publisher": "Wikipedia",
+          "source_url": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_Group_C",
+          "verification_status": "background",
+          "evidence_basis": "encyclopedia",
+          "claim_keywords": [
+            "haiti",
+            "pushed",
+            "equaliser",
+            "ruben",
+            "providence",
+            "playing",
+            "intriguing",
+            "ball",
+            "scotland",
+            "penalty"
+          ]
+        }
+      ],
+      "sources": [
+        "S11"
+      ],
+      "numbers_grounded": true,
+      "word_count": 58
+    },
+    {
+      "paragraph_index": 8,
+      "role": "background",
+      "kind": "background",
+      "claim_ids": [
+        "C153",
+        "C154"
+      ],
+      "claims": [
+        {
+          "claim_id": "C153",
+          "source_id": "S11",
+          "publisher": "Wikipedia",
+          "source_url": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_Group_C",
+          "verification_status": "background",
+          "evidence_basis": "encyclopedia",
+          "claim_keywords": [
+            "early",
+            "second",
+            "half",
+            "scotland",
+            "protested",
+            "penalty",
+            "following",
+            "alleged",
+            "foul",
+            "aynaoui"
+          ]
+        },
+        {
+          "claim_id": "C154",
+          "source_id": "S11",
+          "publisher": "Wikipedia",
+          "source_url": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_Group_C",
+          "verification_status": "background",
+          "evidence_basis": "encyclopedia",
+          "claim_keywords": [
+            "morocco",
+            "pushed",
+            "forward",
+            "again",
+            "khannouss",
+            "squared",
+            "ball",
+            "across",
+            "saibari",
+            "whose"
+          ]
+        }
+      ],
+      "sources": [
+        "S11"
+      ],
+      "numbers_grounded": true,
+      "word_count": 50
+    },
+    {
+      "paragraph_index": 9,
+      "role": "background",
+      "kind": "background",
+      "claim_ids": [
+        "C161",
+        "C162"
+      ],
+      "claims": [
+        {
+          "claim_id": "C161",
+          "source_id": "S11",
+          "publisher": "Wikipedia",
+          "source_url": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_Group_C",
+          "verification_status": "background",
+          "evidence_basis": "encyclopedia",
+          "claim_keywords": [
+            "result",
+            "haiti",
+            "became",
+            "eliminated",
+            "tournament",
+            "losing",
+            "consecutive"
+          ]
+        },
+        {
+          "claim_id": "C162",
+          "source_id": "S11",
+          "publisher": "Wikipedia",
+          "source_url": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_Group_C",
+          "verification_status": "background",
+          "evidence_basis": "encyclopedia",
+          "claim_keywords": [
+            "faced",
+            "each",
+            "ten",
+            "previous",
+            "including",
+            "world",
+            "cup",
+            "four",
+            "occasions",
+            "round"
+          ]
+        }
+      ],
+      "sources": [
+        "S11"
+      ],
+      "numbers_grounded": true,
+      "word_count": 44
+    },
+    {
+      "paragraph_index": 10,
+      "role": "background",
+      "kind": "background",
+      "claim_ids": [
+        "C165",
+        "C171"
+      ],
+      "claims": [
+        {
+          "claim_id": "C165",
+          "source_id": "S11",
+          "publisher": "Wikipedia",
+          "source_url": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_Group_C",
+          "verification_status": "background",
+          "evidence_basis": "encyclopedia",
+          "claim_keywords": [
+            "ultimately",
+            "scotland",
+            "eliminated",
+            "group",
+            "stage",
+            "missing",
+            "top",
+            "eight",
+            "third",
+            "place"
+          ]
+        },
+        {
+          "claim_id": "C171",
+          "source_id": "S11",
+          "publisher": "Wikipedia",
+          "source_url": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_Group_C",
+          "verification_status": "background",
+          "evidence_basis": "encyclopedia",
+          "claim_keywords": [
+            "score",
+            "calculated",
+            "based",
+            "yellow",
+            "red",
+            "cards",
+            "received",
+            "officials",
+            "group",
+            "follows"
+          ]
+        }
+      ],
+      "sources": [
+        "S11"
+      ],
+      "numbers_grounded": true,
+      "word_count": 40
+    },
+    {
+      "paragraph_index": 11,
+      "role": "background",
+      "kind": "background",
+      "claim_ids": [
+        "C172",
+        "C225"
+      ],
+      "claims": [
+        {
+          "claim_id": "C172",
+          "source_id": "S11",
+          "publisher": "Wikipedia",
+          "source_url": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_Group_C",
+          "verification_status": "background",
+          "evidence_basis": "encyclopedia",
+          "claim_keywords": [
+            "above",
+            "deductions",
+            "applied",
+            "official",
+            "single"
+          ]
+        },
+        {
+          "claim_id": "C225",
+          "source_id": "S12",
+          "publisher": "Wikipedia",
+          "source_url": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Real_Madrid_CF_season",
+          "verification_status": "background",
+          "evidence_basis": "encyclopedia",
+          "claim_keywords": [
+            "note",
+            "flags",
+            "indicate",
+            "national",
+            "defined",
+            "eligibility",
+            "rules",
+            "limited",
+            "exceptions",
+            "apply"
+          ]
+        }
+      ],
+      "sources": [
+        "S11",
+        "S12"
+      ],
+      "numbers_grounded": true,
+      "word_count": 34
+    },
+    {
+      "paragraph_index": 12,
+      "role": "background",
+      "kind": "background",
+      "claim_ids": [
+        "C240",
+        "C242"
+      ],
+      "claims": [
+        {
+          "claim_id": "C240",
+          "source_id": "S13",
+          "publisher": "Wikipedia",
+          "source_url": "https://en.wikipedia.org/wiki/Vin%C3%ADcius_J%C3%BAnior",
+          "verification_status": "background",
+          "evidence_basis": "encyclopedia",
+          "claim_keywords": [
+            "document",
+            "described",
+            "him",
+            "left",
+            "back"
+          ]
+        },
+        {
+          "claim_id": "C242",
+          "source_id": "S13",
+          "publisher": "Wikipedia",
+          "source_url": "https://en.wikipedia.org/wiki/Vin%C3%ADcius_J%C3%BAnior",
+          "verification_status": "background",
+          "evidence_basis": "encyclopedia",
+          "claim_keywords": [
+            "started",
+            "receive",
+            "financial",
+            "aid",
+            "flamengo",
+            "well",
+            "entrepreneurs"
+          ]
+        }
+      ],
+      "sources": [
+        "S13"
+      ],
+      "numbers_grounded": true,
+      "word_count": 22
+    },
+    {
+      "paragraph_index": 13,
+      "role": "evidence",
+      "kind": "fact",
+      "claim_ids": [
+        "C007"
+      ],
+      "claims": [
+        {
+          "claim_id": "C007",
+          "source_id": "S03",
+          "publisher": "laliga.com",
+          "source_url": "https://www.laliga.com/en-ES/laliga-easports/standing",
+          "verification_status": "confirmed_fact",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "check",
+            "full",
+            "laliga",
+            "sports",
+            "table",
+            "official",
+            "website"
+          ]
+        }
+      ],
+      "sources": [
+        "S03"
+      ],
+      "numbers_grounded": true,
+      "word_count": 13
+    },
+    {
+      "paragraph_index": 14,
+      "role": "evidence",
+      "kind": "attributed",
+      "claim_ids": [
+        "C042",
+        "C044"
+      ],
+      "claims": [
+        {
+          "claim_id": "C042",
+          "source_id": "S07",
+          "publisher": "Marca",
+          "source_url": "http://www.marca.com/en/football/real-madrid/2018/09/29/5bafe36c46163f96708b4577.html",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "bale",
+            "left",
+            "unmarked",
+            "back",
+            "post",
+            "toni",
+            "kroos",
+            "arrowed",
+            "free",
+            "kick"
+          ]
+        },
+        {
+          "claim_id": "C044",
+          "source_id": "S07",
+          "publisher": "Marca",
+          "source_url": "http://www.marca.com/en/football/real-madrid/2018/09/29/5bafe36c46163f96708b4577.html",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "real",
+            "beginning",
+            "turn",
+            "screw",
+            "opponents",
+            "frenchman",
+            "fluffed",
+            "lines",
+            "pull",
+            "trigger"
+          ]
+        }
+      ],
+      "sources": [
+        "S07"
+      ],
+      "numbers_grounded": true,
+      "word_count": 52
+    },
+    {
+      "paragraph_index": 15,
+      "role": "evidence",
+      "kind": "attributed",
+      "claim_ids": [
+        "C045",
+        "C049"
+      ],
+      "claims": [
+        {
+          "claim_id": "C045",
+          "source_id": "S07",
+          "publisher": "Marca",
+          "source_url": "http://www.marca.com/en/football/real-madrid/2018/09/29/5bafe36c46163f96708b4577.html",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "fact",
+            "benzema",
+            "almost",
+            "scored",
+            "wrong",
+            "end",
+            "mistiming",
+            "clearance",
+            "corner",
+            "sending"
+          ]
+        },
+        {
+          "claim_id": "C049",
+          "source_id": "S07",
+          "publisher": "Marca",
+          "source_url": "http://www.marca.com/en/football/real-madrid/2018/09/29/5bafe36c46163f96708b4577.html",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "marco",
+            "asensio",
+            "overhit",
+            "ball",
+            "raced",
+            "towards",
+            "oblak",
+            "try",
+            "put",
+            "him"
+          ]
+        }
+      ],
+      "sources": [
+        "S07"
+      ],
+      "numbers_grounded": true,
+      "word_count": 42
+    },
+    {
+      "paragraph_index": 16,
+      "role": "conflict",
+      "kind": "attributed",
+      "claim_ids": [
+        "C050",
+        "C051"
+      ],
+      "claims": [
+        {
+          "claim_id": "C050",
+          "source_id": "S07",
+          "publisher": "Marca",
+          "source_url": "http://www.marca.com/en/football/real-madrid/2018/09/29/5bafe36c46163f96708b4577.html",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "plenty",
+            "slovenian",
+            "inexplicably",
+            "played",
+            "straight",
+            "real",
+            "forward",
+            "get",
+            "lucky",
+            "ricochet"
+          ]
+        },
+        {
+          "claim_id": "C051",
+          "source_id": "S07",
+          "publisher": "Marca",
+          "source_url": "http://www.marca.com/en/football/real-madrid/2018/09/29/5bafe36c46163f96708b4577.html",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "still",
+            "goalless",
+            "break",
+            "nothing",
+            "split",
+            "sides"
+          ]
+        }
+      ],
+      "sources": [
+        "S07"
+      ],
+      "numbers_grounded": true,
+      "word_count": 40
+    },
+    {
+      "paragraph_index": 17,
+      "role": "conflict",
+      "kind": "attributed",
+      "claim_ids": [
+        "C055",
+        "C057"
+      ],
+      "claims": [
+        {
+          "claim_id": "C055",
+          "source_id": "S07",
+          "publisher": "Marca",
+          "source_url": "http://www.marca.com/en/football/real-madrid/2018/09/29/5bafe36c46163f96708b4577.html",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "meant",
+            "watch",
+            "step",
+            "rest",
+            "diluting",
+            "battling",
+            "qualities",
+            "extent"
+          ]
+        },
+        {
+          "claim_id": "C057",
+          "source_id": "S07",
+          "publisher": "Marca",
+          "source_url": "http://www.marca.com/en/football/real-madrid/2018/09/29/5bafe36c46163f96708b4577.html",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "though",
+            "atleti",
+            "looked",
+            "comfortable",
+            "part",
+            "young",
+            "real",
+            "madrid",
+            "midfielder",
+            "ball"
+          ]
+        }
+      ],
+      "sources": [
+        "S07"
+      ],
+      "numbers_grounded": true,
+      "word_count": 48
+    },
+    {
+      "paragraph_index": 18,
+      "role": "analysis",
+      "kind": "attributed",
+      "claim_ids": [
+        "C066",
+        "C089"
+      ],
+      "claims": [
+        {
+          "claim_id": "C066",
+          "source_id": "S08",
+          "publisher": "BBC Sport",
+          "source_url": "https://www.bbc.co.uk/sport/football/47162391",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "vinicius",
+            "junior",
+            "attempted",
+            "four",
+            "shots",
+            "half",
+            "clasico",
+            "wednesday",
+            "barcelona",
+            "combined"
+          ]
+        },
+        {
+          "claim_id": "C089",
+          "source_id": "S08",
+          "publisher": "BBC Sport",
+          "source_url": "https://www.bbc.co.uk/sport/football/47162391",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "got",
+            "chance",
+            "right",
+            "really",
+            "took"
+          ]
+        }
+      ],
+      "sources": [
+        "S08"
+      ],
+      "numbers_grounded": true,
+      "word_count": 36
+    },
+    {
+      "paragraph_index": 19,
+      "role": "analysis",
+      "kind": "attributed",
+      "claim_ids": [
+        "C092",
+        "C094"
+      ],
+      "claims": [
+        {
+          "claim_id": "C092",
+          "source_id": "S08",
+          "publisher": "BBC Sport",
+          "source_url": "https://www.bbc.co.uk/sport/football/47162391",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "brand",
+            "audio",
+            "comedy",
+            "series",
+            "richard",
+            "curtis",
+            "starring",
+            "bill",
+            "nighy"
+          ]
+        },
+        {
+          "claim_id": "C094",
+          "source_id": "S08",
+          "publisher": "BBC Sport",
+          "source_url": "https://www.bbc.co.uk/sport/football/47162391",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "lost",
+            "art",
+            "nicknames",
+            "brazilians",
+            "dropping"
+          ]
+        }
+      ],
+      "sources": [
+        "S08"
+      ],
+      "numbers_grounded": true,
+      "word_count": 22
+    },
+    {
+      "paragraph_index": 20,
+      "role": "analysis",
+      "kind": "attributed",
+      "claim_ids": [
+        "C099",
+        "C103"
+      ],
+      "claims": [
+        {
+          "claim_id": "C099",
+          "source_id": "S08",
+          "publisher": "BBC Sport",
+          "source_url": "https://www.bbc.co.uk/sport/football/47162391",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "coach",
+            "leaving",
+            "hometown",
+            "unknown",
+            "romania"
+          ]
+        },
+        {
+          "claim_id": "C103",
+          "source_id": "S08",
+          "publisher": "BBC Sport",
+          "source_url": "https://www.bbc.co.uk/sport/football/47162391",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "man",
+            "city",
+            "appeal",
+            "hearing",
+            "concludes",
+            "happens",
+            "now"
+          ]
+        }
+      ],
+      "sources": [
+        "S08"
+      ],
+      "numbers_grounded": true,
+      "word_count": 23
+    },
+    {
+      "paragraph_index": 21,
+      "role": "analysis",
+      "kind": "attributed",
+      "claim_ids": [
+        "C292",
+        "C293"
+      ],
+      "claims": [
+        {
+          "claim_id": "C292",
+          "source_id": "S16",
+          "publisher": "Metro.co.uk",
+          "source_url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxObWpGdEZqY2lCNldVOHFKb3J4YVVKRF9Kd3lueUx2TXpDVEMxY29tdTRYdmFSMkZ0TXFsTHRnZW1YNk95V05fNFFCZjllUGdpY2ptS2lNN3JORi1La2N2bml4bkR1V2x3ODUySnh5TGkxWVg5WF9ycmh3eEJzdmpTaGo5SnpxRFdORld2bXQ2LVBtdTlUek5kRVJ3ZlV3VVJYM180V0JQSVF0Vk1yX1RPellB0gG3AUFVX3lxTE1RdXVOV3l0cno0TkpFdEpPd3dKWHZoSFgtYV94bDAwWG85N2lELUZHa1BNRFVjWnRpWE5UaVBvN2NoVU5iaDZMeVVGMEsydFdnM1l2S0ZXRDlqRVYycEw5VFNMWlNzU1IxcjBNbThoRFdnR1d1RmhqdmFsOEN2a0M2bG96UXVIMXdQeHhEeFdqcmliUy0xanA5bFUwSjlydjFxRXVTUjFXSlM3WExVVVpuNnlXVHk1QQ?oc=5",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "headline_only",
+          "claim_keywords": [
+            "jose",
+            "mourinho",
+            "issues",
+            "apology",
+            "vinicius",
+            "junior",
+            "arsenal",
+            "defeat",
+            "real",
+            "madrid"
+          ]
+        },
+        {
+          "claim_id": "C293",
+          "source_id": "S17",
+          "publisher": "Football London",
+          "source_url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOQ1otRDJNV01kOE1FSHRqYVVLbHQzRmRjVllaRmtlVlJNYVpoU2hUN01sMEE2ZGJEOHVrcjJMNExOaGxqN1dxWi1KWE9SSGQyVzk2X21UbWhUeGlRdlF5QW80RFFNNllRWk5BZlM4X3NKWHF5Q3pvdUFpSUZxclZDVzI3NE0zbjNaMlFTTkhB0gGTAUFVX3lxTE9xb0dDd3N6VHBBQy16dzR1dmh6UjlQby1HUjZ3YUZ2RVd0VGJPaG1jeTljOFF4ZVRQdkhZRnNST3htUVBGQmZJYXNhbHE4NmVyOGJSclRoOVZTd2luSEZxa1AzMk1uUVRQcXl5R09VYlFYT2RLSUw2S2hkMFBZdnFFMzlJVV9FY28xUzdvMV9fTG9JNA?oc=5",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "headline_only",
+          "claim_keywords": [
+            "real",
+            "madrid",
+            "boss",
+            "jose",
+            "mourinho",
+            "sets",
+            "record",
+            "straight",
+            "vinicius",
+            "junior"
+          ]
+        }
+      ],
+      "sources": [
+        "S16",
+        "S17"
+      ],
+      "numbers_grounded": true,
+      "word_count": 28
+    },
+    {
+      "paragraph_index": 22,
+      "role": "analysis",
+      "kind": "attributed",
+      "claim_ids": [
+        "C294",
+        "C297"
+      ],
+      "claims": [
+        {
+          "claim_id": "C294",
+          "source_id": "S18",
+          "publisher": "Football365",
+          "source_url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPcUtKT3A0Zzl2Mm1tN082bUFWdWlUMlhmc2RqNnlfRmRxamFYdmFheFZ4UTVPVzlpZFRUcS0xandpd2szRFFoUzJQck5Wa25hdmhJMEY5eno1MlVKY2EtMjIwcV80Y01MQWxSV0lycHZZbXgwZ3g5dVowUFRjWEV4Y3VCMlplMnFnUFBfYy1pc0NFMS1OQm5qdTB3?oc=5",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "headline_only",
+          "claim_keywords": [
+            "arsenal",
+            "sign",
+            "vinicus",
+            "junior",
+            "real",
+            "madrid",
+            "january",
+            "conditions",
+            "met"
+          ]
+        },
+        {
+          "claim_id": "C297",
+          "source_id": "S21",
+          "publisher": "Goal.com",
+          "source_url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxNeFplSVp4cTBsNGtmOVFUdXBFNnA1eFNrS2E3NE0zMUdGUjlhQngwTldsczE3VVVhQnlWYVJ1QjdteDhnMmF6WGo4NU0tMk9qSFJpRUR4SHVQZVlwejhvMHJzeS0xTEtHLWFlTGI3ZmJXeDI3WUo2MHNfTG4xcWlRaEpvclk2YUpVNkRFYXB1VlBZWTBQUzl2MmpKaG5aNjNxWjlCbWVxZFZUV3huUEQ1XzQwM2g3WWVkX1hqU1Q3YUROTXc?oc=5",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "headline_only",
+          "claim_keywords": [
+            "vinicius",
+            "junior",
+            "misbehaves",
+            "touchline",
+            "real",
+            "madrid",
+            "manager",
+            "steps"
+          ]
+        }
+      ],
+      "sources": [
+        "S18",
+        "S21"
+      ],
+      "numbers_grounded": true,
+      "word_count": 28
+    },
+    {
+      "paragraph_index": 23,
+      "role": "consequences",
+      "kind": "attributed",
+      "claim_ids": [
+        "C299",
+        "C300"
+      ],
+      "claims": [
+        {
+          "claim_id": "C299",
+          "source_id": "S24",
+          "publisher": "London Evening Standard",
+          "source_url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPYjQ0MnRTV1BpRlpiMTAzQU9VMGZCQjRqemVGNkxlNERrRVRZUE9ZLU1jbGtHcVplUk92QmRMQkd6MGFqazdGY1R1Yzg1QUhqU2hZYmJPLWdFUTV6YmNWbDVLaHhIaUhDdDdHOFlLUWNwVGVxZF9xSGxDWkhhczRaUDBSUmNvWi0yTjdTT3NvS1RfRHYzNXFPal9Yd0lWUzRxeDFQU3l3?oc=5",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "headline_only",
+          "claim_keywords": [
+            "mourinho",
+            "makes",
+            "vinicius",
+            "admission",
+            "arsenal",
+            "get",
+            "transfer",
+            "update"
+          ]
+        },
+        {
+          "claim_id": "C300",
+          "source_id": "S25",
+          "publisher": "talkSPORT",
+          "source_url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNaF9sZHMza2N3LWc0WFpMNjZaVnppVXlRMnVMQkZyS1RYX1NoNXo4ODF3Y2Y2bC0ya2hOSTI2bWd4SUF5LVN6Um5IMFlFS1l3dG9jdTE4TGZmckU2ZVBhUDFjNER6bzQ4QllpRHJBOXB4TXpWN1dFb2dDRXJkeGFncUp3Mld4Z253dG1vSGFwc3VPcm5kaV9odWNaLWhOWWU1TFk4a2I5aXE?oc=5",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "headline_only",
+          "claim_keywords": [
+            "mourinho",
+            "drops",
+            "huge",
+            "vini",
+            "transfer",
+            "update",
+            "leaving",
+            "him",
+            "bench"
+          ]
+        }
+      ],
+      "sources": [
+        "S24",
+        "S25"
+      ],
+      "numbers_grounded": true,
+      "word_count": 24
+    },
+    {
+      "paragraph_index": 24,
+      "role": "consequences",
+      "kind": "attributed",
+      "claim_ids": [
+        "C301",
+        "C313"
+      ],
+      "claims": [
+        {
+          "claim_id": "C301",
+          "source_id": "S27",
+          "publisher": "The Real Champs",
+          "source_url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPMGlKVTBGMncxVE5IUC1KSXlpZlhJYTc4SzltSi1GWHY2cDhMbUxweUh2QlU0a2NSbWhid1dFTDh5d25RUnlHRVpTNHRiallLd0dBTEJCTUZmc0VYRmd0YVM0Y1BYTEk0Mmk0OU5XUzdTSENmdE15ZncwdGZLSVN2VEpCRnJPdGx5Mm1uWUJXY1FtdVBzSTBiZVJmM2VCYjhoUGZEOWtWMDl2QW5xV0VidE5aRTJkN1ps?oc=5",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "headline_only",
+          "claim_keywords": [
+            "jose",
+            "mourinho",
+            "making",
+            "vinicius",
+            "junior",
+            "realise",
+            "obvious",
+            "yan",
+            "diomande",
+            "truth"
+          ]
+        },
+        {
+          "claim_id": "C313",
+          "source_id": "S39",
+          "publisher": "Goal.com",
+          "source_url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQc3Zsczcya0dHVkV5NW9KNmVPNEd6bjRSck9CYkNHaE5FN3VYZnA5dS1WWE9DUnEtNV8tRGQ5RU0yZnAxUmJPOWk3V2JFdDVqSHFrX1pDZGwyaXlEY3VfTzFVNWVTMDNXN0tZTEVGWTlWVk9uVGI2SUlxNlNNV0s3a3QzTEZwNjBjSDNTVnRfaDE1SjNkYWN0Vm9VMkpwX0h2UXplaE84M0dfUTZzbzFUd2ZPZVlNNmtMZ2ljUzdSaDJJY2EzN2lJ?oc=5",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "headline_only",
+          "claim_keywords": [
+            "vinicius",
+            "arsenal",
+            "merson",
+            "deal",
+            "takes",
+            "champions"
+          ]
+        }
+      ],
+      "sources": [
+        "S27",
+        "S39"
+      ],
+      "numbers_grounded": true,
+      "word_count": 28
+    },
+    {
+      "paragraph_index": 25,
+      "role": "conclusion",
+      "kind": "attributed",
+      "claim_ids": [
+        "C059",
+        "C062"
+      ],
+      "claims": [
+        {
+          "claim_id": "C059",
+          "source_id": "S07",
+          "publisher": "Marca",
+          "source_url": "http://www.marca.com/en/football/real-madrid/2018/09/29/5bafe36c46163f96708b4577.html",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "asensio",
+            "broke",
+            "again",
+            "showing",
+            "clean",
+            "pair",
+            "heels",
+            "atleti",
+            "defence",
+            "unable"
+          ]
+        },
+        {
+          "claim_id": "C062",
+          "source_id": "S07",
+          "publisher": "Marca",
+          "source_url": "http://www.marca.com/en/football/real-madrid/2018/09/29/5bafe36c46163f96708b4577.html",
+          "verification_status": "single_source_reporting",
+          "evidence_basis": "full_text",
+          "claim_keywords": [
+            "rodrigo",
+            "way",
+            "nikola",
+            "kalinic",
+            "suggesting",
+            "simeone",
+            "still",
+            "believed",
+            "won"
+          ]
+        }
+      ],
+      "sources": [
+        "S07"
+      ],
+      "numbers_grounded": true,
+      "word_count": 48
+    }
+  ],
+  "sources_used": [],
+  "quality": {
+    "verdict": "pass",
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "word_count": 944,
+      "paragraph_count": 26,
+      "section_count": 9,
+      "fact_paragraphs": 1,
+      "background_paragraphs": 8,
+      "analysis_paragraphs": 0,
+      "attributed_paragraphs": 16,
+      "transition_paragraphs": 1,
+      "claims_cited": 49,
+      "sources_cited": 16,
+      "grounded_paragraphs": 26,
+      "average_sentence_words": 14.1,
+      "max_five_word_repeat": 1,
+      "estimated_duration_seconds": 378,
+      "estimated_duration_minutes": 6.29,
+      "speaking_rate_wpm": 150
+    }
+  },
+  "research_gaps": [
+    "Publication date is missing for: S01 (FIFA), S02 (FIFA), S03 (laliga.com), S04 (laliga.com).",
+    "40 headline-only lead(s) are recorded; headlines can only support attributed reporting, not ordinary factual paragraphs.",
+    "40 Google News headline reference(s) remain unresolved aggregator links; canonical publisher URLs could not be confirmed.",
+    "Event date is explicit or resolved for 2 source(s); it is unknown for the rest and is never inferred from publication date alone.",
+    "3 Wikipedia page(s) are background only and never count as verification; attribution and revision metadata are retained."
+  ],
+  "claims_register": {
+    "total_claims": 327,
+    "status_counts": {
+      "unverified": 24,
+      "confirmed_fact": 14,
+      "single_source_reporting": 119,
+      "opinion_analysis": 7,
+      "background": 163
+    },
+    "register_file": "claims.json"
+  },
+  "generation_method": "deterministic_claim_assembly",
+  "llm_generated": false
+}

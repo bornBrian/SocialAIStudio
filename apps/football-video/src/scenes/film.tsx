@@ -1,6 +1,6 @@
 import { easeOutCubic, easeOutBack, linear } from '@revideo/core';
 import { makeScene2D, Rect, Txt, Img, Path, Circle, Line, Node } from '@revideo/2d';
-import { createRef, all, chain, waitFor, useScene, useTime } from '@revideo/core';
+import { createRef, all, any, chain, waitFor, useScene, useTime } from '@revideo/core';
 import { JSX } from '@revideo/2d/lib/jsx-runtime';
 import storyData from '../story.json';
 
@@ -49,7 +49,7 @@ function* typeText(ref: any, text: string, duration: number) {
 function* holdAndExit(stage: any, s: SceneData, sceneStart: any) {
   const dur = Number(s.duration ?? 5);
   const elapsed = useTime() - sceneStart;
-  const wait = Math.max(0.1, dur - elapsed - 0.9);
+  const wait = Math.max(0.1, dur - elapsed - 0.6);
   yield* waitFor(wait);
   yield* all(stage.opacity(0, 0.6, Ease));
 }
@@ -202,7 +202,8 @@ function* tacticBoard(stage: any, s: any, p: any, sceneStart: any) {
   const lines = s.lines ?? [];
   const size = displaySize(lines, 700, 96, 48);
   const arrowRefs = (s.arrows ?? []).map(() => createRef<Path>());
-  const markers = s.markers ?? [];
+  const markerRefs = (s.markers ?? []).map(() => createRef<Rect>());
+  const hlRefs = (s.markers ?? []).map((m: any) => m.highlight ? createRef<Circle>() : null);
 
   stage.add(<Rect width={1920} height={1080} fill={p.bg} />);
   stage.add(<Chip ref={chip} text={s.kicker ?? 'THE PROBLEM'} bg={p.ink} fg={chipFg(s, p)} x={-560} y={-430} size={30} />);
@@ -212,10 +213,11 @@ function* tacticBoard(stage: any, s: any, p: any, sceneStart: any) {
   stage.add(<Circle width={150} height={150} stroke={'#FFFFFF'} lineWidth={6} fill={'transparent'} x={360} y={20} opacity={0.9} />);
   stage.add(<Rect width={760} height={6} fill={'#FFFFFF'} x={360} y={-390} opacity={0.9} />);
   stage.add(<Rect width={760} height={6} fill={'#FFFFFF'} x={360} y={430} opacity={0.9} />);
-  (s.markers ?? []).forEach((m: any) => {
+  (s.markers ?? []).forEach((m: any, i: number) => {
     const x = 360 + (m.x ?? 0) * 3.4;
     const y = 20 + (m.y ?? 0) * 3.6;
-    stage.add(<Rect width={110} height={46} radius={23} fill={m.color ?? p.accent} stroke={'#FFFFFF'} lineWidth={4} x={x} y={y} opacity={0} children={<Txt text={m.label ?? ''} fontFamily={DISPLAY} fontSize={22} fill={'#141414'} />} />);
+    if (m.highlight) stage.add(<Circle ref={hlRefs[i] as any} width={96} height={96} fill={'transparent'} opacity={0} x={x} y={y} stroke={'#FADF5A'} lineWidth={6} />);
+    stage.add(<Rect ref={markerRefs[i]} width={110} height={46} radius={23} fill={m.color ?? p.accent} stroke={'#FFFFFF'} lineWidth={4} x={x} y={y} opacity={0} children={<Txt text={m.label ?? ''} fontFamily={DISPLAY} fontSize={22} fill={'#141414'} />} />);
   });
   (s.arrows ?? []).forEach((a: any, i: number) => {
     const x1 = 360 + a.x1 * 3.4, y1 = 20 + a.y1 * 3.6;
@@ -228,6 +230,7 @@ function* tacticBoard(stage: any, s: any, p: any, sceneStart: any) {
   if (s.boardLabel) stage.add(<Chip text={s.boardLabel} bg={p.accent} fg={'#141414'} x={360} y={470} size={26} />);
 
   yield* all(pitch().opacity(1, 0.3, Ease), chip().x(-560, 0.25, Ease));
+  yield* all(...markerRefs.map((r: any) => r().opacity(1, 0.3, Ease)), ...hlRefs.filter(Boolean).map((r: any) => all(r().opacity(1, 0.3, Ease), r().scale(1.3, 0.4, easeOutBack))));
   yield* typeText(title, lines.join('\n'), Math.max(0.8, lines.join(' ').length / 9));
   yield* all(...arrowRefs.map((ref: any, i: number) => chain(waitFor(0.1 + i * 0.12), ref().end(1, 0.7, Ease))));
   if (caption && s.caption) yield* typeText(caption, s.caption, Math.max(0.8, s.caption.length / 10));
@@ -343,9 +346,11 @@ function* statsCard(stage: any, s: any, p: any, sceneStart: any) {
   const caption = s.caption ? createRef<Txt>() : null;
 
   stage.add(<Rect width={1920} height={1080} fill={p.bg} />);
-  // crowd silhouettes
-  for (let i = 0; i < 14; i++) {
-    stage.add(<Circle width={60 + (i % 3) * 10} height={90 + (i % 4) * 8} fill={p.ink} opacity={0.12} x={-900 + i * 135} y={420} />);
+  // crowd silhouettes (head + body)
+  for (let i = 0; i < 16; i++) {
+    const cx = -920 + i * 120;
+    stage.add(<Circle width={46} height={46} fill={p.ink} opacity={0.16} x={cx} y={395} />);
+    stage.add(<Rect width={70} height={110} radius={35} fill={p.ink} opacity={0.14} x={cx} y={475} />);
   }
   stage.add(<Circle ref={circle} width={460} height={460} fill={p.accent} x={-620} y={-40} opacity={0} />);
   stage.add(<Img ref={photo} src={s.photoSrc ?? ''} width={420} height={420} radius={210} x={-620} y={-40} opacity={0} />);
@@ -363,6 +368,208 @@ function* statsCard(stage: any, s: any, p: any, sceneStart: any) {
   yield* holdAndExit(stage, s, sceneStart);
 }
 
+function* jerseyBack(stage: any, s: any, p: any, sceneStart: any) {
+  const jersey1 = createRef<Rect>();
+  const jersey2 = createRef<Rect>();
+  const name1 = createRef<Txt>();
+  const num1 = createRef<Txt>();
+  const chip = createRef<Rect>();
+  const caption = s.caption ? createRef<Txt>() : null;
+  const name = s.name ?? 'VINI JR.';
+  const number = s.number ?? '7';
+
+  stage.add(<Rect width={1920} height={1080} fill={p.bg} />);
+  stage.add(<Chip ref={chip} text={s.kicker ?? 'THE JERSEY'} bg={p.ink} fg={chipFg(s, p)} x={-680} y={-430} size={30} />);
+  // jersey 1 (white)
+  stage.add(<Rect ref={jersey1} width={560} height={700} radius={40} fill={'#FFFFFF'} x={0} y={40} opacity={0} />);
+  stage.add(<Rect width={220} height={60} radius={30} fill={p.bg} x={0} y={-300} opacity={0} />);
+  stage.add(<Txt ref={name1} text={''} fontFamily={DISPLAY} fontSize={64} fill={'#141414'} x={0} y={-120} textAlign={'center'} width={520} opacity={0} />);
+  stage.add(<Txt ref={num1} text={''} fontFamily={DISPLAY} fontSize={220} fill={'#141414'} x={0} y={120} textAlign={'center'} width={520} opacity={0} />);
+  // jersey 2 (cream)
+  stage.add(<Rect ref={jersey2} width={560} height={700} radius={40} fill={'#F4ECD8'} x={0} y={40} opacity={0} />);
+  if (caption && s.caption) stage.add(<Txt ref={caption} text={''} fontFamily={SANS} fontWeight={700} fontSize={40} fill={p.paper} x={0} y={460} textAlign={'center'} width={1600} />);
+
+  yield* chip().x(-680, 0.25, Ease);
+  yield* all(jersey1().opacity(1, 0.4, Ease), name1().opacity(1, 0.3), num1().opacity(1, 0.3));
+  yield* typeText(name1, name, 0.7);
+  yield* typeText(num1, number, 0.5);
+  yield* jersey1().opacity(0.0, 0.5, Ease);
+  yield* jersey2().opacity(1, 0.5, Ease);
+  if (caption && s.caption) yield* typeText(caption, s.caption, Math.max(0.7, s.caption.length / 10));
+  yield* holdAndExit(stage, s, sceneStart);
+}
+
+function* jerseyTitle(stage: any, s: any, p: any, sceneStart: any) {
+  const chip = createRef<Rect>();
+  const jersey = createRef<Rect>();
+  const lines = s.lines ?? [];
+  const size = displaySize(lines, 900, 120, 56);
+  const lineRefs = lines.map(() => createRef<Txt>());
+  const caption = s.caption ? createRef<Txt>() : null;
+
+  stage.add(<Rect width={1920} height={1080} fill={p.bg} />);
+  stage.add(<Chip ref={chip} text={s.kicker ?? 'THE STORY'} bg={p.ink} fg={chipFg(s, p)} x={-680} y={-430} size={30} />);
+  stage.add(<Rect ref={jersey} width={980} height={760} radius={46} fill={'#FADF5A'} x={0} y={40} opacity={0} rotation={-2} />);
+  // collar notch
+  stage.add(<Rect width={260} height={70} radius={35} fill={p.bg} x={0} y={-340} opacity={0} />);
+  lines.forEach((line: string, i: number) => {
+    stage.add(<Txt ref={lineRefs[i]} text={''} fontFamily={DISPLAY} fontSize={size} fill={'#141414'} x={0} y={-120 + i * (size * 1.05)} textAlign={'center'} width={900} />);
+  });
+  if (caption && s.caption) stage.add(<Txt ref={caption} text={''} fontFamily={SANS} fontWeight={700} fontSize={40} fill={p.paper} x={0} y={470} textAlign={'center'} width={1600} />);
+
+  yield* all(jersey().opacity(1, 0.4, Ease), chip().x(-680, 0.25, Ease));
+  for (let i = 0; i < lines.length; i++) yield* typeText(lineRefs[i], lines[i], Math.max(0.6, lines[i].length / 9));
+  if (caption && s.caption) yield* typeText(caption, s.caption, Math.max(0.7, s.caption.length / 10));
+  yield* holdAndExit(stage, s, sceneStart);
+}
+
+function* calendarFlip(stage: any, s: any, p: any, sceneStart: any) {
+  const chip = createRef<Rect>();
+  const headline = createRef<Txt>();
+  const calendar = createRef<Rect>();
+  const monthRef = createRef<Txt>();
+  const note = s.caption ? createRef<Txt>() : null;
+  const months = Array.isArray(s.months) ? s.months : ['2026 July'];
+  const mug = createRef<Rect>();
+  const pencil = createRef<Rect>();
+
+  stage.add(<Rect width={1920} height={1080} fill={p.bg} />);
+  stage.add(<Chip ref={chip} text={s.kicker ?? 'THE CONTRACT'} bg={p.ink} fg={chipFg(s, p)} x={-680} y={-430} size={30} />);
+  // props
+  stage.add(<Rect ref={mug} width={120} height={150} radius={20} fill={p.accent} x={-760} y={260} opacity={0.85} />);
+  stage.add(<Rect ref={pencil} width={260} height={14} radius={7} fill={p.paper} x={620} y={300} rotation={-18} opacity={0.9} />);
+  if (s.headline) stage.add(<Txt ref={headline} text={''} fontFamily={DISPLAY} fontSize={72} fill={p.paper} x={0} y={-400} textAlign={'center'} width={1500} />);
+  stage.add(<Rect ref={calendar} width={620} height={420} radius={18} fill={'#FFF4E4'} stroke={p.ink} lineWidth={6} x={0} y={60} opacity={0} />);
+  stage.add(<Txt ref={monthRef} text={''} fontFamily={DISPLAY} fontSize={74} fill={'#141414'} x={0} y={60} textAlign={'center'} width={580} />);
+  if (note && s.caption) stage.add(<Txt ref={note} text={''} fontFamily={SANS} fontWeight={700} fontSize={44} fill={p.accent} x={0} y={330} textAlign={'center'} width={900} />);
+
+  yield* chip().x(-680, 0.25, Ease);
+  if (s.headline) yield* typeText(headline, String(s.headline).toUpperCase(), 0.9);
+  yield* calendar().opacity(1, 0.3, Ease);
+  for (let i = 0; i < months.length; i++) {
+    monthRef().text('');
+    yield* typeText(monthRef, String(months[i]), 0.6);
+    if (i < months.length - 1) {
+      yield* all(calendar().scale(0.05, 0.18, Ease), monthRef().opacity(0, 0.18, Ease));
+      calendar().scale(1); monthRef().opacity(1);
+      yield* waitFor(0.15);
+    }
+  }
+  if (note && s.caption) yield* typeText(note, String(s.caption), 0.7);
+  yield* holdAndExit(stage, s, sceneStart);
+}
+
+function* phoneCall(stage: any, s: any, p: any, sceneStart: any) {
+  const chip = createRef<Rect>();
+  const phone = createRef<Rect>();
+  const caller = createRef<Txt>();
+  const timer = createRef<Txt>();
+  const lines = s.lines ?? [];
+  const size = displaySize(lines, 820, 62, 34);
+  const lineRefs = lines.map(() => createRef<Txt>());
+  const caption = s.caption ? createRef<Txt>() : null;
+  const callerName = s.caller ?? 'Arsenal';
+
+  stage.add(<Rect width={1920} height={1080} fill={p.bg} />);
+  stage.add(<Chip ref={chip} text={s.kicker ?? 'THE CALL'} bg={p.ink} fg={chipFg(s, p)} x={-680} y={-430} size={30} />);
+  // phone
+  stage.add(<Rect ref={phone} width={360} height={720} radius={40} fill={'#141414'} stroke={p.paper} lineWidth={6} x={-560} y={40} opacity={0} />);
+  stage.add(<Rect width={300} height={90} radius={18} fill={p.accent} x={-560} y={-220} opacity={0.9} />);
+  stage.add(<Txt ref={caller} text={''} fontFamily={DISPLAY} fontSize={46} fill={'#141414'} x={-560} y={-220} textAlign={'center'} width={290} />);
+  stage.add(<Txt ref={timer} text={'00:00'} fontFamily={SANS} fontWeight={700} fontSize={40} fill={p.paper} x={-560} y={-120} textAlign={'center'} width={290} />);
+  // text beside
+  lines.forEach((line: string, i: number) => {
+    stage.add(<Txt ref={lineRefs[i]} text={''} fontFamily={SANS} fontWeight={600} fontSize={size} fill={p.paper} x={360} y={-260 + i * (size * 1.35)} width={980} textAlign={'left'} />);
+  });
+  if (caption && s.caption) stage.add(<Txt ref={caption} text={''} fontFamily={SANS} fontWeight={700} fontSize={36} fill={p.ink} x={360} y={320} width={980} />);
+
+  yield* all(phone().opacity(1, 0.4, Ease), chip().x(-680, 0.25, Ease));
+  yield* typeText(caller, callerName, 0.5);
+  // animate timer
+  const end = Number(s.timerEnd ?? 7);
+  for (let t = 0; t <= end; t++) {
+    timer().text(`00:0${t}`.slice(-5));
+    yield* waitFor(0.5);
+  }
+  for (let i = 0; i < lines.length; i++) yield* typeText(lineRefs[i], lines[i], Math.max(0.6, lines[i].length / 10));
+  if (caption && s.caption) yield* typeText(caption, s.caption, Math.max(0.7, s.caption.length / 10));
+  yield* holdAndExit(stage, s, sceneStart);
+}
+
+function* formCard(stage: any, s: any, p: any, sceneStart: any) {
+  const chip = createRef<Rect>();
+  const caption = s.caption ? createRef<Txt>() : null;
+  const results = Array.isArray(s.results) ? s.results : [];
+  const badgeRefs = results.map(() => createRef<Rect>());
+  const letterRefs = results.map(() => createRef<Txt>());
+  const scoreRefs = results.map(() => createRef<Txt>());
+
+  stage.add(<Rect width={1920} height={1080} fill={p.bg} />);
+  stage.add(<Chip ref={chip} text={s.kicker ?? 'FORM'} bg={p.ink} fg={chipFg(s, p)} x={-680} y={-430} size={30} />);
+  const startX = - (results.length * 200) / 2 + 100;
+  results.forEach((r: any, i: number) => {
+    const x = startX + i * 200;
+    const res = String(r.result ?? r.r ?? 'W').toUpperCase();
+    const col = res === 'W' ? '#3DDC97' : res === 'L' ? '#F2555A' : '#FFD23F';
+    stage.add(<Rect ref={badgeRefs[i]} width={150} height={150} radius={12} fill={col} x={x} y={-40} opacity={0} scale={0.6} />);
+    stage.add(<Txt ref={letterRefs[i]} text={''} fontFamily={DISPLAY} fontSize={74} fill={'#141414'} x={x} y={-60} textAlign={'center'} width={150} opacity={0} />);
+    stage.add(<Txt ref={scoreRefs[i]} text={''} fontFamily={SANS} fontWeight={700} fontSize={26} fill={'#141414'} x={x} y={20} textAlign={'center'} width={150} opacity={0} />);
+  });
+  if (caption && s.caption) stage.add(<Txt ref={caption} text={''} fontFamily={SANS} fontWeight={700} fontSize={40} fill={p.paper} x={0} y={220} textAlign={'center'} width={1600} />);
+
+  yield* chip().x(-680, 0.25, Ease);
+  for (let i = 0; i < results.length; i++) {
+    const r: any = results[i];
+    const res = String(r.result ?? r.r ?? 'W').toUpperCase();
+    yield* all(badgeRefs[i]().opacity(1, 0.25), badgeRefs[i]().scale(1, 0.3, easeOutBack));
+    yield* letterRefs[i]().opacity(1, 0.2);
+    letterRefs[i]().text(res);
+    if (r.score) { scoreRefs[i]().opacity(1, 0.2); yield* typeText(scoreRefs[i], String(r.score), 0.4); }
+    yield* waitFor(0.08);
+  }
+  if (caption && s.caption) yield* typeText(caption, s.caption, Math.max(0.7, s.caption.length / 10));
+  yield* holdAndExit(stage, s, sceneStart);
+}
+
+function* tifoEnd(stage: any, s: any, p: any, sceneStart: any) {
+  const chip = createRef<Rect>();
+  const panel = createRef<Rect>();
+  const question = createRef<Txt>();
+  const cta = createRef<Rect>();
+  const sub = createRef<Rect>();
+  const watch = (s.watchNext ?? []).map(() => createRef<Rect>());
+  const watchT = (s.watchNext ?? []).map(() => createRef<Txt>());
+  const footer = createRef<Rect>();
+
+  stage.add(<Rect width={1920} height={1080} fill={p.bg} />);
+  stage.add(<Rect ref={panel} width={1720} height={900} radius={12} fill={'#F6DE5A'} x={0} y={0} opacity={0} />);
+  stage.add(<Chip ref={chip} text={s.tag ?? 'THE QUESTION'} bg={'#141414'} fg={'#F6DE5A'} x={-680} y={-430} size={30} />);
+  stage.add(<Txt ref={question} text={''} fontFamily={DISPLAY} fontSize={86} fill={'#141414'} x={0} y={-260} textAlign={'center'} width={1600} />);
+  stage.add(<Rect ref={cta} layout padding={[16, 40]} radius={8} fill={'#141414'} x={0} y={-60} opacity={0} children={<Txt text={s.cta ?? 'TELL ME IN THE COMMENTS'} fontFamily={DISPLAY} fontSize={44} fill={'#F6DE5A'} />} />);
+  // watch next boxes
+  (s.watchNext ?? []).forEach((w: any, i: number) => {
+    const x = -420 + i * 420;
+    stage.add(<Rect ref={watch[i]} width={360} height={200} radius={8} fill={'#141414'} x={x} y={180} opacity={0} />);
+    stage.add(<Txt ref={watchT[i]} text={''} fontFamily={SANS} fontWeight={700} fontSize={26} fill={'#F6DE5A'} x={x} y={180} textAlign={'center'} width={320} opacity={0} />);
+  });
+  // subscribe + footer panel
+  stage.add(<Rect ref={sub} layout padding={[14, 34]} radius={6} fill={'#141414'} x={0} y={420} opacity={0} children={<Txt text={'SUBSCRIBE'} fontFamily={DISPLAY} fontSize={40} fill={'#F6DE5A'} />} />);
+  stage.add(<Rect ref={footer} width={1720} height={90} radius={8} fill={'#141414'} x={0} y={520} opacity={0} children={<Txt text={s.footer ?? 'FOOTBALL PLAYS  •  THE WORLD\'S BEST FOOTBALL STORIES'} fontFamily={DISPLAY} fontSize={34} fill={'#F6DE5A'} />} />);
+  if (s.caption) stage.add(<Txt text={s.caption} fontFamily={SANS} fontWeight={600} fontSize={26} fill={'#141414'} x={0} y={620} textAlign={'center'} width={1600} />);
+
+  yield* panel().opacity(1, 0.4, Ease);
+  yield* chip().x(-680, 0.25, Ease);
+  yield* typeText(question, (s.question ?? '').replace(/\n/g, ' '), Math.max(1.0, (s.question ?? '').length / 9));
+  yield* cta().opacity(1, 0.3);
+  for (let i = 0; i < (s.watchNext ?? []).length; i++) {
+    yield* all(watch[i]().opacity(1, 0.3), watchT[i]().opacity(1, 0.3));
+    const w: any = s.watchNext[i];
+    yield* typeText(watchT[i], String(w?.title ?? w ?? ''), 0.6);
+  }
+  yield* all(sub().opacity(1, 0.3), footer().opacity(1, 0.3));
+  yield* holdAndExit(stage, s, sceneStart);
+}
+
 export default makeScene2D('film', function* (view) {
   const data: any = storyData;
   const scenes = data?.scenes ?? [];
@@ -374,20 +581,37 @@ export default makeScene2D('film', function* (view) {
     view.add(<Node ref={stage} opacity={1} />);
     const sceneStart = useTime();
     stage().add(<Rect width={1920} height={1080} fill={p.bg} />);
-    switch (s.layout) {
-      case 'title_card': yield* titleCard(stage(), s, p, sceneStart); break;
-      case 'photo_full': yield* photoFull(stage(), s, p, sceneStart); break;
-      case 'photo_right': yield* photoRight(stage(), s, p, sceneStart); break;
-      case 'headline_wall': yield* headlineWall(stage(), s, p, sceneStart); break;
-      case 'stat_burst': yield* statBurst(stage(), s, p, sceneStart); break;
-      case 'tactic_board': yield* tacticBoard(stage(), s, p, sceneStart); break;
-      case 'doc_stamp': yield* docStamp(stage(), s, p, sceneStart); break;
-      case 'split_two': yield* splitTwo(stage(), s, p, sceneStart); break;
-      case 'stats_card': yield* statsCard(stage(), s, p, sceneStart); break;
-      case 'search_mockup': yield* searchMockup(stage(), s, p, sceneStart); break;
-      case 'end_card': yield* endCard(stage(), s, p, sceneStart); break;
-      default: yield* waitFor(Number(s.duration ?? 4));
-    }
+    const dur = Number(s.duration ?? 5);
+    const runScene = (function* () {
+      switch (s.layout) {
+        case 'title_card': yield* titleCard(stage(), s, p, sceneStart); break;
+        case 'photo_full': yield* photoFull(stage(), s, p, sceneStart); break;
+        case 'photo_right': yield* photoRight(stage(), s, p, sceneStart); break;
+        case 'headline_wall': yield* headlineWall(stage(), s, p, sceneStart); break;
+        case 'stat_burst': yield* statBurst(stage(), s, p, sceneStart); break;
+        case 'tactic_board': yield* tacticBoard(stage(), s, p, sceneStart); break;
+        case 'doc_stamp': yield* docStamp(stage(), s, p, sceneStart); break;
+        case 'split_two': yield* splitTwo(stage(), s, p, sceneStart); break;
+        case 'stats_card': yield* statsCard(stage(), s, p, sceneStart); break;
+        case 'search_mockup': yield* searchMockup(stage(), s, p, sceneStart); break;
+        case 'jersey_back': yield* jerseyBack(stage(), s, p, sceneStart); break;
+        case 'jersey_title': yield* jerseyTitle(stage(), s, p, sceneStart); break;
+        case 'calendar_flip': yield* calendarFlip(stage(), s, p, sceneStart); break;
+        case 'phone_call': yield* phoneCall(stage(), s, p, sceneStart); break;
+        case 'form_card': yield* formCard(stage(), s, p, sceneStart); break;
+        case 'tifo_end': yield* tifoEnd(stage(), s, p, sceneStart); break;
+        case 'end_card': yield* endCard(stage(), s, p, sceneStart); break;
+        case 'kinetic_typography':
+        case 'timeline':
+        case 'portrait_card':
+        case 'split_comparison':
+        case 'map_animation':
+          yield* titleCard(stage(), s, p, sceneStart); break;
+        default: yield* titleCard(stage(), s, p, sceneStart);
+      }
+    })();
+    // Bound each scene to its declared duration so the total matches the storyboard.
+    yield* any(runScene, waitFor(dur));
     stage().remove();
   }
 });
