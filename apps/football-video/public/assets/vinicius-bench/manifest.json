@@ -1,0 +1,97 @@
+{
+  "photos": {
+    "01-cc-by-sa-2-0-vinicius-jr-2018.jpg::blue": {
+      "file": "01-cc-by-sa-2-0-vinicius-jr-2018__blue.jpg",
+      "width": 1500,
+      "height": 998
+    },
+    "01-cc-by-sa-2-0-vinicius-jr-2018.jpg::original": {
+      "file": "01-cc-by-sa-2-0-vinicius-jr-2018__original.jpg",
+      "width": 1500,
+      "height": 998
+    },
+    "04-cc-by-sa-4-0-brahim-diaz-vinicius-junior-brazil-v-morocco-13-june-2026-12.jpg::gold": {
+      "file": "04-cc-by-sa-4-0-brahim-diaz-vinicius-junior-brazil-v-morocco-13-june-2026-12__gold.jpg",
+      "width": 1800,
+      "height": 1200
+    },
+    "04-cc-by-sa-4-0-brahim-diaz-vinicius-junior-brazil-v-morocco-13-june-2026-12.jpg::noir": {
+      "file": "04-cc-by-sa-4-0-brahim-diaz-vinicius-junior-brazil-v-morocco-13-june-2026-12__noir.jpg",
+      "width": 1800,
+      "height": 1200
+    },
+    "04-cc-by-sa-4-0-brahim-diaz-vinicius-junior-brazil-v-morocco-13-june-2026-12.jpg::original": {
+      "file": "04-cc-by-sa-4-0-brahim-diaz-vinicius-junior-brazil-v-morocco-13-june-2026-12__original.jpg",
+      "width": 1800,
+      "height": 1200
+    },
+    "06-cc-by-sa-4-0-vinicius-junior-brazil-v-morocco-13-june-2026-93.jpg::ink": {
+      "file": "06-cc-by-sa-4-0-vinicius-junior-brazil-v-morocco-13-june-2026-93__ink.jpg",
+      "width": 1800,
+      "height": 2700
+    },
+    "06-cc-by-sa-4-0-vinicius-junior-brazil-v-morocco-13-june-2026-93.jpg::magenta": {
+      "file": "06-cc-by-sa-4-0-vinicius-junior-brazil-v-morocco-13-june-2026-93__magenta.jpg",
+      "width": 1800,
+      "height": 2700
+    },
+    "06-cc-by-sa-4-0-vinicius-junior-brazil-v-morocco-13-june-2026-93.jpg::original": {
+      "file": "06-cc-by-sa-4-0-vinicius-junior-brazil-v-morocco-13-june-2026-93__original.jpg",
+      "width": 1800,
+      "height": 2700
+    }
+  },
+  "overlays": {
+    "dots-light.png": "/assets/vinicius-bench/dots-light.png",
+    "dots-dark.png": "/assets/vinicius-bench/dots-dark.png",
+    "dots-fade-right.png": "/assets/vinicius-bench/dots-fade-right.png",
+    "dots-fade-left.png": "/assets/vinicius-bench/dots-fade-left.png",
+    "dots-fade-bottom.png": "/assets/vinicius-bench/dots-fade-bottom.png",
+    "grain.png": "/assets/vinicius-bench/grain.png",
+    "paper-pink.png": "/assets/vinicius-bench/paper-pink.png"
+  },
+  "palettes": {
+    "pink": [
+      "#F04F7E",
+      "#141414",
+      "#FFD23F",
+      "#FFF4E4"
+    ],
+    "blue": [
+      "#1F4FD8",
+      "#141414",
+      "#FFD23F",
+      "#FFF4E4"
+    ],
+    "yellow": [
+      "#FFD23F",
+      "#161616",
+      "#F04F7E",
+      "#FFF9EE"
+    ],
+    "red": [
+      "#E63B3B",
+      "#141414",
+      "#FFD23F",
+      "#FFF4E4"
+    ],
+    "teal": [
+      "#0D8F8A",
+      "#0D0D0D",
+      "#FFD23F",
+      "#FFF4E4"
+    ],
+    "cream": [
+      "#FFF1DC",
+      "#161616",
+      "#E63B3B",
+      "#161616"
+    ],
+    "navy": [
+      "#101C3D",
+      "#F6F0E4",
+      "#FFD23F",
+      "#FFF4E4"
+    ]
+  }
+}

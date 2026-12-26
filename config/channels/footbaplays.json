@@ -57,16 +57,25 @@
       }
     ],
     "lang": "en-gb",
-    "speed": 1.18,
+    "speed": 1.32,
     "synthesis": "chunk",
     "chunkChars": 220,
-    "sentenceGap": 0.3,
-    "paragraphGap": 0.5,
-    "note": "Warm British documentary read, close to the Tifo tone. We match the style, not the person: never clone a real narrator's voice."
+    "sentenceGap": 0.22,
+    "paragraphGap": 0.42,
+    "pronunciations": {
+      "Vinícius Júnior": "Vinicius Junior",
+      "Vinícius": "Vinicius",
+      "Mbappé": "Mbappe",
+      "Diomandé": "Diomande",
+      "Bernabéu": "Bernabeu",
+      "Álvaro": "Alvaro",
+      "İlkay": "Ilkay"
+    },
+    "note": "Warm British documentary read matched to the Tifo pace (~180 words per minute). We match the style and pace, not the person: never clone a real narrator's voice."
   },
   "scriptRules": {
-    "minWords": 1250,
-    "maxWords": 2000,
+    "minWords": 900,
+    "maxWords": 1500,
     "targetMinutes": [
       9,
       14
@@ -78,7 +87,7 @@
       6.5
     ],
     "sceneCount": [
-      85,
+      50,
       150
     ],
     "bridgeEverySeconds": [
@@ -166,8 +175,19 @@
         "mixkit-614"
       ]
     },
-    "musicVolume": 0.2,
-    "sfxVolume": 0.3,
+    "musicVolume": 0.12,
+    "sfxVolume": 0.55,
+    "mix": {
+      "musicVolume": 0.12,
+      "sfxVolume": 0.55,
+      "duckThreshold": 0.02,
+      "duckRatio": 8,
+      "duckAttack": 15,
+      "duckRelease": 320,
+      "loudnessIntegrated": -15,
+      "loudnessTruePeak": -1.5,
+      "loudnessRange": 11
+    },
     "sfxDir": "assets/sfx/finance",
     "sfxCues": {
       "subtle_whoosh": "whoosh.wav",
