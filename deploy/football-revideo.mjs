@@ -327,6 +327,7 @@ async function main() {
       "--out", gateFile,
     ]);
     process.stdout.write(gateRun.stdout || "");
+    if (gateRun.stderr) process.stderr.write(gateRun.stderr);
     gate = await readFile(gateFile, "utf8").then(JSON.parse).catch(() => null);
     if (gateRun.code !== 0) {
       console.error(`Quality gate: ${gate?.verdict ?? "fail"}`);

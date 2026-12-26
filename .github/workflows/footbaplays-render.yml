@@ -75,7 +75,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.clearskin/kokoro
-          key: kokoro-model-v1.1-f32
+          key: kokoro-model-v1.0-f32
 
       - name: Download Kokoro model when missing
         run: |
@@ -84,11 +84,11 @@ jobs:
           cd "$HOME/.clearskin/kokoro"
           if [ ! -s kokoro-v1.0.onnx ]; then
             curl -fL --retry 3 --retry-delay 3 -o kokoro-v1.0.onnx \
-              https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.onnx
+              https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
           fi
           if [ ! -s voices-v1.0.bin ]; then
             curl -fL --retry 3 --retry-delay 3 -o voices-v1.0.bin \
-              https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin
+              https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
           fi
           ls -lh
 

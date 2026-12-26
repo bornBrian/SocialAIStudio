@@ -175,10 +175,12 @@ async function main() {
 
   const inputs = [];
   const filters = [];
+  let inputCount = 0;
 
   // --- voice -------------------------------------------------------------
   voiceClips.forEach((clip, index) => {
     inputs.push("-i", clip.file);
+    inputCount += 1;
     const delayMs = Math.max(0, Math.round(Number(clip.voiceStartSeconds) * 1000));
     filters.push(
       `[${index}:a]aresample=48000,aformat=channel_layouts=stereo,` +
@@ -194,9 +196,10 @@ async function main() {
   );
 
   // --- music -------------------------------------------------------------
-  const musicStartIndex = inputs.length / 2;
+  const musicStartIndex = inputCount;
   musicSegments.forEach((seg, index) => {
     inputs.push("-stream_loop", "-1", "-i", seg.file);
+    inputCount += 1;
     const delayMs = Math.max(0, Math.round(seg.startSeconds * 1000));
     const fadeOutStart = Math.max(0, seg.lengthSeconds - 1.4);
     filters.push(
@@ -220,9 +223,10 @@ async function main() {
   // --- sfx ---------------------------------------------------------------
   let sfxBus = null;
   if (sfxCues.length) {
-    const sfxStartIndex = inputs.length / 2;
+    const sfxStartIndex = inputCount;
     sfxCues.forEach((cue, index) => {
       inputs.push("-i", cue.file);
+      inputCount += 1;
       const delayMs = Math.max(0, Math.round(cue.atSeconds * 1000));
       filters.push(
         `[${sfxStartIndex + index}:a]aresample=48000,aformat=channel_layouts=stereo,` +
