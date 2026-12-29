@@ -1167,7 +1167,12 @@
           "slot": "15:00",
           "hour": 15,
           "date": "2026-12-29",
-          "status": "pending"
+          "status": "running",
+          "campaignId": "clearskin-ai-auto-20261229-1500",
+          "topicId": "skincare-myths",
+          "format": "cinematic-story",
+          "angleId": "myths-more",
+          "startedAt": "2026-12-29T17:00:59.699Z"
         },
         {
           "slot": "21:00",
