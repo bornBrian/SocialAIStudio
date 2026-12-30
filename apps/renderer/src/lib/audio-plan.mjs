@@ -226,7 +226,11 @@ export function buildAudioPlan({
     `[${premix}]` +
       `loudnorm=I=${round(targetLoudnessLufs, 1)}:` +
       `TP=${round(truePeakDb, 1)}:LRA=11,` +
-      `alimiter=limit=0.95,` +
+      // loudnorm emits inter-sample peaks that the 160k AAC encode can push
+      // above 0 dBFS. Resample to the delivery rate and cap sample peaks with
+      // auto-level disabled, keeping the encoded true peak safely below 0.
+      `aresample=${sampleRate},` +
+      `alimiter=limit=0.6:level=0,` +
       `atrim=end=${round(duration)},asetpts=PTS-STARTPTS[aout]`,
   );
 

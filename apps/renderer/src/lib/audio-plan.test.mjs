@@ -31,6 +31,9 @@ test("music bed gets trim, volume and fades", () => {
   assert.match(graph, /afade=t=in:st=0:d=1/);
   assert.match(graph, /afade=t=out:st=13:d=2/);
   assert.match(graph, /loudnorm=I=-14:TP=-1.5/);
+  assert.match(graph, /aresample=48000/);
+  assert.match(graph, /alimiter=limit=0.6:level=0/);
+  assert.doesNotMatch(graph, /limit=0\.95/);
   assert.match(graph, /\[aout\]/);
 });
 
