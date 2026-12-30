@@ -496,7 +496,7 @@ async function main(argv) {
       }
       if (!liveSeen && elapsed > 180) {
         endReason = "stream did not reach YouTube";
-        failure = "YouTube still shows 'ready' 3 minutes after FFmpeg started. Check the RTMP connection.";
+        failure = `YouTube still shows '${lastStatus}' 3 minutes after FFmpeg started. Check the RTMP connection. FFmpeg: ${ffmpeg.log().join(" | ")}`.slice(0, 1200);
         break;
       }
       if (Date.now() >= endAt) break;
