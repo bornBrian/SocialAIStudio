@@ -1,0 +1,498 @@
+{
+  "schemaVersion": 1,
+  "slug": "nature-4k-vol-9-scotland",
+  "chapter": 9,
+  "channel": {
+    "slug": "into-nature",
+    "handle": "@Into_Nature12",
+    "name": "Drift Into Nature"
+  },
+  "channelName": "DRIFT INTO NATURE",
+  "headline": "DRIFT INTO NATURE",
+  "tagline": "SCOTLAND 4K — ULTRA HD RELAXING FILM",
+  "uploadTitle": "Scotland 4K Nature Film — Highlands, Lochs & Waterfalls | Deep Sleep Scenery (No Talking)",
+  "headline2": "4K ULTRA HD",
+  "description": "Deep Sleep in Scotland: calm 4K scenes of Highlands, Lochs, Waterfalls with a soft ambient score. No talking, no distractions.\n\nA 27-minute Scotland nature film for 4K TVs, OLED screens and quiet evenings. This volume shows stunning Aerial View of Scottish Highlands Loch, majestic Foggy Cliffs of Isle of Skye, bracklinn Falls 8, stunning Drone View of Loch in Scottish Highlands, edinburgh Castle Drone Orbit, cloudy Day in Peneda-Gerês National Park, stunning Landscape View of Scottish Highlands Coast, dramatic Aerial Landscape of Scottish Highlands, dramatic Aerial View of Rocky River in Scotland, stunning Aerial View of Kilt Rock, Scotland, scenic Aerial View of Steall Waterfall, serene Sunrise Over Highland Lake and Mountains, aerial View of Perth, Scotland with River, aerial View of Misty Norwegian Fjords, duncansby stacks, glen Coe, aerial View of Scenic Scottish Highlands Dam, misty Quiraing Ridge in the Isle of Skye, scenic Waterfall in Lush Forest Highlands, breathtaking Aerial View of Scottish Highlands, edinburgh, Scotland, misty Scottish Highlands Landscape View, majestic Seascape of Scotland's Coastline, stunning Aerial View of Scottish Highlands at Golden Hour, eCOSSE, hikers Trekking Scenic Green Hillside Trail, bracklinn Falls 7, serene Mountain and Loch at Sunrise, an aerial view of a castle on the coast, aerial View of Scenic Loch in Scottish Highlands, drone Footage of the Ruins of Dunnottar Castle on the Coast of Scotland, hiker with Backpack in Natural Landscape, serene Highlands Lake and Mountain View, aerial View of Foggy Quiraing in Scotland, hidden Waterfall In Gentle Stream In Lush Green Forest In Scotland, scenic View of Lake with Passenger Boat, aerial View of Serene Mountain Landscape at Sunrise, aerial View of Scenic Scottish Loch in Summer, dark Shoreline Drone Flight, aerial View of Scenic Scottish Highlands, scenic River Flow through Glencoe Scotland, aerial View of Quiraing Landscape on Isle of Skye, bracklinn Falls 3, three Lochs, Isle of Mull. Slow, smooth camera motion and vivid colour.\n\nPresented in real 4K UHD (3840x2160), 24 fps, SDR. Use it to relax, to work in the background, or to check colour and contrast on a new 4K screen.\n\nEvery scene is licensed stock footage edited, colour graded and scored for Drift Into Nature. Footage is stock, not filmed on location. Credits and licences are below.\n\nIf you enjoy this film, subscribe for new 4K nature films.",
+  "tags": [
+    "scotland 4k",
+    "scotland nature",
+    "scotland relaxation",
+    "scotland 4k video",
+    "scotland nature film",
+    "4k nature film",
+    "4k uhd",
+    "nature relaxation",
+    "relaxing nature 4k",
+    "4k oled test",
+    "4k tv screen test",
+    "drift into nature",
+    "highlands 4k",
+    "lochs 4k",
+    "waterfalls 4k"
+  ],
+  "hashtags": [
+    "#4k",
+    "#scotland",
+    "#naturefilm",
+    "#relaxing",
+    "#ultrahd"
+  ],
+  "marketing": null,
+  "categoryId": "15",
+  "transition": {
+    "type": "fade",
+    "seconds": 1
+  },
+  "openingTitle": {
+    "line1": "DRIFT INTO NATURE",
+    "line2": "SCOTLAND IN 4K ULTRA HD",
+    "seconds": 5
+  },
+  "slowmo": {
+    "mode": "blend"
+  },
+  "thumbnail": {
+    "headline": "HIGHLANDS",
+    "subline": "Lochs • Waterfalls • Deep Sleep",
+    "tag": "4K",
+    "style": "center",
+    "mood": "dark",
+    "picks": [
+      2,
+      22,
+      41
+    ]
+  },
+  "output": {
+    "width": 3840,
+    "height": 2160,
+    "fps": 24,
+    "videoBitrate": "18M",
+    "groupSize": 8
+  },
+  "preferClips": [],
+  "music": {
+    "trackIds": [
+      "mixkit-185"
+    ],
+    "volume": 0.6
+  },
+  "ambience": {
+    "clips": [
+      "Mixkit-SFX-2473.mp3",
+      "Mixkit-SFX-1216.mp3"
+    ],
+    "volume": 0.1
+  },
+  "sfx": {
+    "swell": "assets/sfx/finance/whoosh.wav",
+    "volume": 0.015
+  },
+  "grade": {
+    "useLut": false,
+    "lut": "assets/lut/nature-punch.cube",
+    "contrast": 1.09,
+    "saturation": 1.26,
+    "gamma": 0.98
+  },
+  "sourceDir": "assets/footage/nature-country",
+  "cleanupSources": true,
+  "shots": [
+    {
+      "clip": "Pexels-39918815.mp4",
+      "pexelsId": "39918815",
+      "title": "Stunning Aerial View of Scottish Highlands Loch",
+      "at": 0.4,
+      "duration": 49.7,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-35173635.mp4",
+      "pexelsId": "35173635",
+      "title": "Majestic Foggy Cliffs of Isle of Skye",
+      "at": 0.4,
+      "duration": 22.3,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-18164016.mp4",
+      "pexelsId": "18164016",
+      "title": "Bracklinn Falls 8",
+      "at": 0.4,
+      "duration": 31.4,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-32265696.mp4",
+      "pexelsId": "32265696",
+      "title": "Stunning Drone View of Loch in Scottish Highlands",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-27679920.mp4",
+      "pexelsId": "27679920",
+      "title": "Edinburgh Castle Drone Orbit",
+      "at": 0.4,
+      "duration": 44.3,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-28557950.mp4",
+      "pexelsId": "28557950",
+      "title": "Cloudy Day in Peneda-Gerês National Park",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-38792917.mp4",
+      "pexelsId": "38792917",
+      "title": "Stunning Landscape View of Scottish Highlands Coast",
+      "at": 0.4,
+      "duration": 27.2,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-39917143.mp4",
+      "pexelsId": "39917143",
+      "title": "Dramatic Aerial Landscape of Scottish Highlands",
+      "at": 0.4,
+      "duration": 22.6,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-36514125.mp4",
+      "pexelsId": "36514125",
+      "title": "Dramatic Aerial View of Rocky River in Scotland",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-40972347.mp4",
+      "pexelsId": "40972347",
+      "title": "Stunning Aerial View of Kilt Rock, Scotland",
+      "at": 0.4,
+      "duration": 26.1,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-39918872.mp4",
+      "pexelsId": "39918872",
+      "title": "Scenic Aerial View of Steall Waterfall",
+      "at": 0.4,
+      "duration": 14.1,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-36240752.mp4",
+      "pexelsId": "36240752",
+      "title": "Serene Sunrise Over Highland Lake and Mountains",
+      "at": 0.4,
+      "duration": 20.8,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-33189448.mp4",
+      "pexelsId": "33189448",
+      "title": "Aerial View of Perth, Scotland with River",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-33031547.mp4",
+      "pexelsId": "33031547",
+      "title": "Aerial View of Misty Norwegian Fjords",
+      "at": 0.4,
+      "duration": 55.9,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-26347209.mp4",
+      "pexelsId": "26347209",
+      "title": "Duncansby stacks",
+      "at": 0.4,
+      "duration": 38.1,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-19558614.mp4",
+      "pexelsId": "19558614",
+      "title": "Glen Coe",
+      "at": 0.4,
+      "duration": 37.9,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-39917116.mp4",
+      "pexelsId": "39917116",
+      "title": "Aerial View of Scenic Scottish Highlands Dam",
+      "at": 0.4,
+      "duration": 31.7,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-35173572.mp4",
+      "pexelsId": "35173572",
+      "title": "Misty Quiraing Ridge in the Isle of Skye",
+      "at": 0.4,
+      "duration": 21.7,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-39917119.mp4",
+      "pexelsId": "39917119",
+      "title": "Scenic Waterfall in Lush Forest Highlands",
+      "at": 0.4,
+      "duration": 35,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-37467627.mp4",
+      "pexelsId": "37467627",
+      "title": "Breathtaking Aerial View of Scottish Highlands",
+      "at": 0.4,
+      "duration": 30.1,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-19951740.mp4",
+      "pexelsId": "19951740",
+      "title": "Edinburgh, Scotland",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-38786970.mp4",
+      "pexelsId": "38786970",
+      "title": "Misty Scottish Highlands Landscape View",
+      "at": 0.4,
+      "duration": 41,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-38792994.mp4",
+      "pexelsId": "38792994",
+      "title": "Majestic Seascape of Scotland's Coastline",
+      "at": 0.4,
+      "duration": 43.9,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-39917135.mp4",
+      "pexelsId": "39917135",
+      "title": "Stunning Aerial View of Scottish Highlands at Golden Hour",
+      "at": 0.4,
+      "duration": 20.1,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-28122754.mp4",
+      "pexelsId": "28122754",
+      "title": "ECOSSE",
+      "at": 0.4,
+      "duration": 28.1,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-38792924.mp4",
+      "pexelsId": "38792924",
+      "title": "Hikers Trekking Scenic Green Hillside Trail",
+      "at": 0.4,
+      "duration": 27,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-18164015.mp4",
+      "pexelsId": "18164015",
+      "title": "Bracklinn Falls 7",
+      "at": 0.4,
+      "duration": 26.1,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-35824152.mp4",
+      "pexelsId": "35824152",
+      "title": "Serene Mountain and Loch at Sunrise",
+      "at": 0.4,
+      "duration": 18.6,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-15336392.mp4",
+      "pexelsId": "15336392",
+      "title": "An aerial view of a castle on the coast",
+      "at": 0.4,
+      "duration": 52.3,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-37500685.mp4",
+      "pexelsId": "37500685",
+      "title": "Aerial View of Scenic Loch in Scottish Highlands",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-15333365.mp4",
+      "pexelsId": "15333365",
+      "title": "Drone Footage of the Ruins of Dunnottar Castle on the Coast of Scotland",
+      "at": 0.4,
+      "duration": 18.3,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-11022915.mp4",
+      "pexelsId": "11022915",
+      "title": "Hiker with Backpack in Natural Landscape",
+      "at": 0.4,
+      "duration": 27,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-38792963.mp4",
+      "pexelsId": "38792963",
+      "title": "Serene Highlands Lake and Mountain View",
+      "at": 0.4,
+      "duration": 33.2,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-35173573.mp4",
+      "pexelsId": "35173573",
+      "title": "Aerial View of Foggy Quiraing in Scotland",
+      "at": 0.4,
+      "duration": 29.2,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-25950115.mp4",
+      "pexelsId": "25950115",
+      "title": "Hidden Waterfall In Gentle Stream In Lush Green Forest In Scotland",
+      "at": 0.4,
+      "duration": 43,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-38786954.mp4",
+      "pexelsId": "38786954",
+      "title": "Scenic View of Lake with Passenger Boat",
+      "at": 0.4,
+      "duration": 57.7,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-36223935.mp4",
+      "pexelsId": "36223935",
+      "title": "Aerial View of Serene Mountain Landscape at Sunrise",
+      "at": 0.4,
+      "duration": 18.6,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-37500676.mp4",
+      "pexelsId": "37500676",
+      "title": "Aerial View of Scenic Scottish Loch in Summer",
+      "at": 0.4,
+      "duration": 50.1,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-15453594.mp4",
+      "pexelsId": "15453594",
+      "title": "Dark Shoreline Drone Flight",
+      "at": 0.4,
+      "duration": 23.4,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-33193847.mp4",
+      "pexelsId": "33193847",
+      "title": "Aerial View of Scenic Scottish Highlands",
+      "at": 0.4,
+      "duration": 29.7,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-36514132.mp4",
+      "pexelsId": "36514132",
+      "title": "Scenic River Flow through Glencoe Scotland",
+      "at": 0.4,
+      "duration": 50.6,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-41472917.mp4",
+      "pexelsId": "41472917",
+      "title": "Aerial View of Quiraing Landscape on Isle of Skye",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-18164013.mp4",
+      "pexelsId": "18164013",
+      "title": "Bracklinn Falls 3",
+      "at": 0.4,
+      "duration": 16.6,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-28485946.mp4",
+      "pexelsId": "28485946",
+      "title": "Three Lochs, Isle of Mull",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "drift_down"
+    }
+  ]
+}
