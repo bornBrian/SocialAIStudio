@@ -441,6 +441,23 @@ async function main(argv) {
     console.log(`Broadcast created on ${channelName}: https://www.youtube.com/watch?v=${broadcastId} (stream ${stream.created ? "created" : "reused"}, going live in a few seconds)`);
   }
 
+  // A broadcast left in created/ready/testing on the same reusable stream keeps
+  // the YouTube RTMP ingestion attached to it, so a new broadcast never flips
+  // to live. Close any leftovers before streaming.
+  try {
+    const others = await api(tokenHolder.accessToken, "GET", `${RUNTIME_API}?part=id,status,contentDetails&mine=true&broadcastType=all&maxResults=50`);
+    for (const item of others.payload?.items ?? []) {
+      if (!item?.id || item.id === broadcastId) continue;
+      const lifecycle = item.status?.lifeCycleStatus;
+      if (!["created", "ready", "live", "testing"].includes(lifecycle)) continue;
+      if (item.contentDetails?.boundStreamId !== stream.id) continue;
+      await api(tokenHolder.accessToken, "POST", `${RUNTIME_API}/transition?part=status&broadcastStatus=complete&id=${encodeURIComponent(item.id)}`).catch(() => {});
+      console.log(`Closed stale broadcast ${item.id} (${lifecycle}) bound to the same stream.`);
+    }
+  } catch {
+    // Best effort; the stream attempt below still reports its own result.
+  }
+
   if (window) {
     await writeLiveState({
       ...liveState,
