@@ -1183,6 +1183,28 @@
           "status": "pending"
         }
       ]
+    },
+    "2026-12-30": {
+      "slots": [
+        {
+          "slot": "09:00",
+          "hour": 9,
+          "date": "2026-12-30",
+          "status": "pending"
+        },
+        {
+          "slot": "15:00",
+          "hour": 15,
+          "date": "2026-12-30",
+          "status": "pending"
+        },
+        {
+          "slot": "21:00",
+          "hour": 21,
+          "date": "2026-12-30",
+          "status": "pending"
+        }
+      ]
     }
   },
   "formatScores": {
