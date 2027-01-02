@@ -80,6 +80,21 @@ function chapterStamp(seconds) {
 function buildDescription({ brief, provenance, channel }) {
   const lines = [String(brief.description ?? "").trim(), ""];
   const shots = provenance.shots ?? [];
+  if (brief.format === "short") {
+    // Shorts: short, clean description. No timestamps or long boilerplate.
+    lines.push("Footage: licensed stock clips, edited and colour graded for Drift Into Nature.");
+    if (provenance.music) {
+      const m = provenance.music;
+      if (m.attributionText) lines.push(`Music: ${String(m.attributionText).replace(/\n+/g, " ").trim()}`);
+      else lines.push(`Music: "${m.title}" by ${m.artist} (${m.license ?? "free licence"}).`);
+    }
+    lines.push("", "More calm 4K nature films: https://www.youtube.com/@Into_Nature12");
+    const keywords = limitTags([...(brief.tags ?? []), ...(channel.tags ?? [])]).join(", ");
+    if (keywords) lines.push("", keywords);
+    const hashtags = [...new Set([...(brief.hashtags ?? []), ...(channel.hashtags ?? [])])];
+    if (hashtags.length) lines.push("", hashtags.join(" "));
+    return lines.join("\n").slice(0, 4900);
+  }
   // Timestamps help viewers jump to a scene and help YouTube understand the film
   // (the leading channels in this niche publish a timestamp list too).
   if (shots.length >= 3) {

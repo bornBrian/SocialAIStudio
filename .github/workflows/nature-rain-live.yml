@@ -259,13 +259,22 @@ jobs:
           echo "Rain live title: $TITLE"
           echo "TITLE=$TITLE" >> "$GITHUB_ENV"
 
+      - name: Make tonight's rain live thumbnail
+        if: env.STREAM_NOW == 'true'
+        run: |
+          set -euo pipefail
+          film=$(head -n 1 live-films.txt)
+          mkdir -p exports/live
+          python deploy/make-thumbnail.py --video "$film" --at 18 --window 8 --title "NIGHT RAIN" --subtitle "LIVE • 4K RAIN SOUNDS • NO TALKING" --tag 4K --channel "DRIFT INTO NATURE" --style minimal --mood dark --out exports/live/rain-live-thumb
+          ls -lh exports/live/rain-live-thumb.jpg
+
       - name: Stream the night rain live to YouTube
         if: env.STREAM_NOW == 'true'
         run: |
           set -euo pipefail
           echo "Rain live block: window 22:00 UTC for 10.75h (ends 08:45 UTC); live gate $NATURE_LIVE"
           node deploy/nature-live-stream.mjs --live --slot rain --chain --window-start-hour 22 --window-hours 10.75 \
-            --hours 5.5 --playlist live-films.txt --title "$TITLE" --description "$DESCRIPTION" 2>&1 | tee live-run.log
+            --hours 5.5 --playlist live-films.txt --title "$TITLE" --description "$DESCRIPTION" --thumb exports/live/rain-live-thumb.jpg 2>&1 | tee live-run.log
 
       - name: Save the rain live state (stream id and active broadcast)
         if: always()
@@ -296,6 +305,7 @@ jobs:
             rain-film.log
             live-run.log
             exports/live/*.json
+            exports/live/*-live-thumb.jpg
             exports/cloud-film/*.report.json
             exports/nature-4k/nature-rain-vol-*/*-thumb-*.jpg
           if-no-files-found: ignore

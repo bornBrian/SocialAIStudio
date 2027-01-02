@@ -85,11 +85,17 @@ jobs:
           node-version: 24
           package-manager-cache: false
 
-      - name: Install FFmpeg
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg and fonts
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          python -m pip install --disable-pip-version-check --no-cache-dir "Pillow==11.0.0"
 
       - name: Restore the live film cache
         uses: actions/cache/restore@v4
@@ -136,6 +142,16 @@ jobs:
           echo "Live title: $title"
           echo "TITLE=$title" >> "$GITHUB_ENV"
 
+      - name: Make today's live thumbnail
+        run: |
+          set -euo pipefail
+          film=$(head -n 1 live-films.txt)
+          headline=$(node -e 'const fs=require("fs");try{const r=JSON.parse(fs.readFileSync("data/nature/registry.json","utf8"));const f=[...(r.films||[])].reverse().find(x=>x.title);if(f){let base=f.countryName||String(f.title).split(/[|\u2014]/)[0].replace(/\b4k\b/gi,"").replace(/\(No Talking\)/i,"").trim();console.log(base.slice(0,36)||"NATURE LIVE");}}catch{}')
+          if [ -z "$headline" ]; then headline="NATURE LIVE"; fi
+          mkdir -p exports/live
+          python deploy/make-thumbnail.py --video "$film" --at 16 --window 8 --title "$headline" --subtitle "LIVE NOW • 4K UHD • NO TALKING" --tag 4K --channel "DRIFT INTO NATURE" --style center --mood vivid --out exports/live/day-live-thumb
+          ls -lh exports/live/day-live-thumb.jpg
+
       - name: Stream to YouTube Live
         run: |
           set -euo pipefail
@@ -150,7 +166,7 @@ jobs:
           CHAIN_FLAG=""
           if [ "$CHAIN" = "true" ]; then CHAIN_FLAG="--chain --window-start-hour $WINDOW_START --window-hours $WINDOW_HOURS"; fi
           echo "Chain mode: $CHAIN (window ${WINDOW_START}:00 UTC for ${WINDOW_HOURS}h)"
-          node deploy/nature-live-stream.mjs --live --slot day --playlist live-films.txt --hours "$HOURS" --title "$TITLE" $CHAIN_FLAG 2>&1 | tee live-run.log
+          node deploy/nature-live-stream.mjs --live --slot day --playlist live-films.txt --hours "$HOURS" --title "$TITLE" --thumb exports/live/day-live-thumb.jpg $CHAIN_FLAG 2>&1 | tee live-run.log
 
       - name: Save the live state (reusable stream id and active 24h broadcast)
         if: always()

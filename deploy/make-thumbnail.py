@@ -25,7 +25,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageStat
 
 W, H = 1280, 720
 
@@ -74,6 +74,22 @@ def cover_crop(image, width, height):
     return resized.crop((left, top, left + width, top + height))
 
 
+def _clamp(v):
+    return max(0, min(255, int(round(v))))
+
+
+def split_tone(image, strength=1.0):
+    """Balanced cinema split tone: cool teal shadows, warm clean highlights.
+
+    Done with per-channel LUTs, so it is fast in pure Pillow and never harsh.
+    """
+    r, g, b = image.split()
+    r_lut = [_clamp(i + strength * (7.0 * (i / 255) ** 2 - 2.0)) for i in range(256)]
+    g_lut = [_clamp(i + strength * (2.0 * (i / 255) * (1 - i / 255) * 4 - 1.0)) for i in range(256)]
+    b_lut = [_clamp(i + strength * (8.0 * (1 - i / 255) ** 2 - 5.0 * (i / 255) ** 1.5)) for i in range(256)]
+    return Image.merge("RGB", (r.point(r_lut), g.point(g_lut), b.point(b_lut)))
+
+
 def grade(image, mood="vivid"):
     """Vivid, clear grade like the niche leaders, without clipping colours."""
     if mood == "dark":
@@ -81,14 +97,58 @@ def grade(image, mood="vivid"):
         image = ImageEnhance.Brightness(image).enhance(0.78)
         image = ImageEnhance.Contrast(image).enhance(1.20)
         image = ImageEnhance.Color(image).enhance(1.10)
-        image = ImageEnhance.Sharpness(image).enhance(1.35)
+        image = split_tone(image, 0.5)
+        image = image.filter(ImageFilter.UnsharpMask(radius=2.0, percent=70, threshold=2))
         return image
-    # Strong, clean colour like the leading 4K/8K channels use. The source is
-    # already graded, so keep the boost clear but not clipped.
-    image = ImageEnhance.Contrast(image).enhance(1.12)
-    image = ImageEnhance.Color(image).enhance(1.30)
-    image = ImageEnhance.Sharpness(image).enhance(1.45)
+    # Strong, clean colour like the leading channels use, with a gentle film
+    # curve and teal/warm split tone so the picture looks graded, not just boosted.
+    image = ImageEnhance.Contrast(image).enhance(1.10)
+    image = ImageEnhance.Brightness(image).enhance(1.02)
+    image = split_tone(image, 1.0)
+    image = ImageEnhance.Color(image).enhance(1.24)
+    image = image.filter(ImageFilter.UnsharpMask(radius=2.0, percent=85, threshold=2))
     return image
+
+
+def frame_score(image):
+    """Pick the sharpest, richest, well-exposed frame from a short window."""
+    small = image.resize((320, 180), Image.BILINEAR)
+    gray = small.convert("L")
+    edges = gray.filter(ImageFilter.FIND_EDGES)
+    sharp = ImageStat.Stat(edges).stddev[0]
+    contrast = ImageStat.Stat(gray).stddev[0]
+    sat = ImageStat.Stat(small.convert("HSV")).mean[1]
+    bright = ImageStat.Stat(gray).mean[0]
+    penalty = 0.0 if 45 <= bright <= 215 else abs(bright - 130) * 1.4
+    return sharp * 1.0 + contrast * 0.55 + sat * 0.85 - penalty * 0.6
+
+
+def best_frame(video, at, window, tmp_dir):
+    """Extract one frame (or the best of several in a window) and return RGB."""
+    if Path(video).suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"} or window <= 0.3:
+        frame_path = Path(tmp_dir) / "frame.jpg"
+        try:
+            extract_frame(video, at, frame_path)
+        except Exception:
+            extract_frame(video, 0, frame_path)
+        return Image.open(frame_path).convert("RGB")
+    best, best_score = None, -1e9
+    for index in range(5):
+        frame_path = Path(tmp_dir) / f"frame-{index}.jpg"
+        try:
+            extract_frame(video, at + window * index / 4, frame_path)
+            candidate = Image.open(frame_path).convert("RGB")
+        except Exception:
+            continue
+        score = frame_score(candidate)
+        if score > best_score:
+            best, best_score = candidate, score
+        frame_path.unlink(missing_ok=True)
+    if best is None:
+        frame_path = Path(tmp_dir) / "frame.jpg"
+        extract_frame(video, at, frame_path)
+        best = Image.open(frame_path).convert("RGB")
+    return best
 
 
 def vignette(image, strength=0.22):
@@ -203,6 +263,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--video", required=True)
     parser.add_argument("--at", type=float, default=3.0)
+    parser.add_argument("--window", type=float, default=0.0, help="Pick the best frame in this many seconds from --at")
     parser.add_argument("--title", required=True)
     parser.add_argument("--subtitle", default="")
     parser.add_argument("--tag", default="")
@@ -215,12 +276,7 @@ def main():
     out_base = Path(args.out)
     out_base.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
-        frame_path = Path(tmp) / "frame.jpg"
-        try:
-            extract_frame(args.video, args.at, frame_path)
-        except Exception:
-            extract_frame(args.video, 0, frame_path)
-        frame = Image.open(frame_path).convert("RGB")
+        frame = best_frame(args.video, args.at, args.window, tmp)
     image = grade(cover_crop(frame, W, H), args.mood)
     if args.style == "minimal":
         image = ImageEnhance.Color(image).enhance(1.04)

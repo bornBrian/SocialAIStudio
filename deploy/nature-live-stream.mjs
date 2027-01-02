@@ -73,6 +73,7 @@ function parseArgs(argv) {
     title: DEFAULT_TITLE,
     description: "",
     tags: "",
+    thumb: null,
     privacy: "public",
     film: [],
     playlist: null,
@@ -100,6 +101,7 @@ function parseArgs(argv) {
     else if (key === "--title") options.title = String(argv[++i] ?? "").slice(0, 100);
     else if (key === "--description") options.description = String(argv[++i] ?? "");
     else if (key === "--tags") options.tags = String(argv[++i] ?? "");
+    else if (key === "--thumb") options.thumb = path.resolve(String(argv[++i] ?? ""));
     else if (key === "--privacy") options.privacy = String(argv[++i] ?? "public");
     else if (key === "--film") options.film.push(path.resolve(argv[++i]));
     else if (key === "--playlist") options.playlist = path.resolve(argv[++i]);
@@ -197,6 +199,23 @@ async function setVideoTags(token, videoId, tags) {
     return updated.ok;
   } catch {
     return null;
+  }
+}
+
+/** Set a real cover image on the live broadcast (best effort). */
+async function setVideoThumbnail(token, videoId, file) {
+  try {
+    if (!(await exists(file))) return { ok: false, reason: "file missing" };
+    const bytes = await readFile(file);
+    const response = await fetch(`https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(videoId)}&uploadType=media`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "image/jpeg", "Content-Length": String(bytes.length) },
+      body: bytes,
+      signal: AbortSignal.timeout(120_000),
+    });
+    return { ok: response.ok, status: response.status };
+  } catch (error) {
+    return { ok: false, reason: String(error?.message ?? error).slice(0, 80) };
   }
 }
 
@@ -564,6 +583,13 @@ async function main(argv) {
       const tagged = await setVideoTags(tokenHolder.accessToken, broadcastId, liveTags);
       console.log(`Video tags: ${tagged === true ? `${liveTags.length} set` : tagged === false ? "rejected by YouTube" : "skipped"}`);
     }
+  }
+
+  // Set the cover image on the live watch page. Best effort: a failure never
+  // stops the live.
+  if (options.thumb) {
+    const thumbResult = await setVideoThumbnail(tokenHolder.accessToken, broadcastId, options.thumb);
+    console.log(`Live thumbnail: ${thumbResult.ok ? "set" : `skipped (${thumbResult.status ?? thumbResult.reason ?? "error"})`}`);
   }
 
   // A broadcast left in created/ready/testing on the same reusable stream keeps

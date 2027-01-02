@@ -1,0 +1,147 @@
+name: Drift Into Nature - 4K Shorts (research, plan, render — 3 day cycle)
+
+# One clean vertical Short every 3 days. The work is split over 3 days:
+#   day 0  research : pick the next place, find NEW vertical 4K Pexels clips
+#   day 1  plan     : choose shots, hook, labels, grade and unused music
+#   day 2  render   : render 1080x2160 30fps, cover image, upload as a Short
+#
+# The schedule runs daily at 07:00 UTC. The script (deploy/nature-shorts.mjs
+# --auto) runs only the stage that is due, so research, plan and render happen
+# on different days. A finished Short starts the next cycle 3 days later.
+#
+# Style: 10-16 seconds, 3 slow scenic shots, clean balanced colour, clean white
+# text, soft licensed music, no talking. Media is only Pexels (vertical 4K) and
+# the shared free-licence music catalogue (Mixkit / Incompetech), never repeated.
+#
+# Upload needs BOTH: the NATURE_SHORTS_LIVE repository variable = true (schedule)
+# or the manual "publish" input = true, AND the NATURE_YOUTUBE_* secrets.
+# Without NATURE_LIVE the pipeline still researches, plans and renders locally,
+# but uploads nothing and changes no registry data.
+
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Upload the finished Short to YouTube"
+        required: true
+        default: false
+        type: boolean
+      stage:
+        description: "Optional single stage (research, plan, render, all). Blank = auto by cycle day."
+        required: false
+        default: ""
+        type: string
+      place:
+        description: "Optional place key for research (e.g. switzerland)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nature-shorts
+  cancel-in-progress: false
+
+jobs:
+  short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    env:
+      NATURE_LIVE: ${{ ((github.event_name == 'workflow_dispatch' && inputs.publish == true) || (github.event_name == 'schedule' && vars.NATURE_SHORTS_LIVE == 'true')) && 'true' || 'false' }}
+      NATURE_YOUTUBE_CLIENT_ID: ${{ secrets.NATURE_YOUTUBE_CLIENT_ID }}
+      NATURE_YOUTUBE_CLIENT_SECRET: ${{ secrets.NATURE_YOUTUBE_CLIENT_SECRET }}
+      NATURE_YOUTUBE_REFRESH_TOKEN: ${{ secrets.NATURE_YOUTUBE_REFRESH_TOKEN }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      SHORTS_X264_PRESET: fast
+      SHORTS_X264_CRF: "16"
+      SHORTS_FINAL_PRESET: medium
+      SHORTS_FINAL_CRF: "17"
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg, fonts and Pillow
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          python -m pip install --disable-pip-version-check --no-cache-dir "Pillow==11.0.0"
+
+      - name: Check tools
+        run: |
+          set -euo pipefail
+          node --version
+          ffmpeg -version | head -n 1
+          python -c "import PIL; print('Pillow', PIL.__version__)"
+          test -s deploy/nature-shorts.mjs
+          test -s deploy/make-shorts-art.py
+          test -s deploy/publish-premium.mjs
+          test -s data/nature/registry.json
+          echo "Short upload gate: $NATURE_LIVE"
+
+      - name: Research, plan, render and (gated) upload one Short
+        env:
+          STAGE_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.stage || '' }}
+          PLACE_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.place || '' }}
+        run: |
+          set -euo pipefail
+          ARGS=(--auto --publish)
+          if [ -n "$STAGE_INPUT" ]; then ARGS=(--stage "$STAGE_INPUT" --publish); fi
+          if [ -n "$PLACE_INPUT" ]; then ARGS+=(--place "$PLACE_INPUT"); fi
+          node deploy/nature-shorts.mjs "${ARGS[@]}" 2>&1 | tee shorts-run.log
+
+      - name: Save the Shorts state, registry and brief
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "Drift Into Nature Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/nature/registry.json data/nature/shorts-state.json config/premium 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No Shorts state change to save."
+            exit 0
+          fi
+          git commit -m "chore(nature): shorts research/plan/publish state [skip ci]"
+          for attempt in 1 2 3; do
+            if git pull --rebase --autostash origin main && git push origin HEAD:main; then
+              echo "Shorts state saved."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Could not push the Shorts state update."
+          exit 1
+
+      - name: Upload Short report and cover
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: nature-shorts-${{ github.run_number }}-${{ github.run_attempt }}
+          path: |
+            shorts-run.log
+            exports/shorts/*.json
+            exports/nature-4k/nature-shorts-vol-*/*-2160p.mp4
+            exports/nature-4k/nature-shorts-vol-*/*-thumb-*.jpg
+            exports/nature-4k/nature-shorts-vol-*/provenance.json
+            exports/nature-4k/nature-shorts-vol-*/publish-report.json
+          if-no-files-found: ignore
+          retention-days: 7

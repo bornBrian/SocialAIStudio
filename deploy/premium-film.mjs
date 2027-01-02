@@ -512,6 +512,7 @@ async function main(argv) {
         path.join(ROOT, "deploy", "make-thumbnail.py"),
         "--video", thumbSource,
         "--at", String(thumbAt),
+        "--window", String(Math.max(1.5, Math.min(7, shot.duration * 0.55))),
         "--title", String(thumb.headline ?? brief.headline ?? ""),
         "--subtitle", String(thumb.subline ?? ""),
         "--tag", String(thumb.tag ?? "4K ULTRA HD"),
