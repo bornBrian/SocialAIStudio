@@ -1,0 +1,557 @@
+{
+  "schemaVersion": 1,
+  "slug": "nature-4k-vol-12-canada",
+  "chapter": 12,
+  "channel": {
+    "slug": "into-nature",
+    "handle": "@Into_Nature12",
+    "name": "Drift Into Nature"
+  },
+  "channelName": "DRIFT INTO NATURE",
+  "headline": "DRIFT INTO NATURE",
+  "tagline": "CANADA 4K — ULTRA HD RELAXING FILM",
+  "uploadTitle": "Canada in 4K | Lakes, Wildlife & Waterfalls — Deep Sleep Scenery (No Talking)",
+  "headline2": "4K ULTRA HD",
+  "description": "Deep Sleep in Canada: calm 4K scenes of Lakes, Wildlife, Waterfalls with a soft ambient score. No talking, no distractions.\n\nA 26-minute Canada nature film for 4K TVs, OLED screens and quiet evenings. This volume shows bighorn Sheeps - Banff National Park, Canadian Rockies, brown Bear Lying Down and Resting, majestic Bald Eagle Perched on Tree in Canada, moose Crossing a Serene Norwegian Pond, canadian Rocky Mountain Moraine Lake, mountains Reflection In Pristine Moraine Lake, a lake with mountains in the background, rivière au Canada, the niagara falls is seen from a distance, serene Aerial View of Vancouver Island Lake, tranquil Ducks in Calm Waters, close-Up of Brown Bear in Natural Habitat, majestic Bald Eagle Perched on Conifer Branch, majestic Elk Herd in Lush Forest Clearing, scenic Drive through Rocky Mountain Tunnel, the snow capped mountains are seen from a distance, perfect Mountain Lake Reflection At Sunrise Moraine Lake Banff, a boat is floating on the water near mountains, drone Footage Of A Waterfalls, rivière et lac, scenic View of Niagara Falls with Tour Boat, aerial View of Tranquil Lake and Forest Landscape, two Ducks Swimming in a River, braunbär, bald Eagle Perched with Fish at Sunset, morant's curve, serene Mountain Lake Sunset Sunrise With Ducks, spectacular Aerial View of Rushing Waterfall, serene Winter Mountain Lake Reflections, majestic Niagara Falls at Sunrise, bC Niagara Falls, majestic Waterfall with Misty Surroundings, tranquil Aerial View of Northern Ontario Lake, a flock of geese swimming in a river, a Big Brown Bear Lying On Rocks, low Angle View of a Bald Eagle Perched on a Tree Branch, deer in Forest, summer Time In Banff Rocky Mountains Sunshine Meadows, sunrise in the Valley, a river is seen in the distance with trees in the foreground, drone Footage of a Lake Surrounded by a Forest, majestic Montmorency Falls in Quebec, serene Aerial View of Pacific Northwest Coast. Slow, smooth camera motion and vivid colour.\n\nPresented in real 4K UHD (3840x2160), 24 fps, SDR. Use it to relax, to work in the background, or to check colour and contrast on a new 4K screen.\n\nPopular right now: sleep, 4K OLED screens and calm music. This film has real 4K nature scenes, soft music and no talking.\n\nEvery scene is licensed stock footage edited, colour graded and scored for Drift Into Nature. Footage is stock, not filmed on location. Credits and licences are below.\n\nIf you enjoy this film, subscribe for new 4K nature films.",
+  "tags": [
+    "canada 4k",
+    "canada nature",
+    "canada relaxation",
+    "canada 4k video",
+    "canada nature film",
+    "4k nature film",
+    "4k uhd",
+    "nature relaxation",
+    "relaxing nature 4k",
+    "4k oled test",
+    "4k tv screen test",
+    "drift into nature",
+    "lakes 4k",
+    "wildlife 4k",
+    "waterfalls 4k"
+  ],
+  "hashtags": [
+    "#4k",
+    "#canada",
+    "#naturefilm",
+    "#relaxing",
+    "#ultrahd",
+    "#sleep"
+  ],
+  "marketing": {
+    "planDate": "2027-01-02",
+    "trendKeywords": [
+      "sleep",
+      "oled",
+      "music",
+      "peaceful",
+      "asmr",
+      "relax"
+    ],
+    "titlePlan": {
+      "formula": "{Hook} • {Scenes} in 4K | {Searched phrase} (No Talking)",
+      "hook": "Deep Sleep",
+      "secondHook": "Stress Relief",
+      "hooks": [
+        "Deep Sleep",
+        "Stress Relief",
+        "Study & Focus"
+      ],
+      "searchPhrase": "nature relaxation",
+      "searchPhrases": [
+        "rain sounds for sleeping",
+        "rain sounds",
+        "sleep sounds",
+        "forest rain",
+        "ocean waves 4k",
+        "waterfall 4k",
+        "nature asmr",
+        "4k nature",
+        "night rain",
+        "cozy rain",
+        "nature relaxation",
+        "rain sounds for sleeping thunder",
+        "4k nature video",
+        "ocean waves 4k video ultra hd",
+        "nature asmr sleep",
+        "forest rain sounds",
+        "cozy rainy day",
+        "ocean waves 4k video",
+        "waterfall 4k background",
+        "nature relaxation sounds"
+      ],
+      "scenePhraseIdeas": [
+        "rain sounds for sleeping",
+        "rain sounds",
+        "forest rain",
+        "ocean waves 4k",
+        "waterfall 4k",
+        "night rain",
+        "cozy rain",
+        "rain sounds for sleeping thunder",
+        "ocean waves 4k video ultra hd",
+        "forest rain sounds"
+      ],
+      "winningTitles": [
+        "The OLED Test for Bright Color and Fine Detail | 16K HDR 120fps Dolby Vision Demo (8K/4K Video TV) — 1011559 views (8K Earth)",
+        "Best OLED TEST 120fps HDR Video | 16K Dolby Vision for 8K Video • 4K Video Ultra HD TVs — 806127 views (8K Earth)",
+        "Sleeping in Our 1974 Motorhome Through Heavy Rain 🚐🌧️ Cozy Family &amp; Rain Sounds — 666157 views (Kombi Family Ghibli)",
+        "Remarkable OLED Display Test Dolby Vision - Stunning 16K HDR 120fps for 4K Video • 8K Ultra HD TV — 630998 views (8K Earth)",
+        "OLED TEST HDR Video 16K 120fps - Dolby Vision Demo for 8K Video • 4K Video Ultra HD TVs — 612324 views (8K Earth)",
+        "JUNGLE WILDLIFE DISCOVERY / 60FPS 4K ULTRA HD #4K #ANIMALS — 553003 views (Scenic Scenes)",
+        "Nature&#39;s Most Spectacular Moments in 4K | BBC Earth — 542466 views (BBC Earth)",
+        "The Most Satisfying 16K HDR OLED Dolby Vision 120fps Experience on Earth (4K Video • 8K Ultra HD TV) — 489183 views (8K Earth)"
+      ]
+    },
+    "hook": "Deep Sleep",
+    "secondHook": "Stress Relief"
+  },
+  "categoryId": "15",
+  "transition": {
+    "type": "fade",
+    "seconds": 1
+  },
+  "openingTitle": {
+    "line1": "DRIFT INTO NATURE",
+    "line2": "CANADA IN 4K ULTRA HD",
+    "seconds": 5
+  },
+  "slowmo": {
+    "mode": "blend"
+  },
+  "thumbnail": {
+    "headline": "CANADA",
+    "subline": "Lakes • Wildlife • Deep Sleep",
+    "tag": "4K",
+    "style": "center",
+    "mood": "dark",
+    "picks": [
+      2,
+      3,
+      23
+    ]
+  },
+  "output": {
+    "width": 3840,
+    "height": 2160,
+    "fps": 24,
+    "videoBitrate": "18M",
+    "groupSize": 8
+  },
+  "preferClips": [],
+  "music": {
+    "trackIds": [
+      "incompetech-spirit-of-the-girl"
+    ],
+    "volume": 0.6
+  },
+  "ambience": {
+    "clips": [
+      "Mixkit-SFX-2393.mp3",
+      "Mixkit-SFX-2415.mp3"
+    ],
+    "volume": 0.1
+  },
+  "sfx": {
+    "swell": "assets/sfx/finance/whoosh.wav",
+    "volume": 0.015
+  },
+  "grade": {
+    "useLut": false,
+    "lut": "assets/lut/nature-punch.cube",
+    "contrast": 1.09,
+    "saturation": 1.26,
+    "gamma": 0.98
+  },
+  "sourceDir": "assets/footage/nature-country",
+  "cleanupSources": true,
+  "shots": [
+    {
+      "clip": "Pexels-18450514.mp4",
+      "pexelsId": "18450514",
+      "title": "Bighorn Sheeps - Banff National Park, Canadian Rockies",
+      "at": 0.4,
+      "duration": 39.7,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-7612155.mp4",
+      "pexelsId": "7612155",
+      "title": "Brown Bear Lying Down and Resting",
+      "at": 0.4,
+      "duration": 31.7,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-36517197.mp4",
+      "pexelsId": "36517197",
+      "title": "Majestic Bald Eagle Perched on Tree in Canada",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-14413884.mp4",
+      "pexelsId": "14413884",
+      "title": "Moose Crossing a Serene Norwegian Pond",
+      "at": 0.4,
+      "duration": 45,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-19618462.mp4",
+      "pexelsId": "19618462",
+      "title": "Canadian Rocky Mountain Moraine Lake",
+      "at": 0.4,
+      "duration": 12.1,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-20600550.mp4",
+      "pexelsId": "20600550",
+      "title": "Mountains Reflection In Pristine Moraine Lake",
+      "at": 0.4,
+      "duration": 49.2,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-18669194.mp4",
+      "pexelsId": "18669194",
+      "title": "A lake with mountains in the background",
+      "at": 0.4,
+      "duration": 11.2,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-17960864.mp4",
+      "pexelsId": "17960864",
+      "title": "Rivière au Canada",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-18114657.mp4",
+      "pexelsId": "18114657",
+      "title": "The niagara falls is seen from a distance",
+      "at": 0.4,
+      "duration": 23.9,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-35032564.mp4",
+      "pexelsId": "35032564",
+      "title": "Serene Aerial View of Vancouver Island Lake",
+      "at": 0.4,
+      "duration": 30.8,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-32541677.mp4",
+      "pexelsId": "32541677",
+      "title": "Tranquil Ducks in Calm Waters",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-7762528.mp4",
+      "pexelsId": "7762528",
+      "title": "Close-Up of Brown Bear in Natural Habitat",
+      "at": 0.4,
+      "duration": 42.1,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-36517198.mp4",
+      "pexelsId": "36517198",
+      "title": "Majestic Bald Eagle Perched on Conifer Branch",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-38959017.mp4",
+      "pexelsId": "38959017",
+      "title": "Majestic Elk Herd in Lush Forest Clearing",
+      "at": 0.4,
+      "duration": 25.7,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-36072366.mp4",
+      "pexelsId": "36072366",
+      "title": "Scenic Drive through Rocky Mountain Tunnel",
+      "at": 0.4,
+      "duration": 19.9,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-16707743.mp4",
+      "pexelsId": "16707743",
+      "title": "The snow capped mountains are seen from a distance",
+      "at": 0.4,
+      "duration": 10.3,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-20625752.mp4",
+      "pexelsId": "20625752",
+      "title": "Perfect Mountain Lake Reflection At Sunrise Moraine Lake Banff",
+      "at": 0.4,
+      "duration": 25.7,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-18669206.mp4",
+      "pexelsId": "18669206",
+      "title": "A boat is floating on the water near mountains",
+      "at": 0.4,
+      "duration": 18.3,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-4696007.mp4",
+      "pexelsId": "4696007",
+      "title": "Drone Footage Of A Waterfalls",
+      "at": 0.4,
+      "duration": 31.7,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-17960880.mp4",
+      "pexelsId": "17960880",
+      "title": "Rivière et lac",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-34130819.mp4",
+      "pexelsId": "34130819",
+      "title": "Scenic View of Niagara Falls with Tour Boat",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-35032521.mp4",
+      "pexelsId": "35032521",
+      "title": "Aerial View of Tranquil Lake and Forest Landscape",
+      "at": 0.4,
+      "duration": 31.7,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-3912839.mp4",
+      "pexelsId": "3912839",
+      "title": "Two Ducks Swimming in a River",
+      "at": 0.4,
+      "duration": 28.8,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-16837912.mp4",
+      "pexelsId": "16837912",
+      "title": "Braunbär",
+      "at": 0.4,
+      "duration": 39.2,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-39548711.mp4",
+      "pexelsId": "39548711",
+      "title": "Bald Eagle Perched with Fish at Sunset",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-19696936.mp4",
+      "pexelsId": "19696936",
+      "title": "Morant's curve",
+      "at": 0.4,
+      "duration": 13.7,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-19685934.mp4",
+      "pexelsId": "19685934",
+      "title": "Serene Mountain Lake Sunset Sunrise With Ducks",
+      "at": 0.4,
+      "duration": 22.8,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-39276032.mp4",
+      "pexelsId": "39276032",
+      "title": "Spectacular Aerial View of Rushing Waterfall",
+      "at": 0.4,
+      "duration": 59.9,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-36019582.mp4",
+      "pexelsId": "36019582",
+      "title": "Serene Winter Mountain Lake Reflections",
+      "at": 0.4,
+      "duration": 21.9,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-40448480.mp4",
+      "pexelsId": "40448480",
+      "title": "Majestic Niagara Falls at Sunrise",
+      "at": 0.4,
+      "duration": 59.7,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-27733270.mp4",
+      "pexelsId": "27733270",
+      "title": "BC Niagara Falls",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-34926064.mp4",
+      "pexelsId": "34926064",
+      "title": "Majestic Waterfall with Misty Surroundings",
+      "at": 0.4,
+      "duration": 35.7,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-37962108.mp4",
+      "pexelsId": "37962108",
+      "title": "Tranquil Aerial View of Northern Ontario Lake",
+      "at": 0.4,
+      "duration": 21.9,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-20208608.mp4",
+      "pexelsId": "20208608",
+      "title": "A flock of geese swimming in a river",
+      "at": 0.4,
+      "duration": 60,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-8152698.mp4",
+      "pexelsId": "8152698",
+      "title": "A Big Brown Bear Lying On Rocks",
+      "at": 0.4,
+      "duration": 54.1,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-15527620.mp4",
+      "pexelsId": "15527620",
+      "title": "Low Angle View of a Bald Eagle Perched on a Tree Branch",
+      "at": 0.4,
+      "duration": 46.6,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-14009472.mp4",
+      "pexelsId": "14009472",
+      "title": "Deer in Forest",
+      "at": 0.4,
+      "duration": 29.7,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-20600514.mp4",
+      "pexelsId": "20600514",
+      "title": "Summer Time In Banff Rocky Mountains Sunshine Meadows",
+      "at": 0.4,
+      "duration": 33,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-4124910.mp4",
+      "pexelsId": "4124910",
+      "title": "Sunrise in the Valley",
+      "at": 0.4,
+      "duration": 20.3,
+      "speed": 0.45,
+      "motion": "drift_up"
+    },
+    {
+      "clip": "Pexels-28464451.mp4",
+      "pexelsId": "28464451",
+      "title": "A river is seen in the distance with trees in the foreground",
+      "at": 0.4,
+      "duration": 26.1,
+      "speed": 0.45,
+      "motion": "drift_down"
+    },
+    {
+      "clip": "Pexels-11179707.mp4",
+      "pexelsId": "11179707",
+      "title": "Drone Footage of a Lake Surrounded by a Forest",
+      "at": 0.4,
+      "duration": 11.4,
+      "speed": 0.45,
+      "motion": "pan_right"
+    },
+    {
+      "clip": "Pexels-40576307.mp4",
+      "pexelsId": "40576307",
+      "title": "Majestic Montmorency Falls in Quebec",
+      "at": 0.4,
+      "duration": 35.7,
+      "speed": 0.45,
+      "motion": "pan_left"
+    },
+    {
+      "clip": "Pexels-35132793.mp4",
+      "pexelsId": "35132793",
+      "title": "Serene Aerial View of Pacific Northwest Coast",
+      "at": 0.4,
+      "duration": 57.4,
+      "speed": 0.45,
+      "motion": "drift_up"
+    }
+  ]
+}
