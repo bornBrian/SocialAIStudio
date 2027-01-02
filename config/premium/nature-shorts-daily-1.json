@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "format": "short",
+  "slug": "nature-shorts-daily-1",
+  "channel": {
+    "slug": "into-nature",
+    "handle": "@Into_Nature12",
+    "name": "Drift Into Nature"
+  },
+  "channelName": "DRIFT INTO NATURE",
+  "uploadTitle": "Places in Switzerland that look unreal | 4K #shorts",
+  "description": "Places in Switzerland that look unreal. A 9-second look at mountains and village in Switzerland.\nReal 4K UHD vertical film, clean colour grade and soft music. #shorts #switzerland",
+  "tags": [
+    "shorts",
+    "4k shorts",
+    "nature shorts",
+    "travel shorts",
+    "scenic shorts",
+    "vertical video",
+    "switzerland 4k",
+    "switzerland shorts",
+    "switzerland nature",
+    "switzerland travel",
+    "switzerland 4k video",
+    "places that look unreal",
+    "nature 4k",
+    "4k video ultra hd",
+    "4k uhd",
+    "4k vertical",
+    "9:16",
+    "clean nature",
+    "relaxing shorts",
+    "wildlife shorts",
+    "short nature film",
+    "4k oled test",
+    "4k tv screen test",
+    "nature relaxation",
+    "calm nature",
+    "cinematic nature",
+    "drift into nature",
+    "mountains 4k",
+    "village 4k",
+    "mountains switzerland",
+    "village switzerland"
+  ],
+  "hashtags": [
+    "#shorts",
+    "#4k",
+    "#nature",
+    "#switzerland",
+    "#travel",
+    "#relaxing"
+  ],
+  "categoryId": "15",
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "music": {
+    "trackId": "mixkit-923",
+    "title": "Yeah Yeah",
+    "artist": "Michael Ramir C.",
+    "localPath": "assets/music/mixkit/923.mp3",
+    "downloadUrl": "https://assets.mixkit.co/music/923/923.mp3",
+    "sha256": "c429af4a5a6d11e12b911ddbb9a776f5be7ff850288e7d5af86385c84aa19f76",
+    "durationSeconds": 99.56415,
+    "license": "Mixkit Stock Music Free License",
+    "attributionText": null
+  },
+  "shots": [
+    {
+      "clip": "36117123",
+      "title": "Stunning Mountain Landscape at Sunrise",
+      "duration": 4.8
+    },
+    {
+      "clip": "29057736",
+      "title": "Stunning Aerial View of Zermatt Village",
+      "duration": 4.8
+    }
+  ]
+}

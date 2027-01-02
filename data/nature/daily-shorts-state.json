@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "cycleStart": null,
+  "stage": "published",
+  "history": [
+    {
+      "slug": "nature-shorts-daily-1",
+      "kind": "daily",
+      "title": "Places in Switzerland that look unreal | 4K #shorts",
+      "videoId": "D8CVmcvfPig",
+      "url": "https://www.youtube.com/watch?v=D8CVmcvfPig",
+      "publishedAt": "2027-01-02T13:19:00.629Z",
+      "durationSeconds": 9,
+      "place": "Switzerland",
+      "placeKey": "switzerland",
+      "music": "mixkit-923"
+    }
+  ],
+  "updatedAt": "2027-01-02T13:19:00.639Z",
+  "plan": null,
+  "research": null,
+  "lastPublishedAt": "2027-01-02T13:19:00.629Z",
+  "lastDate": "2027-01-02"
+}

@@ -1771,6 +1771,16 @@
       "kind": "pexels",
       "id": "35132793",
       "usedIn": "nature-4k-vol-12-canada"
+    },
+    {
+      "kind": "pexels",
+      "id": "36117123",
+      "usedIn": "nature-shorts-daily-1"
+    },
+    {
+      "kind": "pexels",
+      "id": "29057736",
+      "usedIn": "nature-shorts-daily-1"
     }
   ],
   "usedMusic": [
@@ -1833,6 +1843,11 @@
       "trackId": "incompetech-spirit-of-the-girl",
       "title": "Spirit of the Girl",
       "usedIn": "nature-4k-vol-12-canada"
+    },
+    {
+      "trackId": "mixkit-923",
+      "title": "Yeah Yeah",
+      "usedIn": "nature-shorts-daily-1"
     }
   ],
   "usedSfx": [
@@ -2063,5 +2078,19 @@
       "countryName": "Canada"
     }
   ],
-  "updatedAt": "2027-01-02T12:00:29.424Z"
+  "updatedAt": "2027-01-02T13:19:00.638Z",
+  "shorts": [
+    {
+      "slug": "nature-shorts-daily-1",
+      "kind": "daily",
+      "title": "Places in Switzerland that look unreal | 4K #shorts",
+      "videoId": "D8CVmcvfPig",
+      "url": "https://www.youtube.com/watch?v=D8CVmcvfPig",
+      "publishedAt": "2027-01-02T13:19:00.629Z",
+      "durationSeconds": 9,
+      "place": "Switzerland",
+      "placeKey": "switzerland",
+      "music": "mixkit-923"
+    }
+  ]
 }
