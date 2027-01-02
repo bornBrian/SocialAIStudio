@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "cycleStart": "2027-01-02T12:27:51.847Z",
+  "stage": "research-done",
+  "history": [],
+  "updatedAt": "2027-01-02T12:27:51.847Z",
+  "research": {
+    "placeKey": "switzerland",
+    "place": "Switzerland",
+    "queries": [
+      "switzerland alps",
+      "swiss mountain lake",
+      "lauterbrunnen",
+      "lake lucerne"
+    ],
+    "clips": [
+      {
+        "id": "33853660",
+        "query": "switzerland alps",
+        "title": "Breathtaking View of Matterhorn Reflected in Lake",
+        "duration": 13,
+        "downloadUrl": "https://videos.pexels.com/video-files/33853660/14366479_2160_3840_30fps.mp4",
+        "width": 2160,
+        "height": 3840,
+        "sourcePage": "https://www.pexels.com/video/breathtaking-view-of-matterhorn-reflected-in-lake-33853660/",
+        "author": "Stephan Leuzinger"
+      },
+      {
+        "id": "41496707",
+        "query": "lauterbrunnen",
+        "title": "Scenic Mountain Village with Waterfall Cascading",
+        "duration": 21,
+        "downloadUrl": "https://videos.pexels.com/video-files/41496707/17796088_2160_3840_60fps.mp4",
+        "width": 2160,
+        "height": 3840,
+        "sourcePage": "https://www.pexels.com/video/scenic-mountain-village-with-waterfall-cascading-41496707/",
+        "author": "Sunil Kingsley"
+      },
+      {
+        "id": "35767582",
+        "query": "swiss mountain lake",
+        "title": "Breathtaking Swiss Alpine Landscape Aerial View",
+        "duration": 13,
+        "downloadUrl": "https://videos.pexels.com/video-files/35767582/15164336_2160_3840_60fps.mp4",
+        "width": 2160,
+        "height": 3840,
+        "sourcePage": "https://www.pexels.com/video/breathtaking-swiss-alpine-landscape-aerial-view-35767582/",
+        "author": "Maryna Pryvalova"
+      },
+      {
+        "id": "41720935",
+        "query": "swiss mountain lake",
+        "title": "Scenic View of Alpine Village by a Lake",
+        "duration": 31,
+        "downloadUrl": "https://videos.pexels.com/video-files/41720935/17874871_2160_3840_30fps.mp4",
+        "width": 2160,
+        "height": 3840,
+        "sourcePage": "https://www.pexels.com/video/scenic-view-of-alpine-village-by-a-lake-41720935/",
+        "author": "Matthias Groeneveld"
+      },
+      {
+        "id": "41496704",
+        "query": "swiss mountain lake",
+        "title": "Scenic Swiss Lakeside Village and Mountains",
+        "duration": 39,
+        "downloadUrl": "https://videos.pexels.com/video-files/41496704/17796094_2160_3840_60fps.mp4",
+        "width": 2160,
+        "height": 3840,
+        "sourcePage": "https://www.pexels.com/video/scenic-swiss-lakeside-village-and-mountains-41496704/",
+        "author": "Sunil Kingsley"
+      },
+      {
+        "id": "38087912",
+        "query": "switzerland alps",
+        "title": "Serene Alpine Lake with Majestic Mountains",
+        "duration": 9,
+        "downloadUrl": "https://videos.pexels.com/video-files/38087912/16171044_2160_3840_60fps.mp4",
+        "width": 2160,
+        "height": 3840,
+        "sourcePage": "https://www.pexels.com/video/serene-alpine-lake-with-majestic-mountains-38087912/",
+        "author": "Ali Büyükkahraman"
+      },
+      {
+        "id": "35761474",
+        "query": "switzerland alps",
+        "title": "Scenic Alpine Lake and Mountain View",
+        "duration": 21,
+        "downloadUrl": "https://videos.pexels.com/video-files/35761474/15160695_2160_3840_60fps.mp4",
+        "width": 2160,
+        "height": 3840,
+        "sourcePage": "https://www.pexels.com/video/scenic-alpine-lake-and-mountain-view-35761474/",
+        "author": "Maryna Pryvalova"
+      },
+      {
+        "id": "38087693",
+        "query": "switzerland alps",
+        "title": "Scenic Rowing on Lake Oeschinen Switzerland",
+        "duration": 15,
+        "downloadUrl": "https://videos.pexels.com/video-files/38087693/16171096_2160_3840_60fps.mp4",
+        "width": 2160,
+        "height": 3840,
+        "sourcePage": "https://www.pexels.com/video/scenic-rowing-on-lake-oeschinen-switzerland-38087693/",
+        "author": "Ali Büyükkahraman"
+      },
+      {
+        "id": "40748424",
+        "query": "swiss mountain lake",
+        "title": "Scenic Mountain and Lake View with Cloud Cover",
+        "duration": 6,
+        "downloadUrl": "https://videos.pexels.com/video-files/40748424/17404242_2160_3840_60fps.mp4",
+        "width": 2160,
+        "height": 3840,
+        "sourcePage": "https://www.pexels.com/video/scenic-mountain-and-lake-view-with-cloud-cover-40748424/",
+        "author": "Swiss by Pri"
+      },
+      {
+        "id": "14146957",
+        "query": "swiss mountain lake",
+        "title": "Body of Water Near Houses and Mountains",
+        "duration": 29,
+        "downloadUrl": "https://videos.pexels.com/video-files/14146957/14146957-uhd_2160_3840_30fps.mp4",
+        "width": 2160,
+        "height": 3840,
+        "sourcePage": "https://www.pexels.com/video/body-of-water-near-houses-and-mountains-14146957/",
+        "author": "Edward Rode"
+      },
+      {
+        "id": "38047070",
+        "query": "swiss mountain lake",
+        "title": "Scenic View of Lake Against Mountain Backdrop",
+        "duration": 10,
+        "downloadUrl": "https://videos.pexels.com/video-files/38047070/16149529_2160_3840_30fps.mp4",
+        "width": 2160,
+        "height": 3840,
+        "sourcePage": "https://www.pexels.com/video/scenic-view-of-lake-against-mountain-backdrop-38047070/",
+        "author": "Marlon Castor"
+      },
+      {
+        "id": "41720830",
+        "query": "swiss mountain lake",
+        "title": "Scenic Aerial View of Swiss Alpine Landscape",
+        "duration": 44,
+        "downloadUrl": "https://videos.pexels.com/video-files/41720830/17874755_2160_3840_30fps.mp4",
+        "width": 2160,
+        "height": 3840,
+        "sourcePage": "https://www.pexels.com/video/scenic-aerial-view-of-swiss-alpine-landscape-41720830/",
+        "author": "Matthias Groeneveld"
+      }
+    ],
+    "researchedAt": "2027-01-02T12:27:51.847Z"
+  }
+}
