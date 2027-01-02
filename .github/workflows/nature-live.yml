@@ -73,6 +73,7 @@ jobs:
       CHAIN: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.chain == true)) && 'true' || 'false' }}
       TITLE_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.title || '' }}
       TITLE_FALLBACK: "4K Nature Live | Calm Waterfalls, Forests & Ocean — Relaxing Scenery"
+      LIVE_TAGS: "4k nature live,nature live,4k live,4k video,4k video ultra hd,4k uhd,4k nature,nature 4k,relaxing nature 4k,nature sounds,calm nature,sleep sounds,nature relaxation,waterfalls 4k,forest 4k,mountain 4k,ocean 4k,wildlife 4k,ambient music,relaxing music,study background,work background,stress relief,no talking,4k oled test,4k tv screen test,oled screen test,drift into nature"
 
     steps:
       - name: Check out repository

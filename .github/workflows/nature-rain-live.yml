@@ -86,15 +86,38 @@ jobs:
       TITLE_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.title || '' }}
       TITLE_FALLBACK: "Rain Sounds at Night 4K | 10 Hours of Rain for Sleep & Relaxation — No Talking"
       DESCRIPTION: |
+        Relaxing Rain Outside The Bedroom Window | Fall Asleep With Rain Sounds & White Noise (4K Night Live)
+
         Rain sounds all night for sleep, study and quiet evenings. Rain on a window, rain in a dark forest, rain on a lake and soft rain ambience in real 4K UHD (3840x2160). No talking, no distractions.
 
         This 10 hour night rain live runs every night for viewers in the US, Canada, the UK and Europe. The full stream stays as a public video after it ends, so you can replay it any time.
 
-        Footage is licensed stock (Pexels), edited, colour graded and scored for Drift Into Nature. Music by the credited artist; credits are in the film. Real rain sound, matched to every rain scene.
+        What you will see:
+        • Rain on a window, rain in a dark forest, rain on a lake and raindrops on leaves
+        • Real rain sound matched to every rain scene
+        • Soft ambient score with no talking and no ads
+        • Deep night colour grade with a calm, dark look
 
-        If rain helps you sleep or focus, subscribe for more calm 4K nature and rain films.
+        Best for:
+        • Deep sleep and insomnia relief
+        • Relaxation and stress reduction
+        • Study, reading and focused work
+        • Meditation and mindfulness
+        • Background ambience for a quiet night
+
+        Viewing tips:
+        • Watch on a 4K TV, OLED, QLED or a high-resolution screen to see the full detail
+        • Select 2160p in the YouTube quality menu for true 4K UHD
+        • Use headphones for the full rain sound, or play it on a speaker at low volume
+
+        Footage is licensed stock (Pexels), edited, colour graded and scored for Drift Into Nature. Music and ambience are free-licence tracks from Mixkit and Incompetech (Kevin MacLeod, CC BY 4.0). Real rain sound, matched to every rain scene.
+
+        If rain helps you sleep or focus, subscribe for more calm 4K nature and rain films: https://www.youtube.com/@Into_Nature12
+
+        rain sounds, rain 4k, night rain, rain at night, rain on window, rain sounds for sleep, sleep sounds, heavy rain sounds, relaxing rain, gentle rain, rainstorm sounds, rain ambience, rain asmr, 4k rain, rain noise for sleep, rain noise for studying, rain sounds for meditation, deep sleep rain, calming rain sounds, focus with rain, rain sounds no thunder, rain background noise, forest rain, rain on leaves, cozy room rain, nature sounds, calm rain, sleep aid, insomnia relief, white noise rain, 4k video, 4k video ultra hd, 4k uhd, 4k oled test, 4k tv screen test, study background, no talking, drift into nature
 
         #rain #rainsounds #sleepsounds #4k #relaxing #nightrain
+      LIVE_TAGS: "rain sounds,rain 4k,night rain,rain at night,rain on window,rain sounds for sleep,sleep sounds,heavy rain sounds,relaxing rain,gentle rain,rainstorm sounds,rain ambience,rain asmr,4k rain,rain noise for sleep,rain noise for studying,rain sounds for meditation,deep sleep rain,calming rain sounds,focus with rain,rain sounds no thunder,rain background noise,forest rain,rain on leaves,cozy room rain,nature sounds,calm rain,sleep aid,insomnia relief,white noise rain,4k video,4k video ultra hd,4k uhd,4k oled test,4k tv screen test,study background,no talking,drift into nature"
 
     steps:
       - name: Check out repository

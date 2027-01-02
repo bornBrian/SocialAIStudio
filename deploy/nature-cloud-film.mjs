@@ -631,14 +631,43 @@ function buildCountryPackaging({ slug, shots, theme, filmNumber, plan = null, to
   const trendHashtags = Array.isArray(plan?.hashtagsToAdd) ? plan.hashtagsToAdd.map(String).filter((h) => /^#[a-z0-9]+$/i.test(h)).slice(0, 2) : [];
   const descLine = typeof plan?.descriptionLine === "string" && plan.descriptionLine.trim() ? plan.descriptionLine.trim() : "";
   const placeList = [p1, p2, p3].filter(Boolean).join(", ");
+  // Structured sections and an honest tag list, like the leading channels in
+  // this niche use. Only true claims: the film is real 4K UHD SDR, not 8K or HDR.
+  const wildlifeSeen = shots.some((s) => WILDLIFE_RE.test(s.title));
+  const bestFor = [
+    "Relaxation and stress relief",
+    "Deep focus, work and study",
+    "Meditation and mindfulness",
+    "Quiet evenings and background ambience",
+    "4K TV, OLED and QLED screen tests",
+  ];
+  const highlights = [
+    `Scenic 4K views of ${placeList}`,
+    wildlifeSeen ? "Wildlife and birds in their natural home" : "Waterfalls, mountains, forests and coastline",
+    "Slow, smooth camera motion with vivid colour",
+    `${minutes} minutes of calm with no talking and no ads`,
+  ];
+  const viewingTips = [
+    "Watch on a 4K TV, OLED, QLED or a high-resolution screen to see the full detail",
+    "Select 2160p in the YouTube quality menu for true 4K UHD",
+    "Use fullscreen and headphones for the ambient score",
+  ];
   const description = [
     `${hook} in ${theme.name}: calm 4K scenes of ${placeList} with a soft ambient score. No talking, no distractions.`,
     `A ${minutes}-minute ${theme.name} nature film for 4K TVs, OLED screens and quiet evenings. This volume shows ${sceneList}. Slow, smooth camera motion and vivid colour.`,
-    `Presented in real 4K UHD (3840x2160), 24 fps, SDR. Use it to relax, to work in the background, or to check colour and contrast on a new 4K screen.`,
     ...(descLine ? [descLine] : []),
-    "Every scene is licensed stock footage edited, colour graded and scored for Drift Into Nature. Footage is stock, not filmed on location. Credits and licences are below.",
-    "If you enjoy this film, subscribe for new 4K nature films.",
-  ].join("\n\n");
+    "What you will see:",
+    ...highlights.map((h) => `• ${h}`),
+    "",
+    "Best for:",
+    ...bestFor.map((h) => `• ${h}`),
+    "",
+    "Viewing tips:",
+    ...viewingTips.map((h) => `• ${h}`),
+    "",
+    "Presented in real 4K UHD (3840x2160), 24 fps, SDR. Every scene is licensed stock footage edited, colour graded and scored for Drift Into Nature. Footage is stock, not filmed on location. Credits and licences are below.",
+    "If you enjoy this film, subscribe for more 4K nature films: https://www.youtube.com/@Into_Nature12",
+  ].join("\n");
   // Thumbnail picks: the most scenic shots (wildlife, water, peaks, light), in different spots.
   const strong = /waterfall|fjord|fiord|mountain|peak|alps|cliff|lake|sunset|sunrise|aurora|glacier|volcano|coast|valley|river|snow|mist|cloud|eagle|bird|bear|deer|fox|wolf|moose|elk|ibex|puffin|whale|seal|otter|lynx|reindeer|animal|wildlife/i;
   const wildlife = [];
@@ -657,11 +686,15 @@ function buildCountryPackaging({ slug, shots, theme, filmNumber, plan = null, to
   const subline = `${sublineParts.join(" • ")} • ${hook}`;
   const country = theme.name.toLowerCase();
   const tags = [
-    `${country} 4k`, `${country} nature`, `${country} relaxation`, `${country} 4k video`,
-    `${country} nature film`, "4k nature film", "4k uhd", "nature relaxation", "relaxing nature 4k",
-    "4k oled test", "4k tv screen test", "drift into nature",
+    `${country} 4k`, `${country} 4k video`, `${country} 4k ultra hd`, `${country} nature`, `${country} nature film`,
+    `${country} relaxation`, `${country} travel`, `${country} drone`,
     ...labels.map((l) => `${l.toLowerCase()} 4k`),
-    `${hook.toLowerCase()} nature`,
+    "4k nature film", "4k video", "4k video ultra hd", "4k uhd",
+    "4k oled test", "4k tv screen test", "oled screen test", "nature relaxation", "relaxing nature 4k",
+    "nature sounds", "calm nature sounds", "nature ambience", "relaxing music", "ambient music",
+    "sleep sounds", "deep sleep nature", "study background", "work background", "stress relief",
+    "no talking", "cinematic nature", "scenic relaxation", "drift into nature",
+    `${hook.toLowerCase()} nature`, `${hook.toLowerCase()} 4k`,
     ...trendTags,
   ];
   const hashtags = ["#4k", `#${theme.key.replace(/-/g, "")}`, "#naturefilm", "#relaxing", "#ultrahd", ...trendHashtags];
@@ -675,7 +708,10 @@ function buildCountryPackaging({ slug, shots, theme, filmNumber, plan = null, to
     uploadTitle,
     headline2: "4K ULTRA HD",
     description,
-    tags: tags.filter((v, i, a) => a.indexOf(v) === i).slice(0, 15),
+    bestFor,
+    highlights,
+    viewingTips,
+    tags: tags.filter((v, i, a) => a.indexOf(v) === i).slice(0, 40),
     hashtags: hashtags.filter((v, i, a) => a.indexOf(v) === i).slice(0, 6),
     marketing: plan ? { planDate: plan.date ?? null, trendKeywords: plan.trendKeywords ?? [], titlePlan: plan.titlePlan ?? null, hook, secondHook: second } : null,
     categoryId: "15",
@@ -772,18 +808,47 @@ function buildPackaging({ slug, shots, filmNumber, plan = null }) {
   const trendTags = Array.isArray(plan?.tagsToAdd) ? plan.tagsToAdd.map(String).filter(Boolean).slice(0, 4) : [];
   const trendHashtags = Array.isArray(plan?.hashtagsToAdd) ? plan.hashtagsToAdd.map(String).filter((h) => /^#[a-z0-9]+$/i.test(h)).slice(0, 2) : [];
   const descLine = typeof plan?.descriptionLine === "string" && plan.descriptionLine.trim() ? plan.descriptionLine.trim() : "";
+  const bestFor = [
+    "Relaxation and stress relief",
+    "Deep focus, work and study",
+    "Meditation and mindfulness",
+    "Quiet evenings and background ambience",
+    "4K TV, OLED and QLED screen tests",
+  ];
+  const highlights = [
+    `Calm 4K views of ${keywords.length ? keywords.join(", ").toLowerCase() : "nature"}`,
+    "Wildlife and birds in their natural home",
+    "Slow, smooth camera motion with vivid colour",
+    "Calm nature scenes with no talking and no ads",
+  ];
+  const viewingTips = [
+    "Watch on a 4K TV, OLED, QLED or a high-resolution screen to see the full detail",
+    "Select 2160p in the YouTube quality menu for true 4K UHD",
+    "Use fullscreen and headphones for the ambient score",
+  ];
   const description = [
     `${hook}${secondHook ? ` and ${secondHook.toLowerCase()}` : ""}: calm 4K nature scenes with a soft ambient score. No talking, no distractions.`,
     `Calm 4K nature film for 4K TVs, OLED screens and quiet evenings. This volume shows ${sceneList}. Slow, smooth camera motion with vivid colour.`,
-    "Presented in real 4K UHD (3840x2160), 30 fps, SDR. Use it to relax, to work in the background, or to check colour and contrast on a new 4K screen.",
     ...(descLine ? [descLine] : []),
-    "Every scene is licensed stock footage edited, colour graded and scored for Drift Into Nature. Footage is stock, not filmed on location. Credits and licences are below.",
-    "If you enjoy this film, subscribe for new 4K nature films.",
-  ].join("\n\n");
+    "What you will see:",
+    ...highlights.map((h) => `• ${h}`),
+    "",
+    "Best for:",
+    ...bestFor.map((h) => `• ${h}`),
+    "",
+    "Viewing tips:",
+    ...viewingTips.map((h) => `• ${h}`),
+    "",
+    "Presented in real 4K UHD (3840x2160), 30 fps, SDR. Every scene is licensed stock footage edited, colour graded and scored for Drift Into Nature. Footage is stock, not filmed on location. Credits and licences are below.",
+    "If you enjoy this film, subscribe for more 4K nature films: https://www.youtube.com/@Into_Nature12",
+  ].join("\n");
   const picks = [1, Math.min(3, shots.length), Math.min(5, shots.length)].filter((v, i, a) => a.indexOf(v) === i);
   const tags = [
-    "4k nature film", "4k uhd", "4k video", "nature film", "relaxing nature 4k", "nature relaxation",
-    "calm nature film", "4k oled test", "4k tv screen test", "drift into nature",
+    "4k nature film", "4k uhd", "4k video", "4k video ultra hd", "nature film", "relaxing nature 4k", "nature relaxation",
+    "calm nature film", "4k oled test", "4k tv screen test", "oled screen test", "drift into nature",
+    "nature sounds", "calm nature sounds", "nature ambience", "relaxing music", "ambient music",
+    "sleep sounds", "deep sleep nature", "study background", "work background", "stress relief",
+    "no talking", "cinematic nature", "scenic relaxation", "wildlife 4k", "waterfall 4k",
     ...keywords.map((k) => `${k.toLowerCase()} 4k`),
     `${hook.toLowerCase()} nature`, `${hook.toLowerCase()} 4k`,
     ...trendTags,
@@ -801,7 +866,10 @@ function buildPackaging({ slug, shots, filmNumber, plan = null }) {
     uploadTitle,
     headline2: "4K ULTRA HD",
     description,
-    tags: tags.filter((v, i, a) => a.indexOf(v) === i).slice(0, 15),
+    bestFor,
+    highlights,
+    viewingTips,
+    tags: tags.filter((v, i, a) => a.indexOf(v) === i).slice(0, 40),
     hashtags: hashtags.filter((v, i, a) => a.indexOf(v) === i).slice(0, 6),
     marketing: plan ? { planDate: plan.date ?? null, trendKeywords: plan.trendKeywords ?? [], titlePlan: plan.titlePlan ?? null } : null,
     categoryId: "15",
@@ -828,17 +896,49 @@ function buildRainPackaging({ slug, shots, filmNumber, totalSeconds = 0, existin
   const taken = new Set(existingTitles.map((t) => String(t ?? "").slice(0, 100)));
   let uploadTitle = candidates[filmNumber % candidates.length];
   if (taken.has(uploadTitle)) uploadTitle = candidates.find((c) => !taken.has(c)) ?? uploadTitle;
+  const bestFor = [
+    "Deep sleep and insomnia relief",
+    "Relaxation and stress reduction",
+    "Study, reading and focused work",
+    "Meditation and mindfulness",
+    "Background ambience for a quiet night",
+  ];
+  const highlights = [
+    "Rain on a window, rain in a dark forest, rain on a lake and raindrops on leaves",
+    "Real rain sound matched to every rain scene",
+    "Soft ambient score with no talking and no ads",
+    "Deep night colour grade with a calm, dark look",
+  ];
+  const viewingTips = [
+    "Watch on a 4K TV, OLED, QLED or a high-resolution screen to see the full detail",
+    "Select 2160p in the YouTube quality menu for true 4K UHD",
+    "Use headphones for the full rain sound, or play it on a speaker at low volume",
+  ];
   const description = [
     "Rain sounds at night: rain on a window, rain in a dark forest, rain on a lake and raindrops on leaves. Real rain ambience with a soft ambient score, colour graded for a calm night look. No talking, no distractions.",
     `A ${minutes}-minute night rain film for sleep, study, reading and quiet evenings. This volume shows ${sceneList}.`,
-    "Presented in real 4K UHD (3840x2160), 30 fps, SDR. Every rain scene is real licensed stock footage, matched with real rain sound, edited for Drift Into Nature. Footage is stock, not filmed on location. Credits and licences are below.",
-    "Subscribe for more calm 4K nature and rain films.",
-  ].join("\n\n");
+    "What you will see:",
+    ...highlights.map((h) => `• ${h}`),
+    "",
+    "Best for:",
+    ...bestFor.map((h) => `• ${h}`),
+    "",
+    "Viewing tips:",
+    ...viewingTips.map((h) => `• ${h}`),
+    "",
+    "Presented in real 4K UHD (3840x2160), 30 fps, SDR. Every rain scene is licensed stock footage, matched with real rain sound, edited for Drift Into Nature. Footage is stock, not filmed on location. Credits and licences are below.",
+    "If rain helps you sleep or focus, subscribe for more calm 4K nature and rain films: https://www.youtube.com/@Into_Nature12",
+  ].join("\n");
   const picks = [1, Math.min(2, shots.length), Math.min(3, shots.length)].filter((v, i, a) => a.indexOf(v) === i);
   const tags = [
-    "rain sounds", "rain 4k", "night rain", "rain on window", "rain sounds for sleep", "sleep sounds",
-    "rain ambience", "rain asmr", "4k rain", "relaxing rain", "rain noise for sleep", "nature sounds",
-    "calm rain", "drift into nature", "4k uhd",
+    "rain sounds", "rain 4k", "night rain", "rain at night", "rain on window", "rain sounds for sleep",
+    "sleep sounds", "heavy rain sounds", "relaxing rain", "gentle rain", "rainstorm sounds",
+    "rain ambience", "rain asmr", "4k rain", "rain noise for sleep", "rain noise for studying",
+    "rain sounds for meditation", "deep sleep rain", "calming rain sounds", "focus with rain",
+    "rain sounds no thunder", "rain background noise", "forest rain", "rain on leaves", "cozy room rain",
+    "nature sounds", "calm rain", "sleep aid", "insomnia relief", "white noise rain",
+    "4k video", "4k video ultra hd", "4k uhd", "4k oled test", "4k tv screen test",
+    "study background", "no talking", "drift into nature",
   ];
   const hashtags = ["#rain", "#rainsounds", "#sleepsounds", "#4k", "#relaxing", "#nightrain"];
   return {
@@ -851,7 +951,10 @@ function buildRainPackaging({ slug, shots, filmNumber, totalSeconds = 0, existin
     uploadTitle,
     headline2: "4K ULTRA HD",
     description,
-    tags: tags.filter((v, i, a) => a.indexOf(v) === i).slice(0, 15),
+    bestFor,
+    highlights,
+    viewingTips,
+    tags: tags.filter((v, i, a) => a.indexOf(v) === i).slice(0, 40),
     hashtags: hashtags.filter((v, i, a) => a.indexOf(v) === i).slice(0, 6),
     categoryId: "15",
     transition: { type: "fade", seconds: 1.2 },

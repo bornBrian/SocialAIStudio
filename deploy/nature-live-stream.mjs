@@ -34,6 +34,35 @@ const LIVE_API = "https://www.googleapis.com/youtube/v3";
 const RUNTIME_API = "https://www.googleapis.com/youtube/v3/liveBroadcasts";
 const DEFAULT_TITLE = "4K Nature Live | Calm Waterfalls, Forests & Ocean — Relaxing Scenery";
 const LIVE_HELP_URL = "https://www.youtube.com/features";
+// Default day-live description: structured sections and honest keywords, like
+// the leading channels in this niche use. The rain slot passes DESCRIPTION.
+const DEFAULT_DAY_DESCRIPTION = [
+  "4K nature live: waterfalls, forests, mountains and ocean in real 4K UHD (3840x2160). Calm nature scenes with a soft ambient score. No talking, no distractions.",
+  "A new film plays every day. The stream stays under 12 hours, so the full replay stays public on this page after the live ends.",
+  "What you will see:",
+  "• Waterfalls, forests, mountains, coastline and wildlife",
+  "• Slow, smooth camera motion with vivid colour",
+  "• A calm ambient score with no talking and no ads",
+  "",
+  "Best for:",
+  "• Relaxation and stress relief",
+  "• Deep focus, work and study",
+  "• Meditation and mindfulness",
+  "• Quiet evenings and background ambience",
+  "• 4K TV, OLED and QLED screen tests",
+  "",
+  "Viewing tips:",
+  "• Watch on a 4K TV, OLED, QLED or a high-resolution screen to see the full detail",
+  "• Select 2160p in the YouTube quality menu for true 4K UHD",
+  "• Use fullscreen and headphones for the ambient score",
+  "",
+  "Every scene is licensed stock footage edited, colour graded and scored for Drift Into Nature. Footage is stock, not filmed on location. Music and ambience are free-licence tracks from Mixkit and Incompetech (Kevin MacLeod, CC BY 4.0).",
+  "If you enjoy this live, subscribe for more calm 4K nature films: https://www.youtube.com/@Into_Nature12",
+  "",
+  "4k, 4k video, 4k video ultra hd, 4k uhd, 4k nature, nature live, 4k live, relaxing nature 4k, nature sounds, calm nature, sleep sounds, nature relaxation, 4k oled test, 4k tv screen test, no talking, drift into nature",
+  "",
+  "#4k #nature #relaxing #naturelive #ultrahd",
+].join("\n");
 
 function parseArgs(argv) {
   const options = {
@@ -43,6 +72,7 @@ function parseArgs(argv) {
     hours: 6,
     title: DEFAULT_TITLE,
     description: "",
+    tags: "",
     privacy: "public",
     film: [],
     playlist: null,
@@ -69,6 +99,7 @@ function parseArgs(argv) {
     else if (key === "--hours") options.hours = Number(argv[++i]) || 6;
     else if (key === "--title") options.title = String(argv[++i] ?? "").slice(0, 100);
     else if (key === "--description") options.description = String(argv[++i] ?? "");
+    else if (key === "--tags") options.tags = String(argv[++i] ?? "");
     else if (key === "--privacy") options.privacy = String(argv[++i] ?? "public");
     else if (key === "--film") options.film.push(path.resolve(argv[++i]));
     else if (key === "--playlist") options.playlist = path.resolve(argv[++i]);
@@ -143,6 +174,30 @@ function errorText(result) {
   if (!error) return `HTTP ${result.status}`;
   const reason = error.errors?.[0]?.reason ? ` (${error.errors[0].reason})` : "";
   return `${error.code ?? result.status} ${error.message ?? "YouTube API error"}${reason}`;
+}
+
+function tagList(text) {
+  return String(text ?? "")
+    .split(",")
+    .map((t) => t.replace(/\s+/g, " ").trim())
+    .filter((t, i, a) => t && a.findIndex((x) => x.toLowerCase() === t.toLowerCase()) === i)
+    .slice(0, 40);
+}
+
+/** Set search tags on a video (the broadcast id is the video id). Best effort. */
+async function setVideoTags(token, videoId, tags) {
+  try {
+    const current = await api(token, "GET", `${LIVE_API}/videos?part=snippet&id=${encodeURIComponent(videoId)}`);
+    const snippet = current.payload?.items?.[0]?.snippet;
+    if (!current.ok || !snippet) return null;
+    const body = { id: videoId, snippet: { title: snippet.title, description: snippet.description, categoryId: snippet.categoryId, tags } };
+    if (snippet.defaultLanguage) body.snippet.defaultLanguage = snippet.defaultLanguage;
+    if (snippet.defaultAudioLanguage) body.snippet.defaultAudioLanguage = snippet.defaultAudioLanguage;
+    const updated = await api(token, "PUT", `${LIVE_API}/videos?part=snippet`, body);
+    return updated.ok;
+  } catch {
+    return null;
+  }
 }
 
 function explainLiveError(result) {
@@ -480,7 +535,7 @@ async function main(argv) {
   if (!broadcastId) {
     const makeBody = (autoStop) => broadcastBody({
       title: options.title,
-      description: options.description || `${options.title}\n\nCalm 4K nature scenes with a soft ambient score. No talking. Presented in 4K UHD (3840x2160). Footage is licensed stock, edited for Drift Into Nature.`,
+      description: options.description || `${options.title}\n\n${DEFAULT_DAY_DESCRIPTION}`,
       privacy: options.privacy,
       categoryId: options.categoryId,
       autoStop,
@@ -502,6 +557,13 @@ async function main(argv) {
       throw new Error(`Could not bind the stream to the broadcast: ${errorText(bound)}`);
     }
     console.log(`Broadcast created on ${channelName}: https://www.youtube.com/watch?v=${broadcastId} (stream ${stream.created ? "created" : "reused"}, going live in a few seconds)`);
+    // Add the search tags to the new broadcast video. YouTube keeps the video
+    // tags on the public replay too. Best effort: a failure never stops the live.
+    const liveTags = tagList(options.tags || process.env.LIVE_TAGS);
+    if (liveTags.length) {
+      const tagged = await setVideoTags(tokenHolder.accessToken, broadcastId, liveTags);
+      console.log(`Video tags: ${tagged === true ? `${liveTags.length} set` : tagged === false ? "rejected by YouTube" : "skipped"}`);
+    }
   }
 
   // A broadcast left in created/ready/testing on the same reusable stream keeps

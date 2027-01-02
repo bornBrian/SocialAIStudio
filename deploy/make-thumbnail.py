@@ -78,14 +78,16 @@ def grade(image, mood="vivid"):
     """Vivid, clear grade like the niche leaders, without clipping colours."""
     if mood == "dark":
         # Dim, deep look: night calm-rain leaders use low light and warm highlights.
-        image = ImageEnhance.Brightness(image).enhance(0.80)
-        image = ImageEnhance.Contrast(image).enhance(1.18)
-        image = ImageEnhance.Color(image).enhance(1.08)
+        image = ImageEnhance.Brightness(image).enhance(0.78)
+        image = ImageEnhance.Contrast(image).enhance(1.20)
+        image = ImageEnhance.Color(image).enhance(1.10)
         image = ImageEnhance.Sharpness(image).enhance(1.35)
         return image
-    image = ImageEnhance.Contrast(image).enhance(1.10)
-    image = ImageEnhance.Color(image).enhance(1.22)
-    image = ImageEnhance.Sharpness(image).enhance(1.40)
+    # Strong, clean colour like the leading 4K/8K channels use. The source is
+    # already graded, so keep the boost clear but not clipped.
+    image = ImageEnhance.Contrast(image).enhance(1.12)
+    image = ImageEnhance.Color(image).enhance(1.30)
+    image = ImageEnhance.Sharpness(image).enhance(1.45)
     return image
 
 
@@ -143,7 +145,8 @@ def fit_font(kind, draw, text, max_width, max_height, start, minimum, max_lines=
         f = font(kind, size)
         lines = wrap(draw, text, f, max_width)
         line_height = round(size * 1.06)
-        if len(lines) <= max_lines and line_height * len(lines) <= max_height:
+        widest = max((draw.textlength(ln, font=f) for ln in lines), default=0)
+        if len(lines) <= max_lines and line_height * len(lines) <= max_height and widest <= max_width:
             return f, lines, line_height, size
         size -= 4
     f = font(kind, minimum)
@@ -168,6 +171,32 @@ def tracked_text(draw, xy, text, font_obj, fill, tracking=6):
         draw.text((x, y), char, font=font_obj, fill=fill)
         x += draw.textlength(char, font=font_obj) + tracking
     return x
+
+
+def badge(base, x, y, main, small="", anchor="left", bottom=None):
+    """White quality box with dark text, like the leading 4K/8K channels.
+
+    It keeps the resolution tag readable at small sizes (mobile home feed).
+    Only call it with the true resolution of the uploaded file.
+    """
+    probe = ImageDraw.Draw(base)
+    main_font = font("bold", 58)
+    small_font = font("bold", 20)
+    main_w = probe.textlength(main, font=main_font)
+    small_w = probe.textlength(small, font=small_font) if small else 0
+    pad_x, pad_y, gap = 22, 14, 10
+    box_w = int(max(main_w, small_w) + pad_x * 2)
+    box_h = int(pad_y * 2 + 64 + (26 + gap if small else 0))
+    if anchor == "right":
+        x -= box_w
+    if bottom is not None:
+        y = bottom - box_h
+    draw = ImageDraw.Draw(base)
+    draw.rectangle((x, y, x + box_w, y + box_h), fill=(248, 247, 244, 246))
+    draw.text((x + pad_x, y + pad_y - 6), main, font=main_font, fill=(9, 13, 17, 255))
+    if small:
+        draw.text((x + pad_x, y + pad_y + 62 + gap), small, font=small_font, fill=(9, 13, 17, 255))
+    return box_w, box_h
 
 
 def main():
@@ -301,12 +330,9 @@ def main():
                 width = ImageDraw.Draw(base).textlength(line, font=sub_font)
                 shadow_text(base, ((W - width) / 2, y), line, sub_font, soft, offset=3, blur=5)
                 y += 38
-        draw = ImageDraw.Draw(base)
         if args.tag:
-            tag_font = font("bold", 46)
-            tracked_text(draw, (margin, H - 86), args.tag.upper(), tag_font, ivory, tracking=2)
-            small_font = font("bold", 17)
-            tracked_text(draw, (margin + 2, H - 32), "ULTRA HD" if args.tag.upper() == "4K" else "", small_font, ivory, tracking=4)
+            badge(base, margin, 0, args.tag.upper(), "ULTRA HD" if args.tag.upper() == "4K" else "", bottom=H - 104)
+        draw = ImageDraw.Draw(base)
         if args.channel:
             brand_font = font("serif", 24)
             brand = args.channel.upper()
@@ -319,7 +345,7 @@ def main():
             channel_font = font("bold", 22)
             tracked_text(draw, (margin, 52), args.channel.upper(), channel_font, gold, tracking=5)
             draw.rectangle((margin, 90, margin + 56, 93), fill=gold)
-        title_font, lines, line_height, _ = fit_font("serif", draw, args.title, int(W * 0.56), 300, 150, 70, max_lines=3)
+        title_font, lines, line_height, _ = fit_font("serif", draw, args.title, int(W * 0.56), 300, 170, 74, max_lines=3)
         y = 138
         for line in lines:
             shadow_text(base, (margin, y), line, title_font, ivory, offset=4, blur=7)
@@ -332,13 +358,7 @@ def main():
                 y += 38
         draw = ImageDraw.Draw(base)
         if args.tag:
-            tag_font = font("bold", 24)
-            tag_text = args.tag.upper()
-            tw = draw.textlength(tag_text, font=tag_font) + 34
-            x1 = W - margin
-            x0 = x1 - tw
-            draw.rounded_rectangle((x0, 52, x1, 96), radius=8, fill=(10, 16, 22), outline=gold, width=2)
-            draw.text((x0 + 17, 60), tag_text, font=tag_font, fill=ivory)
+            badge(base, W - margin, 52, args.tag.upper(), "ULTRA HD" if args.tag.upper() == "4K" else "", anchor="right")
 
     image = base.convert("RGB")
     png_path = out_base.with_suffix(".png")

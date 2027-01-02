@@ -119,12 +119,54 @@ function buildDescription({ brief, provenance, channel }) {
   if (provenance.ambience?.files?.length) {
     lines.push(`Ambience: ${provenance.ambience.files.join(", ")} (Mixkit Sound Effects Free License).`);
   }
+  // Structured sections like the leading channels in this niche use. They give
+  // viewers a reason to stay and give YouTube clear, honest topics for search.
+  const highlights = Array.isArray(brief.highlights) ? brief.highlights.map(String).filter(Boolean) : [];
+  if (highlights.length) {
+    lines.push("What you will see:");
+    for (const item of highlights) lines.push(`• ${item}`);
+    lines.push("");
+  }
+  const bestFor = Array.isArray(brief.bestFor) ? brief.bestFor.map(String).filter(Boolean) : [];
+  if (bestFor.length) {
+    lines.push("Best for:");
+    for (const item of bestFor) lines.push(`• ${item}`);
+    lines.push("");
+  }
+  const viewingTips = Array.isArray(brief.viewingTips) ? brief.viewingTips.map(String).filter(Boolean) : [];
+  if (viewingTips.length) {
+    lines.push("Viewing tips:");
+    for (const item of viewingTips) lines.push(`• ${item}`);
+    lines.push("");
+  }
   lines.push("Edited, colour graded and scored for Drift Into Nature. Original sound design and opening titles.");
   lines.push("");
   lines.push("This film is a calm 4K screen experience. It contains no narration and no paid promotion.");
+  // Keyword line (only true words from our tag list, like the niche leaders do).
+  const keywords = limitTags([...(brief.tags ?? []), ...(channel.tags ?? [])]).join(", ");
+  if (keywords) lines.push("", keywords);
   const hashtags = [...new Set([...(brief.hashtags ?? []), ...(channel.hashtags ?? [])])];
   if (hashtags.length) lines.push("", hashtags.join(" "));
   return lines.join("\n").slice(0, 4900);
+}
+
+/** YouTube allows up to 500 characters of tags. Use up to 40 honest tags. */
+function limitTags(list, maxCount = 40, maxChars = 480) {
+  const out = [];
+  const seen = new Set();
+  let chars = 0;
+  for (const raw of list) {
+    const tag = String(raw ?? "").replace(/\s+/g, " ").trim();
+    if (!tag) continue;
+    const key = tag.toLowerCase();
+    if (seen.has(key)) continue;
+    const cost = tag.length + (out.length ? 1 : 0);
+    if (out.length >= maxCount || chars + cost > maxChars) continue;
+    seen.add(key);
+    out.push(tag);
+    chars += cost;
+  }
+  return out;
 }
 
 async function main(argv) {
@@ -152,7 +194,7 @@ async function main(argv) {
   const thumbFile = options.thumb ?? (await exists(path.join(dir, `${options.slug}-thumb-a.jpg`))) ? options.thumb ?? path.join(dir, `${options.slug}-thumb-a.jpg`) : null;
   const title = String(brief.uploadTitle ?? brief.headline).slice(0, 100);
   const description = buildDescription({ brief, provenance, channel });
-  const tags = [...new Set([...(brief.tags ?? []), ...(channel.tags ?? [])])].slice(0, 15);
+  const tags = limitTags([...(brief.tags ?? []), ...(channel.tags ?? [])]);
   const privacyStatus = publishAt ? "private" : options.privacy;
   const dryRun = !options.live || env.NATURE_LIVE !== "true";
   console.log(
