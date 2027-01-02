@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T12:03:30.446Z",
+  "generatedAt": "2027-01-02T09:58:55.201Z",
   "catalogNote": "Only tracks with an official source page, verified licence and local file hash are listed. BPM, key and instrumentation are null when not supplied. These tracks were downloaded manually from official Mixkit asset URLs; no automated catalogue harvesting occurred.",
   "tracks": [
     {
@@ -4383,6 +4383,617 @@
       "fileIntegrity": "verified",
       "downloadMethod": "official direct download from Mixkit genre listing",
       "notes": "Long-form ambient/cinematic bed. No BPM is supplied; no beat-synced editing."
+    },
+    {
+      "trackId": "incompetech-dreams-become-real",
+      "title": "Dreams Become Real",
+      "artist": "Kevin MacLeod",
+      "source": "Incompetech",
+      "sourceId": "dreams-become-real",
+      "sourcePage": "https://incompetech.com/music/royalty-free/music.html",
+      "downloadUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Dreams%20Become%20Real.mp3",
+      "localPath": "assets/music/incompetech/dreams-become-real.mp3",
+      "durationSeconds": 410,
+      "genre": "Ambient",
+      "moods": [
+        "calm",
+        "atmospheric",
+        "calming",
+        "somber"
+      ],
+      "feel": "Calming, Somber",
+      "description": "Beautiful dreamy piece that confuses times and spaces. You really just need to take a moment and listen to this one - because it is really cool. How cool? You should probably find out! There are a lot of extra synth things going on in it th",
+      "energy": "unknown",
+      "tempo": "unknown",
+      "bpm": 60,
+      "bpmSource": "Incompetech piece data",
+      "beatGridAvailable": false,
+      "instrumentation": [
+        "Piano",
+        "Synths"
+      ],
+      "instrumentationSource": "Incompetech piece data",
+      "license": {
+        "name": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "monetizedSocialUse": true,
+        "attributionRequired": true,
+        "editingAndSynchronization": true,
+        "externalVideoExport": true,
+        "platformRestricted": false,
+        "rightsProfile": "cross-platform",
+        "allowedDestinations": [
+          "tiktok",
+          "instagram",
+          "youtube",
+          "facebook"
+        ],
+        "restrictions": [
+          "Keep the credit line and licence link in the video description"
+        ]
+      },
+      "attributionText": "\"Dreams Become Real\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/",
+      "verificationDate": "2027-01-02",
+      "rightsStatus": "verified",
+      "rightsVerifiedBy": "official Incompetech piece data and CC BY 4.0 licence",
+      "sourceTermsCheckedAt": "2027-01-02",
+      "sha256": "a8ea5df5f969ed8d898af7fe07eb4712233f03e9d83f7ebcc88d1c851f3171b0",
+      "fileIntegrity": "verified",
+      "downloadMethod": "official direct download from Incompetech piece list",
+      "notes": "Calm ambient/cinematic bed. CC BY 4.0: the attributionText must stay in the video description."
+    },
+    {
+      "trackId": "incompetech-vibing-over-venus",
+      "title": "Vibing Over Venus",
+      "artist": "Kevin MacLeod",
+      "source": "Incompetech",
+      "sourceId": "vibing-over-venus",
+      "sourcePage": "https://incompetech.com/music/royalty-free/music.html",
+      "downloadUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Vibing%20Over%20Venus.mp3",
+      "localPath": "assets/music/incompetech/vibing-over-venus.mp3",
+      "durationSeconds": 411.06381,
+      "genre": "Ambient",
+      "moods": [
+        "calm",
+        "atmospheric",
+        "calming",
+        "grooving",
+        "relaxed"
+      ],
+      "feel": "Calming, Grooving, Relaxed",
+      "description": "It is relaxation hour here on Radio Kilimanjaro, the only all-live music, 24-hour frequency on your radio dial! Tonight is going to kick off with Alice Goodworth on her vibraphone, playing along to the famous Radio Kilimanjaro Automaton Ens",
+      "energy": "unknown",
+      "tempo": "unknown",
+      "bpm": 94,
+      "bpmSource": "Incompetech piece data",
+      "beatGridAvailable": false,
+      "instrumentation": [
+        "Vibraphone",
+        "Bass",
+        "Drum Kit",
+        "Percussion",
+        "Strings",
+        "Piano"
+      ],
+      "instrumentationSource": "Incompetech piece data",
+      "license": {
+        "name": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "monetizedSocialUse": true,
+        "attributionRequired": true,
+        "editingAndSynchronization": true,
+        "externalVideoExport": true,
+        "platformRestricted": false,
+        "rightsProfile": "cross-platform",
+        "allowedDestinations": [
+          "tiktok",
+          "instagram",
+          "youtube",
+          "facebook"
+        ],
+        "restrictions": [
+          "Keep the credit line and licence link in the video description"
+        ]
+      },
+      "attributionText": "\"Vibing Over Venus\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/",
+      "verificationDate": "2027-01-02",
+      "rightsStatus": "verified",
+      "rightsVerifiedBy": "official Incompetech piece data and CC BY 4.0 licence",
+      "sourceTermsCheckedAt": "2027-01-02",
+      "sha256": "48a4ceca61ec6e93a3634ddb4db31a45e9c2c36fd22716bde4badf6821593c6a",
+      "fileIntegrity": "verified",
+      "downloadMethod": "official direct download from Incompetech piece list",
+      "notes": "Calm ambient/cinematic bed. CC BY 4.0: the attributionText must stay in the video description."
+    },
+    {
+      "trackId": "incompetech-spirit-of-the-girl",
+      "title": "Spirit of the Girl",
+      "artist": "Kevin MacLeod",
+      "source": "Incompetech",
+      "sourceId": "spirit-of-the-girl",
+      "sourcePage": "https://incompetech.com/music/royalty-free/music.html",
+      "downloadUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Spirit%20of%20the%20Girl.mp3",
+      "localPath": "assets/music/incompetech/spirit-of-the-girl.mp3",
+      "durationSeconds": 413.333333,
+      "genre": "Ambient",
+      "moods": [
+        "calm",
+        "atmospheric",
+        "calming",
+        "grooving",
+        "mystical"
+      ],
+      "feel": "Calming, Grooving, Mystical",
+      "description": "There are 54 beads on a Buddhist prayer mala. These are used for counting recitations and chants. There are 54 beats per minute in this song. Coincidence? Sure is. What, you're going through an entire mala cycle in a minute? That's crazy ta",
+      "energy": "unknown",
+      "tempo": "unknown",
+      "bpm": 54,
+      "bpmSource": "Incompetech piece data",
+      "beatGridAvailable": false,
+      "instrumentation": [
+        "Drums",
+        "Bells"
+      ],
+      "instrumentationSource": "Incompetech piece data",
+      "license": {
+        "name": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "monetizedSocialUse": true,
+        "attributionRequired": true,
+        "editingAndSynchronization": true,
+        "externalVideoExport": true,
+        "platformRestricted": false,
+        "rightsProfile": "cross-platform",
+        "allowedDestinations": [
+          "tiktok",
+          "instagram",
+          "youtube",
+          "facebook"
+        ],
+        "restrictions": [
+          "Keep the credit line and licence link in the video description"
+        ]
+      },
+      "attributionText": "\"Spirit of the Girl\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/",
+      "verificationDate": "2027-01-02",
+      "rightsStatus": "verified",
+      "rightsVerifiedBy": "official Incompetech piece data and CC BY 4.0 licence",
+      "sourceTermsCheckedAt": "2027-01-02",
+      "sha256": "c8cd388d857c3d7bbf9c79eb9a6a50349d2019e037a74b07fc7b441aecf1024e",
+      "fileIntegrity": "verified",
+      "downloadMethod": "official direct download from Incompetech piece list",
+      "notes": "Calm ambient/cinematic bed. CC BY 4.0: the attributionText must stay in the video description."
+    },
+    {
+      "trackId": "incompetech-eastminster",
+      "title": "Eastminster",
+      "artist": "Kevin MacLeod",
+      "source": "Incompetech",
+      "sourceId": "eastminster",
+      "sourcePage": "https://incompetech.com/music/royalty-free/music.html",
+      "downloadUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Eastminster.mp3",
+      "localPath": "assets/music/incompetech/eastminster.mp3",
+      "durationSeconds": 405,
+      "genre": "Ambient",
+      "moods": [
+        "calm",
+        "atmospheric",
+        "calming",
+        "relaxed"
+      ],
+      "feel": "Calming, Relaxed",
+      "description": "The constant reverberating sound of rain and the perfect-fifth drone of the strings are calming, but have an air of suspense and tension about them, as if a drama is about to unfold. The koto plays a near continuous refrain, at times forcef",
+      "energy": "unknown",
+      "tempo": "unknown",
+      "bpm": 51,
+      "bpmSource": "Incompetech piece data",
+      "beatGridAvailable": false,
+      "instrumentation": [
+        "Plucked Strings",
+        "Synths"
+      ],
+      "instrumentationSource": "Incompetech piece data",
+      "license": {
+        "name": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "monetizedSocialUse": true,
+        "attributionRequired": true,
+        "editingAndSynchronization": true,
+        "externalVideoExport": true,
+        "platformRestricted": false,
+        "rightsProfile": "cross-platform",
+        "allowedDestinations": [
+          "tiktok",
+          "instagram",
+          "youtube",
+          "facebook"
+        ],
+        "restrictions": [
+          "Keep the credit line and licence link in the video description"
+        ]
+      },
+      "attributionText": "\"Eastminster\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/",
+      "verificationDate": "2027-01-02",
+      "rightsStatus": "verified",
+      "rightsVerifiedBy": "official Incompetech piece data and CC BY 4.0 licence",
+      "sourceTermsCheckedAt": "2027-01-02",
+      "sha256": "ef63babef67f8a86c112d76d931ff1ac7428661a59f8c2b4cc103a47c3716499",
+      "fileIntegrity": "verified",
+      "downloadMethod": "official direct download from Incompetech piece list",
+      "notes": "Calm ambient/cinematic bed. CC BY 4.0: the attributionText must stay in the video description."
+    },
+    {
+      "trackId": "incompetech-silver-flame",
+      "title": "Silver Flame",
+      "artist": "Kevin MacLeod",
+      "source": "Incompetech",
+      "sourceId": "silver-flame",
+      "sourcePage": "https://incompetech.com/music/royalty-free/music.html",
+      "downloadUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Silver%20Flame.mp3",
+      "localPath": "assets/music/incompetech/silver-flame.mp3",
+      "durationSeconds": 395.555556,
+      "genre": "Ambient",
+      "moods": [
+        "calm",
+        "atmospheric",
+        "calming",
+        "grooving",
+        "mystical"
+      ],
+      "feel": "Calming, Grooving, Mystical",
+      "description": "Life is the source of mystical potential. Or it isn't. One of the two. If I had to bet... I would probably ask what those words mean. Even 'life' isn't simple. I don't think I could recognize what the first living thing was. It is like maki",
+      "energy": "unknown",
+      "tempo": "unknown",
+      "bpm": 54,
+      "bpmSource": "Incompetech piece data",
+      "beatGridAvailable": false,
+      "instrumentation": [
+        "Marimba",
+        "Drums"
+      ],
+      "instrumentationSource": "Incompetech piece data",
+      "license": {
+        "name": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "monetizedSocialUse": true,
+        "attributionRequired": true,
+        "editingAndSynchronization": true,
+        "externalVideoExport": true,
+        "platformRestricted": false,
+        "rightsProfile": "cross-platform",
+        "allowedDestinations": [
+          "tiktok",
+          "instagram",
+          "youtube",
+          "facebook"
+        ],
+        "restrictions": [
+          "Keep the credit line and licence link in the video description"
+        ]
+      },
+      "attributionText": "\"Silver Flame\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/",
+      "verificationDate": "2027-01-02",
+      "rightsStatus": "verified",
+      "rightsVerifiedBy": "official Incompetech piece data and CC BY 4.0 licence",
+      "sourceTermsCheckedAt": "2027-01-02",
+      "sha256": "efb5dcb03ab755667307aaf9ac9180c09e9a5de9baf1725fba6256eb9617a231",
+      "fileIntegrity": "verified",
+      "downloadMethod": "official direct download from Incompetech piece list",
+      "notes": "Calm ambient/cinematic bed. CC BY 4.0: the attributionText must stay in the video description."
+    },
+    {
+      "trackId": "incompetech-river-fire",
+      "title": "River Fire",
+      "artist": "Kevin MacLeod",
+      "source": "Incompetech",
+      "sourceId": "river-fire",
+      "sourcePage": "https://incompetech.com/music/royalty-free/music.html",
+      "downloadUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/River%20Fire.mp3",
+      "localPath": "assets/music/incompetech/river-fire.mp3",
+      "durationSeconds": 400,
+      "genre": "Ambient",
+      "moods": [
+        "calm",
+        "atmospheric",
+        "calming",
+        "grooving",
+        "mystical"
+      ],
+      "feel": "Calming, Grooving, Mystical",
+      "description": "This piece has 54 beats each minute. At Angkor Wat, a Hindu temple carving has 54 gods in opposition to 54 demons, and in their struggle they create immortality. Mystics (or mathematicians... whatever) in Ancient Greece knew of the prime fa",
+      "energy": "unknown",
+      "tempo": "unknown",
+      "bpm": 54,
+      "bpmSource": "Incompetech piece data",
+      "beatGridAvailable": false,
+      "instrumentation": [
+        "Drums",
+        "Hang Drum",
+        "Bells",
+        "Flute"
+      ],
+      "instrumentationSource": "Incompetech piece data",
+      "license": {
+        "name": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "monetizedSocialUse": true,
+        "attributionRequired": true,
+        "editingAndSynchronization": true,
+        "externalVideoExport": true,
+        "platformRestricted": false,
+        "rightsProfile": "cross-platform",
+        "allowedDestinations": [
+          "tiktok",
+          "instagram",
+          "youtube",
+          "facebook"
+        ],
+        "restrictions": [
+          "Keep the credit line and licence link in the video description"
+        ]
+      },
+      "attributionText": "\"River Fire\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/",
+      "verificationDate": "2027-01-02",
+      "rightsStatus": "verified",
+      "rightsVerifiedBy": "official Incompetech piece data and CC BY 4.0 licence",
+      "sourceTermsCheckedAt": "2027-01-02",
+      "sha256": "144bee0ef41d730a5dfcef7f2499321f14c39681274054e6183d5884fb4d6b95",
+      "fileIntegrity": "verified",
+      "downloadMethod": "official direct download from Incompetech piece list",
+      "notes": "Calm ambient/cinematic bed. CC BY 4.0: the attributionText must stay in the video description."
+    },
+    {
+      "trackId": "incompetech-parting-of-the-ways-part-2",
+      "title": "Parting of the Ways - Part 2",
+      "artist": "Kevin MacLeod",
+      "source": "Incompetech",
+      "sourceId": "parting-of-the-ways-part-2",
+      "sourcePage": "https://incompetech.com/music/royalty-free/music.html",
+      "downloadUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Parting%20of%20the%20Ways%20-%20Part%202.mp3",
+      "localPath": "assets/music/incompetech/parting-of-the-ways-part-2.mp3",
+      "durationSeconds": 398.393469,
+      "genre": "Ambient",
+      "moods": [
+        "calm",
+        "atmospheric",
+        "relaxed",
+        "calming"
+      ],
+      "feel": "Relaxed, Calming",
+      "description": "Impromptu in A Minor. Extreme dynamics may make this piece challenging to incorporate into projects.",
+      "energy": "unknown",
+      "tempo": "unknown",
+      "bpm": null,
+      "bpmSource": null,
+      "beatGridAvailable": false,
+      "instrumentation": [
+        "Piano"
+      ],
+      "instrumentationSource": "Incompetech piece data",
+      "license": {
+        "name": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "monetizedSocialUse": true,
+        "attributionRequired": true,
+        "editingAndSynchronization": true,
+        "externalVideoExport": true,
+        "platformRestricted": false,
+        "rightsProfile": "cross-platform",
+        "allowedDestinations": [
+          "tiktok",
+          "instagram",
+          "youtube",
+          "facebook"
+        ],
+        "restrictions": [
+          "Keep the credit line and licence link in the video description"
+        ]
+      },
+      "attributionText": "\"Parting of the Ways - Part 2\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/",
+      "verificationDate": "2027-01-02",
+      "rightsStatus": "verified",
+      "rightsVerifiedBy": "official Incompetech piece data and CC BY 4.0 licence",
+      "sourceTermsCheckedAt": "2027-01-02",
+      "sha256": "c3aaefe6f75021b9d4adfee92c1c204c0dbe1aacdda07303a8b93d433b397ea6",
+      "fileIntegrity": "verified",
+      "downloadMethod": "official direct download from Incompetech piece list",
+      "notes": "Calm ambient/cinematic bed. CC BY 4.0: the attributionText must stay in the video description."
+    },
+    {
+      "trackId": "incompetech-nightdreams",
+      "title": "Nightdreams",
+      "artist": "Kevin MacLeod",
+      "source": "Incompetech",
+      "sourceId": "nightdreams",
+      "sourcePage": "https://incompetech.com/music/royalty-free/music.html",
+      "downloadUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Nightdreams.mp3",
+      "localPath": "assets/music/incompetech/nightdreams.mp3",
+      "durationSeconds": 395.555556,
+      "genre": "Ambient",
+      "moods": [
+        "calm",
+        "atmospheric",
+        "calming",
+        "grooving",
+        "mystical"
+      ],
+      "feel": "Calming, Grooving, Mystical",
+      "description": "Are you still spending all of your money on shakra therapies that don't seem to work? Look no further - Nightdreams will do everything those therapies do and at a much lower cost! Presence is the truth of well-being. And no one can argue th",
+      "energy": "unknown",
+      "tempo": "unknown",
+      "bpm": 54,
+      "bpmSource": "Incompetech piece data",
+      "beatGridAvailable": false,
+      "instrumentation": [
+        "Drums",
+        "Hang Drum"
+      ],
+      "instrumentationSource": "Incompetech piece data",
+      "license": {
+        "name": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "monetizedSocialUse": true,
+        "attributionRequired": true,
+        "editingAndSynchronization": true,
+        "externalVideoExport": true,
+        "platformRestricted": false,
+        "rightsProfile": "cross-platform",
+        "allowedDestinations": [
+          "tiktok",
+          "instagram",
+          "youtube",
+          "facebook"
+        ],
+        "restrictions": [
+          "Keep the credit line and licence link in the video description"
+        ]
+      },
+      "attributionText": "\"Nightdreams\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/",
+      "verificationDate": "2027-01-02",
+      "rightsStatus": "verified",
+      "rightsVerifiedBy": "official Incompetech piece data and CC BY 4.0 licence",
+      "sourceTermsCheckedAt": "2027-01-02",
+      "sha256": "728939b60b59e21698f7b02be90f75b0b1fbce7eff3fb6fef67651ea3f7bc34f",
+      "fileIntegrity": "verified",
+      "downloadMethod": "official direct download from Incompetech piece list",
+      "notes": "Calm ambient/cinematic bed. CC BY 4.0: the attributionText must stay in the video description."
+    },
+    {
+      "trackId": "incompetech-devonshire-waltz-andante",
+      "title": "Devonshire Waltz Andante",
+      "artist": "Kevin MacLeod",
+      "source": "Incompetech",
+      "sourceId": "devonshire-waltz-andante",
+      "sourcePage": "https://incompetech.com/music/royalty-free/music.html",
+      "downloadUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Devonshire%20Waltz%20Andante.mp3",
+      "localPath": "assets/music/incompetech/devonshire-waltz-andante.mp3",
+      "durationSeconds": 388.035714,
+      "genre": "Ambient",
+      "moods": [
+        "calm",
+        "atmospheric",
+        "relaxed",
+        "calming",
+        "grooving"
+      ],
+      "feel": "Relaxed, Calming, Grooving",
+      "description": "This is more for practicing dance than anything else. There are occasional bits with wind instruments to break it up a bit.   Available in three tempos: 84, 93, and 104.",
+      "energy": "unknown",
+      "tempo": "unknown",
+      "bpm": 84,
+      "bpmSource": "Incompetech piece data",
+      "beatGridAvailable": false,
+      "instrumentation": [
+        "Piano",
+        "Bass",
+        "Strings",
+        "French Horn",
+        "Trumpet",
+        "Flutes",
+        "Clarinets",
+        "Drum Kit"
+      ],
+      "instrumentationSource": "Incompetech piece data",
+      "license": {
+        "name": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "monetizedSocialUse": true,
+        "attributionRequired": true,
+        "editingAndSynchronization": true,
+        "externalVideoExport": true,
+        "platformRestricted": false,
+        "rightsProfile": "cross-platform",
+        "allowedDestinations": [
+          "tiktok",
+          "instagram",
+          "youtube",
+          "facebook"
+        ],
+        "restrictions": [
+          "Keep the credit line and licence link in the video description"
+        ]
+      },
+      "attributionText": "\"Devonshire Waltz Andante\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/",
+      "verificationDate": "2027-01-02",
+      "rightsStatus": "verified",
+      "rightsVerifiedBy": "official Incompetech piece data and CC BY 4.0 licence",
+      "sourceTermsCheckedAt": "2027-01-02",
+      "sha256": "589c04c03bf467fc365165745a406d9c09061576825a603c656005948bcc53a5",
+      "fileIntegrity": "verified",
+      "downloadMethod": "official direct download from Incompetech piece list",
+      "notes": "Calm ambient/cinematic bed. CC BY 4.0: the attributionText must stay in the video description."
+    },
+    {
+      "trackId": "incompetech-jellyfish-in-space",
+      "title": "Jellyfish in Space",
+      "artist": "Kevin MacLeod",
+      "source": "Incompetech",
+      "sourceId": "jellyfish-in-space",
+      "sourcePage": "https://incompetech.com/music/royalty-free/music.html",
+      "downloadUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Jellyfish%20in%20Space.mp3",
+      "localPath": "assets/music/incompetech/jellyfish-in-space.mp3",
+      "durationSeconds": 391.201156,
+      "genre": "Ambient",
+      "moods": [
+        "calm",
+        "atmospheric",
+        "relaxed",
+        "calming"
+      ],
+      "feel": "Relaxed, Calming",
+      "description": "This is somewhat relaxing, while still having some forward momentum. Kind of like sleeping on a train... or taking MBA classes. I like the spinney-sounding synths. The chorus effects give this piece a watery feel. Kind of like a shimmering ",
+      "energy": "unknown",
+      "tempo": "unknown",
+      "bpm": 100,
+      "bpmSource": "Incompetech piece data",
+      "beatGridAvailable": false,
+      "instrumentation": [
+        "Guitar",
+        "Ocarina",
+        "Electric Piano",
+        "Bass",
+        "Synths",
+        "Percussion"
+      ],
+      "instrumentationSource": "Incompetech piece data",
+      "license": {
+        "name": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "monetizedSocialUse": true,
+        "attributionRequired": true,
+        "editingAndSynchronization": true,
+        "externalVideoExport": true,
+        "platformRestricted": false,
+        "rightsProfile": "cross-platform",
+        "allowedDestinations": [
+          "tiktok",
+          "instagram",
+          "youtube",
+          "facebook"
+        ],
+        "restrictions": [
+          "Keep the credit line and licence link in the video description"
+        ]
+      },
+      "attributionText": "\"Jellyfish in Space\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/",
+      "verificationDate": "2027-01-02",
+      "rightsStatus": "verified",
+      "rightsVerifiedBy": "official Incompetech piece data and CC BY 4.0 licence",
+      "sourceTermsCheckedAt": "2027-01-02",
+      "sha256": "869dc137f5918da77944728d99d84b2597aeaafa25be5b45a7fd941c3e4b911c",
+      "fileIntegrity": "verified",
+      "downloadMethod": "official direct download from Incompetech piece list",
+      "notes": "Calm ambient/cinematic bed. CC BY 4.0: the attributionText must stay in the video description."
     }
   ]
 }

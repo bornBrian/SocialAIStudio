@@ -177,11 +177,20 @@ async function renderShot({ shot, index, clipInfo, brief, width, height, fps, se
   const sourceDuration = Math.max(2.5, Math.min(shot.duration * speed, clipInfo.duration - shot.at - 0.35));
   const outDuration = sourceDuration / speed;
   const useLut = brief.grade?.useLut === true && lutPath;
-  const headroom = brief.grade?.saturation ? `eq=contrast=${brief.grade.contrast ?? 1.06}:saturation=${brief.grade.saturation}:gamma=${brief.grade.gamma ?? 1.0}` : "null";
+  const eqParts = [
+    `contrast=${brief.grade.contrast ?? 1.06}`,
+    `saturation=${brief.grade.saturation ?? 1.06}`,
+    `gamma=${brief.grade.gamma ?? 1.0}`,
+  ];
+  if (brief.grade?.brightness !== undefined) eqParts.push(`brightness=${brief.grade.brightness}`);
+  const headroom = brief.grade?.saturation || brief.grade?.brightness !== undefined ? `eq=${eqParts.join(":")}` : "null";
+  // Night tint: cooler, darker shadows for rain and dusk films.
+  const tint = brief.grade?.tint === "night" ? "colorbalance=rs=-0.06:gs=-0.02:bs=0.08:rm=-0.04:bm=0.06:rh=-0.02:bh=0.03" : null;
   const vf = [
     motionFilter(shot.motion ?? "slow_zoom_in", width, height, fps, sourceDuration),
     speed < 0.999 ? slowMoFilter(speed, fps, brief.slowmo?.mode) : null,
     useLut ? `lut3d=file='${ffPath(lutPath)}'` : null,
+    tint,
     headroom,
     "format=yuv420p",
   ]
@@ -205,7 +214,7 @@ async function renderShot({ shot, index, clipInfo, brief, width, height, fps, se
   return { ...shot, duration: outDuration, segment: segFile, clipInfo, speed };
 }
 
-async function xfadeGroup({ shots, transition, groupFile, width, height, fps, lutPath, title, total, fadeOut, fadeIn = null, intermediate = true }) {
+async function xfadeGroup({ shots, transition, groupFile, width, height, fps, lutPath, title, total, fadeOut, fadeIn = null, intermediate = true, loop = false }) {
   const inputs = shots.flatMap((shot) => ["-i", shot.segment]);
   const parts = [];
   let prev = "[0:v]";
@@ -239,8 +248,8 @@ async function xfadeGroup({ shots, transition, groupFile, width, height, fps, lu
       );
     }
   }
-  if (fadeIn) tail.push(`fade=t=in:st=0:d=${Number(fadeIn).toFixed(2)}`);
-  if (fadeOut && total) tail.push(`fade=t=out:st=${Math.max(0, total - Number(fadeOut)).toFixed(2)}:d=${Number(fadeOut).toFixed(2)}`);
+  if (fadeIn && !loop) tail.push(`fade=t=in:st=0:d=${Number(fadeIn).toFixed(2)}`);
+  if (fadeOut && total && !loop) tail.push(`fade=t=out:st=${Math.max(0, total - Number(fadeOut)).toFixed(2)}:d=${Number(fadeOut).toFixed(2)}`);
   const outLabel = "[vout]";
   parts.push(`${prev}${tail.length ? `${tail.join(",")},` : ""}format=yuv420p${outLabel}`);
   const bitrate = intermediate ? "30M" : title?.bitrate ?? "20M";
@@ -335,9 +344,10 @@ async function main(argv) {
     for (let i = 0; i < rendered.length; i += groupSize) groupShots.push(rendered.slice(i, i + groupSize));
     const title = brief.openingTitle ?? { line1: brief.headline ?? "DRIFT INTO NATURE", line2: brief.tagline ?? "", seconds: 5, bitrate: brief.output?.videoBitrate ?? "20M" };
     title.bitrate = brief.output?.videoBitrate ?? "20M";
+    const loop = brief.loop === true;
     const titleFile = path.join(workDir, "video-final.mp4");
     if (groupShots.length === 1) {
-      await xfadeGroup({ shots: groupShots[0], transition, groupFile: titleFile, width, height, fps, lutPath, title, total, fadeOut: 2.0, intermediate: false });
+      await xfadeGroup({ shots: groupShots[0], transition, groupFile: titleFile, width, height, fps, lutPath, title, total, fadeOut: 2.0, intermediate: false, loop });
     } else {
       const groupFiles = groupShots.map((_, g) => path.join(groupDir, `group-${String(g + 1).padStart(2, "0")}.mp4`));
       const groupConcurrency = Math.max(1, Math.min(4, Number(process.env.PREMIUM_GROUP_CONCURRENCY) || 2));
@@ -355,8 +365,9 @@ async function main(argv) {
           title: g === 0 ? title : null,
           total: duration,
           fadeOut: g === groupShots.length - 1 ? 2.0 : 0.8,
-          fadeIn: g === 0 ? null : 0.8,
+          fadeIn: g === 0 ? 1.2 : 0.8,
           intermediate: true,
+          loop,
         });
         done += 1;
         console.log(`  group ${g + 1}/${groupShots.length} combined (${duration.toFixed(1)}s, ${done}/${groupShots.length} done)`);
@@ -394,17 +405,20 @@ async function main(argv) {
     const ambienceVol = Number(brief.ambience?.volume ?? 0.14);
     const swellPath = path.join(ROOT, brief.sfx?.swell ?? "assets/sfx/finance/whoosh.wav");
     const swellVol = Number(brief.sfx?.volume ?? 0.02);
-    const useSwell = (await exists(swellPath)) && rendered.length > 1 && swellVol > 0;
+    const useSwell = (await exists(swellPath)) && rendered.length > 1 && swellVol > 0 && brief.loop !== true;
     const inputs = ["-stream_loop", "-1", "-i", musicFile];
     for (const file of existingAmbience) inputs.push("-stream_loop", "-1", "-i", file);
     const filterParts = [];
     let labelIndex = existingAmbience.length + 1;
     const mixLabels = [];
-    filterParts.push(`[0:a]aresample=48000,aformat=channel_layouts=stereo,atrim=duration=${total.toFixed(3)},asetpts=PTS-STARTPTS,volume=${musicVol},afade=t=in:st=0:d=2.5,afade=t=out:st=${Math.max(0, total - 3.5).toFixed(2)}:d=3.5[music]`);
+    const loopAudio = brief.loop === true;
+    const musicFades = loopAudio ? "" : `,afade=t=in:st=0:d=2.5,afade=t=out:st=${Math.max(0, total - 3.5).toFixed(2)}:d=3.5`;
+    filterParts.push(`[0:a]aresample=48000,aformat=channel_layouts=stereo,atrim=duration=${total.toFixed(3)},asetpts=PTS-STARTPTS,volume=${musicVol}${musicFades}[music]`);
     mixLabels.push("[music]");
     existingAmbience.forEach((file, index) => {
       const perVol = ambienceVol / Math.sqrt(existingAmbience.length);
-      filterParts.push(`[${index + 1}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=duration=${total.toFixed(3)},asetpts=PTS-STARTPTS,volume=${perVol.toFixed(4)},afade=t=in:st=0:d=2,afade=t=out:st=${Math.max(0, total - 3).toFixed(2)}:d=3[amb${index}]`);
+      const ambFades = loopAudio ? "" : `,afade=t=in:st=0:d=2,afade=t=out:st=${Math.max(0, total - 3).toFixed(2)}:d=3`;
+      filterParts.push(`[${index + 1}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=duration=${total.toFixed(3)},asetpts=PTS-STARTPTS,volume=${perVol.toFixed(4)}${ambFades}[amb${index}]`);
       mixLabels.push(`[amb${index}]`);
     });
     if (useSwell) {
@@ -423,7 +437,14 @@ async function main(argv) {
     const mix = await run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", ...inputs, "-filter_complex", filterParts.join(";"), "-map", "[aout]", "-t", total.toFixed(3), "-ar", "48000", "-c:a", "pcm_s16le", finalAudio]);
     if (mix.code !== 0) throw new Error(`Audio mix failed: ${mix.stderr.slice(-400)}`);
     console.log(`  audio mixed: music ${track.title}, ${existingAmbience.length} ambience layer(s), ${useSwell ? rendered.length - 1 : 0} swells`);
-    brief._music = { trackId: track.trackId, title: track.title, artist: track.artist, license: track.license?.name ?? track.license ?? null, volume: musicVol };
+    brief._music = {
+      trackId: track.trackId, title: track.title, artist: track.artist,
+      source: track.source ?? null,
+      license: track.license?.name ?? track.license ?? null,
+      licenseUrl: track.license?.url ?? null,
+      attributionText: track.attributionText ?? null,
+      volume: musicVol,
+    };
     brief._ambience = existingAmbience.map((f) => path.basename(f));
   }
 

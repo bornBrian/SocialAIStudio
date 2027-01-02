@@ -48,6 +48,14 @@ function parseArgs(argv) {
     playlist: null,
     categoryId: "15",
     pollSeconds: 30,
+    // "day" keeps the original state keys. Other slots (e.g. "rain") get
+    // their own reusable stream and broadcast record in data/nature/live-state.json,
+    // so the day live and the night rain live never fight over one stream key.
+    slot: "day",
+    // Chain window: starts at this UTC hour and lasts this many hours.
+    // Defaults keep the old behavior (16:00 UTC for 24 hours).
+    windowStartHour: null,
+    windowHours: null,
   };
   for (let i = 2; i < argv.length; i += 1) {
     const key = argv[i];
@@ -55,6 +63,9 @@ function parseArgs(argv) {
     else if (key === "--live") options.live = true;
     else if (key === "--dry-run") options.live = false;
     else if (key === "--chain") options.chain = true;
+    else if (key === "--slot") options.slot = String(argv[++i] ?? "day").replace(/[^a-z0-9-]/gi, "").toLowerCase() || "day";
+    else if (key === "--window-start-hour") options.windowStartHour = Math.max(0, Math.min(23, Number(argv[++i])));
+    else if (key === "--window-hours") options.windowHours = Math.max(0.1, Number(argv[++i]) || 24);
     else if (key === "--hours") options.hours = Number(argv[++i]) || 6;
     else if (key === "--title") options.title = String(argv[++i] ?? "").slice(0, 100);
     else if (key === "--description") options.description = String(argv[++i] ?? "");
@@ -190,22 +201,48 @@ async function writeLiveState(state) {
   await writeFile(LIVE_STATE_FILE, `${JSON.stringify(state, null, 2)}\n`, "utf8");
 }
 
-/** The 24h window starts at 16:00 UTC (19:00 EAT) and ends 24 hours later. */
-function chainWindow(now = Date.now()) {
+/**
+ * The chain window starts at startHour UTC and lasts windowHours. The defaults
+ * keep the old 24h day window (16:00 UTC to 16:00 UTC). A window under 12
+ * hours matters: YouTube keeps the full public replay (VOD) of a live stream
+ * only when the broadcast is shorter than 12 hours.
+ */
+function chainWindow(now = Date.now(), startHour = 16, windowHours = 24) {
   const start = new Date(now);
-  start.setUTCHours(16, 0, 0, 0);
+  start.setUTCHours(startHour, 0, 0, 0);
   if (start.getTime() > now) start.setUTCDate(start.getUTCDate() - 1);
-  return { start, end: new Date(start.getTime() + 24 * 3600_000) };
+  return { start, end: new Date(start.getTime() + windowHours * 3600_000) };
 }
 
-async function ensureReusableStream(token, title) {
+// YouTube keeps a full replay only for live streams under 12 hours.
+const MAX_REPLAY_HOURS = 11.5;
+
+/** Slot view of live-state: "day" uses the original top-level keys. */
+function slotView(state, slot) {
+  if (slot === "day") return state;
+  state.slots ??= {};
+  state.slots[slot] ??= { reusableStreamId: null, activeBroadcast: null };
+  return state.slots[slot];
+}
+
+async function saveSlot(slot, patch) {
   const state = await readLiveState();
-  if (state.reusableStreamId) {
-    const found = await api(token, "GET", `${LIVE_API}/liveStreams?part=id,status,cdn&id=${encodeURIComponent(state.reusableStreamId)}`);
-    if (found.ok && found.payload?.items?.[0]?.id) return { id: state.reusableStreamId, created: false };
+  const view = slotView(state, slot);
+  Object.assign(view, patch);
+  state.updatedAt = new Date().toISOString();
+  await writeLiveState(state);
+  return state;
+}
+
+async function ensureReusableStream(token, title, slot = "day") {
+  const state = await readLiveState();
+  const view = slotView(state, slot);
+  if (view.reusableStreamId) {
+    const found = await api(token, "GET", `${LIVE_API}/liveStreams?part=id,status,cdn&id=${encodeURIComponent(view.reusableStreamId)}`);
+    if (found.ok && found.payload?.items?.[0]?.id) return { id: view.reusableStreamId, created: false };
   }
   const body = {
-    snippet: { title: "Drift Into Nature — 4K cloud stream" },
+    snippet: { title: slot === "day" ? "Drift Into Nature — 4K cloud stream" : `Drift Into Nature — 4K ${slot} stream` },
     cdn: { frameRate: "30fps", resolution: "2160p", ingestionType: "rtmp" },
     contentDetails: { isReusable: true },
   };
@@ -221,9 +258,25 @@ async function ensureReusableStream(token, title) {
     throw new Error(explainLiveError(inserted) ?? `Could not create a YouTube live stream: ${errorText(inserted)}`);
   }
   const id = inserted.payload.id;
-  await mkdir(path.dirname(LIVE_STATE_FILE), { recursive: true });
-  await writeFile(LIVE_STATE_FILE, `${JSON.stringify({ ...state, reusableStreamId: id, updatedAt: new Date().toISOString() }, null, 2)}\n`, "utf8");
+  await saveSlot(slot, { reusableStreamId: id });
   return { id, created: true };
+}
+
+/** Close broadcasts left open on this stream, or on any slot, before streaming. */
+async function closeStaleBroadcasts(token, streamId, keepId = null) {
+  try {
+    const others = await api(token, "GET", `${RUNTIME_API}?part=id,status,contentDetails&mine=true&broadcastType=all&maxResults=50`);
+    for (const item of others.payload?.items ?? []) {
+      if (!item?.id || item.id === keepId) continue;
+      const lifecycle = item.status?.lifeCycleStatus;
+      if (!["created", "ready", "live", "testing"].includes(lifecycle)) continue;
+      if (item.contentDetails?.boundStreamId !== streamId) continue;
+      await api(token, "POST", `${RUNTIME_API}/transition?part=status&broadcastStatus=complete&id=${encodeURIComponent(item.id)}`).catch(() => {});
+      console.log(`Closed stale broadcast ${item.id} (${lifecycle}) bound to the same stream.`);
+    }
+  } catch {
+    // Best effort; the stream attempt below still reports its own result.
+  }
 }
 
 function broadcastBody({ title, description, privacy, categoryId, autoStop = true }) {
@@ -355,13 +408,21 @@ async function main(argv) {
   const liveGate = env.NATURE_LIVE === "true";
   const live = options.live && liveGate;
   const hours = Math.max(0.1, Number(options.hours) || 6);
-  const window = options.chain ? chainWindow() : null;
+  const window = options.chain ? chainWindow(Date.now(), options.windowStartHour ?? 16, options.windowHours ?? 24) : null;
+  if (window && (window.end.getTime() - window.start.getTime()) >= 12 * 3600_000) {
+    console.log("Note: this chain window is 12 hours or longer. YouTube will not keep the full public replay for a stream that long; use a window under 12 hours when the replay matters.");
+  }
+  if (!window && hours > MAX_REPLAY_HOURS) {
+    console.log(`Clamping --hours from ${hours} to ${MAX_REPLAY_HOURS} so YouTube keeps the full public replay (VOD).`);
+  }
+  const effectiveHours = window ? hours : Math.min(hours, MAX_REPLAY_HOURS);
   const plan = {
     mode: live ? "live" : "dry-run",
     liveGate,
+    slot: options.slot,
     chain: options.chain,
     window: window ? { start: window.start.toISOString(), end: window.end.toISOString() } : null,
-    hours,
+    hours: effectiveHours,
     endsAt: new Date(Math.min(Date.now() + hours * 3600_000, window ? window.end.getTime() : Infinity)).toISOString(),
     title: options.title,
     privacy: options.privacy,
@@ -384,33 +445,35 @@ async function main(argv) {
     throw new Error(explainLiveError(precheck) ?? `YouTube Live is not ready: ${errorText(precheck)}`);
   }
 
-  const stream = await ensureReusableStream(tokenHolder.accessToken, options.title);
+  const stream = await ensureReusableStream(tokenHolder.accessToken, options.title, options.slot);
   const streamInfo = await api(tokenHolder.accessToken, "GET", `${LIVE_API}/liveStreams?part=id,cdn,status&id=${encodeURIComponent(stream.id)}`);
   const ingestion = streamInfo.payload?.items?.[0]?.cdn?.ingestionInfo ?? null;
   if (!ingestion?.ingestionAddress || !ingestion?.streamName) {
     throw new Error("YouTube did not return an RTMP ingestion address for the stream.");
   }
 
-  // Chain mode: one broadcast lives for the whole 24h window (16:00 to 16:00
-  // UTC). The first cloud block creates it; later blocks reconnect to the same
-  // stream key and continue it, so viewers keep one watch page all day.
+  // Chain mode: one broadcast lives for the whole window (for example 16:00 to
+  // 22:00 UTC, or the 11 hour rain window from 22:00 to 09:00 UTC). The first
+  // cloud block creates it; later blocks reconnect to the same stream key and
+  // continue it, so viewers keep one watch page for the whole window.
   const liveState = await readLiveState();
+  const active = slotView(liveState, options.slot).activeBroadcast ?? null;
   let broadcastId = null;
   let resumed = false;
   let streamTitle = options.title;
-  if (window && liveState.activeBroadcast?.id && liveState.activeBroadcast.windowEnd === window.end.toISOString()) {
-    const current = await pollBroadcast(tokenHolder, creds, liveState.activeBroadcast.id);
+  if (window && active?.id && active.windowEnd === window.end.toISOString()) {
+    const current = await pollBroadcast(tokenHolder, creds, active.id);
     if (current.ok && ["created", "ready", "live", "testing"].includes(current.status)) {
-      broadcastId = liveState.activeBroadcast.id;
+      broadcastId = active.id;
       resumed = true;
-      streamTitle = liveState.activeBroadcast.title || options.title;
-      console.log(`Continuing the 24h broadcast: https://www.youtube.com/watch?v=${broadcastId} (status ${current.status})`);
+      streamTitle = active.title || options.title;
+      console.log(`Continuing the broadcast: https://www.youtube.com/watch?v=${broadcastId} (status ${current.status})`);
     }
   }
-  if (liveState.activeBroadcast?.id && liveState.activeBroadcast.id !== broadcastId) {
-    const old = await pollBroadcast(tokenHolder, creds, liveState.activeBroadcast.id);
+  if (active?.id && active.id !== broadcastId) {
+    const old = await pollBroadcast(tokenHolder, creds, active.id);
     if (old.ok && old.status && !["complete", "revoked"].includes(old.status)) {
-      await api(tokenHolder.accessToken, "POST", `${RUNTIME_API}/transition?part=status&broadcastStatus=complete&id=${encodeURIComponent(liveState.activeBroadcast.id)}`).catch(() => {});
+      await api(tokenHolder.accessToken, "POST", `${RUNTIME_API}/transition?part=status&broadcastStatus=complete&id=${encodeURIComponent(active.id)}`).catch(() => {});
     }
   }
 
@@ -444,23 +507,10 @@ async function main(argv) {
   // A broadcast left in created/ready/testing on the same reusable stream keeps
   // the YouTube RTMP ingestion attached to it, so a new broadcast never flips
   // to live. Close any leftovers before streaming.
-  try {
-    const others = await api(tokenHolder.accessToken, "GET", `${RUNTIME_API}?part=id,status,contentDetails&mine=true&broadcastType=all&maxResults=50`);
-    for (const item of others.payload?.items ?? []) {
-      if (!item?.id || item.id === broadcastId) continue;
-      const lifecycle = item.status?.lifeCycleStatus;
-      if (!["created", "ready", "live", "testing"].includes(lifecycle)) continue;
-      if (item.contentDetails?.boundStreamId !== stream.id) continue;
-      await api(tokenHolder.accessToken, "POST", `${RUNTIME_API}/transition?part=status&broadcastStatus=complete&id=${encodeURIComponent(item.id)}`).catch(() => {});
-      console.log(`Closed stale broadcast ${item.id} (${lifecycle}) bound to the same stream.`);
-    }
-  } catch {
-    // Best effort; the stream attempt below still reports its own result.
-  }
+  await closeStaleBroadcasts(tokenHolder.accessToken, stream.id, broadcastId);
 
   if (window) {
-    await writeLiveState({
-      ...liveState,
+    await saveSlot(options.slot, {
       reusableStreamId: stream.id,
       activeBroadcast: {
         id: broadcastId,
@@ -478,7 +528,7 @@ async function main(argv) {
   const listFile = path.join(workDir, `playlist-${broadcastId}.txt`);
   await concatList(films, listFile);
   const startedAt = Date.now();
-  const endAt = window ? Math.min(startedAt + hours * 3600_000, window.end.getTime()) : startedAt + hours * 3600_000;
+  const endAt = window ? Math.min(startedAt + effectiveHours * 3600_000, window.end.getTime()) : startedAt + effectiveHours * 3600_000;
   const ffmpeg = startFfmpeg({ listFile, rtmpUrl: ingestion.ingestionAddress, streamKey: ingestion.streamName });
 
   let liveSeen = false;
@@ -551,11 +601,13 @@ async function main(argv) {
     // The report still records the stream attempt.
   }
 
-  // Clear the 24h state after the window ends so the next window starts fresh.
+  // Clear the slot state after the window ends so the next window starts fresh.
   if (window && windowDone) {
     try {
       const latest = await readLiveState();
-      if (latest.activeBroadcast?.id === broadcastId) await writeLiveState({ ...latest, activeBroadcast: null });
+      if (slotView(latest, options.slot).activeBroadcast?.id === broadcastId) {
+        await saveSlot(options.slot, { activeBroadcast: null });
+      }
     } catch {
       // The next block still checks the broadcast status before it resumes.
     }
@@ -574,6 +626,7 @@ async function main(argv) {
     endReason,
     failure,
     chain: Boolean(options.chain),
+    slot: options.slot,
     resumed,
     handover,
     windowStart: window ? window.start.toISOString() : null,

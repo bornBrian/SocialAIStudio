@@ -69,9 +69,30 @@ function scheduleTime(value) {
   return new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
 }
 
+function chapterStamp(seconds) {
+  const s = Math.max(0, Math.floor(Number(seconds) || 0));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}` : `${m}:${String(sec).padStart(2, "0")}`;
+}
+
 function buildDescription({ brief, provenance, channel }) {
   const lines = [String(brief.description ?? "").trim(), ""];
   const shots = provenance.shots ?? [];
+  // Timestamps help viewers jump to a scene and help YouTube understand the film
+  // (the leading channels in this niche publish a timestamp list too).
+  if (shots.length >= 3) {
+    lines.push("Timestamps:");
+    let lastLabel = "";
+    for (const shot of shots) {
+      const label = String(shot.title ?? "Scene").replace(/\s+/g, " ").trim().slice(0, 70) || "Scene";
+      if (label === lastLabel) continue;
+      lastLabel = label;
+      lines.push(`${chapterStamp(shot.startSeconds)} ${label}`);
+    }
+    lines.push("");
+  }
   const credits = [];
   const seen = new Set();
   for (const shot of shots) {
@@ -87,7 +108,13 @@ function buildDescription({ brief, provenance, channel }) {
     lines.push("");
   }
   if (provenance.music) {
-    lines.push(`Music: "${provenance.music.title}" by ${provenance.music.artist} (Mixkit Free License).`);
+    const m = provenance.music;
+    if (m.attributionText) {
+      // CC BY tracks need the artist credit line and the licence link.
+      lines.push(`Music: ${String(m.attributionText).replace(/\n+/g, " ").trim()}`);
+    } else {
+      lines.push(`Music: "${m.title}" by ${m.artist} (${m.license ?? "free licence"}).`);
+    }
   }
   if (provenance.ambience?.files?.length) {
     lines.push(`Ambience: ${provenance.ambience.files.join(", ")} (Mixkit Sound Effects Free License).`);

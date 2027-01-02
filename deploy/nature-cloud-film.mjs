@@ -52,54 +52,78 @@ const COUNTRY_DIR = path.join(ROOT, "assets", "footage", "nature-country");
 const COUNTRY_SOURCES = path.join(COUNTRY_DIR, "sources.json");
 const PEXELS_WEB_KEY = "H2jk9uKnhRmL6WPwh89zBezWvr";
 
+// Animals and birds: the leaders in this niche show clean, sharp wildlife focus.
+const WILDLIFE_RE = /eagle|bird|bear|deer|fox|wolf|moose|elk|ibex|puffin|whale|seal|otter|lynx|reindeer|goat|marmot|kea|parrot|animal|wildlife|stag|swan|duck|fish/i;
 // One country per film. The next country is the one with the fewest films so far.
+// Bird, animal and landmark searches come first so each film shows real places
+// (not only generic aerial stock) and has clear wildlife shots for thumbnails.
 const COUNTRY_THEMES = [
   {
     key: "norway", name: "Norway",
-    queries: ["norway fjord", "lofoten norway", "geiranger", "trolltunga", "norway waterfall", "norway aerial", "norway mountain road", "norway coast", "senja norway", "reine lofoten"],
-    labels: [[/fjord/i, "Fjords"], [/lofoten/i, "Lofoten"], [/waterfall|falls/i, "Waterfalls"], [/aurora|northern lights/i, "Northern Lights"], [/snow|winter|ice/i, "Snow"], [/coast|sea|ocean|beach|shore/i, "Coast"], [/mountain|peak|alps|cliff/i, "Mountains"], [/lake/i, "Lakes"], [/road|bridge|drive/i, "Scenic Roads"], [/forest|tree|wood/i, "Forests"], [/sunset|sunrise|sun light|golden/i, "Sunsets"], [/valley|meadow|green/i, "Valleys"]],
+    queries: ["norway wildlife", "norway eagle", "norway reindeer", "norway fjord", "lofoten norway", "geiranger", "trolltunga", "norway waterfall", "norway aerial", "norway mountain road", "norway coast", "senja norway", "reine lofoten"],
+    labels: [[/fjord/i, "Fjords"], [/lofoten/i, "Lofoten"], [/waterfall|falls/i, "Waterfalls"], [/aurora|northern lights/i, "Northern Lights"], [/snow|winter|ice/i, "Snow"], [/coast|sea|ocean|beach|shore/i, "Coast"], [/mountain|peak|alps|cliff/i, "Mountains"], [/lake/i, "Lakes"], [/road|bridge|drive/i, "Scenic Roads"], [/forest|tree|wood/i, "Forests"], [/sunset|sunrise|sun light|golden/i, "Sunsets"], [/valley|meadow|green/i, "Valleys"], [WILDLIFE_RE, "Wildlife"]],
   },
   {
     key: "switzerland", name: "Switzerland",
-    queries: ["switzerland alps", "swiss mountain lake", "lauterbrunnen", "zermatt matterhorn", "grindelwald", "interlaken", "swiss waterfall", "switzerland aerial", "swiss valley", "lake lucerne"],
-    labels: [[/waterfall|falls/i, "Waterfalls"], [/matterhorn|peak|summit/i, "Alpine Peaks"], [/alps|mountain/i, "Alps"], [/lake/i, "Lakes"], [/village|chalet|cabin|church|town/i, "Alpine Villages"], [/valley|meadow/i, "Valleys"], [/train|rail|bridge/i, "Scenic Trains"], [/snow|winter|ice|glacier/i, "Snow"], [/forest|tree|wood/i, "Forests"], [/sunset|sunrise|golden/i, "Sunsets"]],
+    queries: ["swiss wildlife", "swiss ibex", "swiss alpine birds", "switzerland alps", "swiss mountain lake", "lauterbrunnen", "zermatt matterhorn", "grindelwald", "interlaken", "swiss waterfall", "switzerland aerial", "swiss valley", "lake lucerne"],
+    labels: [[/waterfall|falls/i, "Waterfalls"], [/matterhorn|peak|summit/i, "Alpine Peaks"], [/alps|mountain/i, "Alps"], [/lake/i, "Lakes"], [/village|chalet|cabin|church|town/i, "Alpine Villages"], [/valley|meadow/i, "Valleys"], [/train|rail|bridge/i, "Scenic Trains"], [/snow|winter|ice|glacier/i, "Snow"], [/forest|tree|wood/i, "Forests"], [/sunset|sunrise|golden/i, "Sunsets"], [WILDLIFE_RE, "Wildlife"]],
   },
   {
     key: "iceland", name: "Iceland",
-    queries: ["iceland waterfall", "iceland aerial", "iceland black sand beach", "iceland glacier", "iceland volcano", "iceland northern lights", "iceland coast", "iceland mountain", "iceland road"],
-    labels: [[/waterfall|falls/i, "Waterfalls"], [/glacier|ice cave|iceberg/i, "Glaciers"], [/volcano|lava|crater/i, "Volcanoes"], [/aurora|northern lights/i, "Northern Lights"], [/black sand|beach|coast|shore/i, "Black Beaches"], [/mountain|peak|cliff/i, "Mountains"], [/river|canyon|fissure/i, "Canyons"], [/snow|winter/i, "Snow"], [/road|bridge/i, "Scenic Roads"], [/sunset|sunrise|golden/i, "Sunsets"]],
+    queries: ["iceland puffin", "iceland seal", "iceland wildlife", "iceland waterfall", "iceland aerial", "iceland black sand beach", "iceland glacier", "iceland volcano", "iceland northern lights", "iceland coast", "iceland mountain", "iceland road"],
+    labels: [[/waterfall|falls/i, "Waterfalls"], [/glacier|ice cave|iceberg/i, "Glaciers"], [/volcano|lava|crater/i, "Volcanoes"], [/aurora|northern lights/i, "Northern Lights"], [/black sand|beach|coast|shore/i, "Black Beaches"], [/mountain|peak|cliff/i, "Mountains"], [/river|canyon|fissure/i, "Canyons"], [/snow|winter/i, "Snow"], [/road|bridge/i, "Scenic Roads"], [/sunset|sunrise|golden/i, "Sunsets"], [WILDLIFE_RE, "Wildlife"]],
   },
   {
     key: "new-zealand", name: "New Zealand",
-    queries: ["new zealand landscape", "milford sound", "queenstown new zealand", "new zealand waterfall", "new zealand aerial", "mount cook", "new zealand coast", "fiordland", "wanaka"],
-    labels: [[/fjord|fiord|milford|sound/i, "Fiords"], [/waterfall|falls/i, "Waterfalls"], [/mountain|peak|alps|mount cook/i, "Mountains"], [/lake/i, "Lakes"], [/beach|coast|shore/i, "Coast"], [/valley|meadow|hill/i, "Valleys"], [/forest|tree|wood/i, "Forests"], [/snow|winter/i, "Snow"], [/sunset|sunrise|golden/i, "Sunsets"]],
+    queries: ["new zealand wildlife", "new zealand kea bird", "new zealand seal", "new zealand landscape", "milford sound", "queenstown new zealand", "new zealand waterfall", "new zealand aerial", "mount cook", "new zealand coast", "fiordland", "wanaka"],
+    labels: [[/fjord|fiord|milford|sound/i, "Fiords"], [/waterfall|falls/i, "Waterfalls"], [/mountain|peak|alps|mount cook/i, "Mountains"], [/lake/i, "Lakes"], [/beach|coast|shore/i, "Coast"], [/valley|meadow|hill/i, "Valleys"], [/forest|tree|wood/i, "Forests"], [/snow|winter/i, "Snow"], [/sunset|sunrise|golden/i, "Sunsets"], [WILDLIFE_RE, "Wildlife"]],
   },
   {
     key: "scotland", name: "Scotland",
-    queries: ["scottish highlands", "isle of skye", "scotland waterfall", "scotland loch", "scotland aerial", "glenfinnan", "scotland coast", "scotland mountains"],
-    labels: [[/highland|glen|moor/i, "Highlands"], [/waterfall|falls/i, "Waterfalls"], [/loch|lake/i, "Lochs"], [/castle|bridge|viaduct/i, "Castles"], [/mountain|peak|cliff|ben/i, "Mountains"], [/coast|sea|beach|shore/i, "Coast"], [/forest|tree|wood/i, "Forests"], [/mist|fog|cloud/i, "Mist"], [/sunset|sunrise|golden/i, "Sunsets"]],
+    queries: ["scotland red deer", "scotland eagle", "scotland wildlife", "scottish highlands", "isle of skye", "scotland waterfall", "scotland loch", "scotland aerial", "glenfinnan", "scotland coast", "scotland mountains"],
+    labels: [[/highland|glen|moor/i, "Highlands"], [/waterfall|falls/i, "Waterfalls"], [/loch|lake/i, "Lochs"], [/castle|bridge|viaduct/i, "Castles"], [/mountain|peak|cliff|ben/i, "Mountains"], [/coast|sea|beach|shore/i, "Coast"], [/forest|tree|wood/i, "Forests"], [/mist|fog|cloud/i, "Mist"], [/sunset|sunrise|golden/i, "Sunsets"], [WILDLIFE_RE, "Wildlife"]],
   },
   {
     key: "austria", name: "Austria",
-    queries: ["austrian alps", "hallstatt", "austria mountain lake", "tyrol austria", "austria waterfall", "austria aerial", "austria valley", "salzburg alps"],
-    labels: [[/waterfall|falls/i, "Waterfalls"], [/alps|mountain|peak/i, "Alps"], [/lake/i, "Lakes"], [/village|chalet|cabin|church|town/i, "Alpine Villages"], [/valley|meadow/i, "Valleys"], [/forest|tree|wood/i, "Forests"], [/snow|winter|glacier/i, "Snow"], [/sunset|sunrise|golden/i, "Sunsets"]],
+    queries: ["austria alpine ibex", "austria deer", "austria wildlife", "austrian alps", "hallstatt", "austria mountain lake", "tyrol austria", "austria waterfall", "austria aerial", "austria valley", "salzburg alps"],
+    labels: [[/waterfall|falls/i, "Waterfalls"], [/alps|mountain|peak/i, "Alps"], [/lake/i, "Lakes"], [/village|chalet|cabin|church|town/i, "Alpine Villages"], [/valley|meadow/i, "Valleys"], [/forest|tree|wood/i, "Forests"], [/snow|winter|glacier/i, "Snow"], [/sunset|sunrise|golden/i, "Sunsets"], [WILDLIFE_RE, "Wildlife"]],
   },
   {
     key: "italy", name: "Italy",
-    queries: ["dolomites italy", "lake como", "italian alps", "tuscany landscape", "amalfi coast", "italy waterfall", "dolomites aerial"],
-    labels: [[/dolomite|peak|mountain|alps/i, "Dolomites"], [/lake|como/i, "Lakes"], [/coast|sea|beach|amalfi|shore/i, "Coast"], [/tuscany|hill|valley|field|cypress/i, "Tuscany"], [/waterfall|falls/i, "Waterfalls"], [/village|town|church/i, "Villages"], [/forest|tree|wood/i, "Forests"], [/sunset|sunrise|golden/i, "Sunsets"]],
+    queries: ["italy wildlife", "dolomites wildlife", "italy birds", "dolomites italy", "lake como", "italian alps", "tuscany landscape", "amalfi coast", "italy waterfall", "dolomites aerial"],
+    labels: [[/dolomite|peak|mountain|alps/i, "Dolomites"], [/lake|como/i, "Lakes"], [/coast|sea|beach|amalfi|shore/i, "Coast"], [/tuscany|hill|valley|field|cypress/i, "Tuscany"], [/waterfall|falls/i, "Waterfalls"], [/village|town|church/i, "Villages"], [/forest|tree|wood/i, "Forests"], [/sunset|sunrise|golden/i, "Sunsets"], [WILDLIFE_RE, "Wildlife"]],
   },
   {
     key: "canada", name: "Canada",
-    queries: ["banff national park", "canadian rockies", "moraine lake", "lake louise", "canada waterfall", "canada aerial forest", "niagara falls", "canada lake"],
-    labels: [[/waterfall|falls|niagara/i, "Waterfalls"], [/rockies|mountain|peak/i, "Rocky Mountains"], [/lake|moraine|louise/i, "Lakes"], [/forest|tree|wood/i, "Forests"], [/river|creek/i, "Rivers"], [/snow|winter|glacier/i, "Snow"], [/coast|sea|shore/i, "Coast"], [/sunset|sunrise|golden/i, "Sunsets"]],
+    queries: ["canada wildlife", "canada bear", "canada eagle", "banff elk", "banff national park", "canadian rockies", "moraine lake", "lake louise", "canada waterfall", "canada aerial forest", "niagara falls", "canada lake"],
+    labels: [[/waterfall|falls|niagara/i, "Waterfalls"], [/rockies|mountain|peak/i, "Rocky Mountains"], [/lake|moraine|louise/i, "Lakes"], [/forest|tree|wood/i, "Forests"], [/river|creek/i, "Rivers"], [/snow|winter|glacier/i, "Snow"], [/coast|sea|shore/i, "Coast"], [/sunset|sunrise|golden/i, "Sunsets"], [WILDLIFE_RE, "Wildlife"]],
   },
   {
     key: "japan", name: "Japan",
-    queries: ["mount fuji", "japan nature", "japan forest", "japan waterfall", "japan autumn", "japan alps", "okinawa beach", "japan lake"],
-    labels: [[/fuji/i, "Mount Fuji"], [/autumn|maple|leaf|leaves/i, "Autumn Leaves"], [/waterfall|falls/i, "Waterfalls"], [/forest|bamboo|tree|wood/i, "Forests"], [/mountain|peak|alps/i, "Mountains"], [/lake/i, "Lakes"], [/beach|coast|sea|shore/i, "Coast"], [/village|temple|shrine|pagoda/i, "Villages"], [/snow|winter/i, "Snow"], [/sunset|sunrise|golden/i, "Sunsets"]],
+    queries: ["japan deer nara", "japan snow monkey", "japan wildlife", "mount fuji", "japan nature", "japan forest", "japan waterfall", "japan autumn", "japan alps", "okinawa beach", "japan lake"],
+    labels: [[/fuji/i, "Mount Fuji"], [/autumn|maple|leaf|leaves/i, "Autumn Leaves"], [/waterfall|falls/i, "Waterfalls"], [/forest|bamboo|tree|wood/i, "Forests"], [/mountain|peak|alps/i, "Mountains"], [/lake/i, "Lakes"], [/beach|coast|sea|shore/i, "Coast"], [/village|temple|shrine|pagoda/i, "Villages"], [/snow|winter/i, "Snow"], [/sunset|sunrise|golden/i, "Sunsets"], [WILDLIFE_RE, "Wildlife"]],
   },
 ];
+// Night rain film for the rain live (22:00-09:00 UTC = night in the US, Canada and the UK).
+// Every clip must show rain or a wet night scene, so the rain sound always matches the picture.
+const RAIN_THEME = {
+  key: "rain", name: "Rain",
+  queries: [
+    "rain on window", "rain window night", "rainy night", "rain drops window", "rain on leaves",
+    "rain forest", "rainfall night", "rain on lake", "rain river", "rain puddle", "rain tent",
+    "thunderstorm night", "rain on roof", "rainy autumn forest", "rain dark forest", "rain mountain mist",
+  ],
+  block: /people|person|woman|man\b|girl|boy|family|car\b|truck|train|food|coffee|kitchen|office|mall|shop|text\b|logo/i,
+  labels: [
+    [/window|glass/i, "Rain on Window"],
+    [/night|dark|dusk|moon|lamp/i, "Night Rain"],
+    [/forest|tree|wood|leaf|leaves|autumn/i, "Rainy Forest"],
+    [/lake|pond|river|stream|water|puddle/i, "Rain on Water"],
+    [/drop|droplet|puddle|splash|roof/i, "Raindrops"],
+    [/storm|thunder|cloud|lightning/i, "Thunderstorm"],
+    [/mountain|mist|fog|hill/i, "Misty Hills"],
+  ],
+};
 const SFX_TOPICS = ["river", "forest", "ocean", "waterfall", "rain"];
 const TITLE_WORDS = [
   [/waterfalls?|falls/i, "Waterfalls"], [/rainforest|jungle/i, "Rainforest"], [/forest|woods|trees?/i, "Forests"],
@@ -111,14 +135,15 @@ const TITLE_WORDS = [
 ];
 
 function parseArgs(argv) {
-  const options = { plan: false, auto: false, publish: false, clips: 12, minutes: 24, slug: null, work: path.join("tmp", "premium") };
+  const options = { plan: false, auto: false, publish: false, clips: 12, minutes: 24, minutesGiven: false, slug: null, theme: "country", work: path.join("tmp", "premium") };
   for (let i = 2; i < argv.length; i += 1) {
     const key = argv[i];
     if (key === "--plan") options.plan = true;
     else if (key === "--auto") options.auto = true;
     else if (key === "--publish") options.publish = true;
+    else if (key === "--theme") options.theme = String(argv[++i] ?? "country").toLowerCase();
     else if (key === "--clips") options.clips = Math.max(5, Math.min(20, Number(argv[++i]) || 12));
-    else if (key === "--minutes") options.minutes = Math.max(5, Math.min(40, Number(argv[++i]) || 24));
+    else if (key === "--minutes") { options.minutesGiven = true; options.minutes = Math.max(5, Math.min(40, Number(argv[++i]) || 24)); }
     else if (key === "--slug") options.slug = String(argv[++i] ?? "").trim();
     else if (key === "--work") options.work = String(argv[++i]);
   }
@@ -269,9 +294,19 @@ async function discoverClips({ skipIds, need, log = console.log }) {
   return found.slice(0, need);
 }
 
+/** Calm score: soft ambient first, loud or tense tracks later. */
+function calmScore(track) {
+  const text = `${track.title ?? ""} ${track.genre ?? ""} ${(track.moods ?? []).join(" ")} ${track.description ?? ""} ${track.feel ?? ""}`.toLowerCase();
+  let score = 0;
+  if (/ambient|meditation|chillout|calm|atmospheric|relax|sleep|dream|soft|gentle|peace|slow/.test(text)) score += 2;
+  if (/dramatic|tense|epic|action|upbeat|rock|energetic|battle|horror/.test(text)) score -= 2;
+  return score;
+}
+
 function pickMusic(registry, catalogue) {
   const used = new Set(registry.usedMusic.map((m) => m.trackId));
   const tracks = (catalogue.tracks ?? []).filter((t) => t.trackId && t.downloadUrl && !used.has(t.trackId));
+  if (!tracks.length) return [];
   const ordered = [];
   for (const id of CALM_MUSIC) {
     const t = tracks.find((x) => x.trackId === id);
@@ -279,13 +314,28 @@ function pickMusic(registry, catalogue) {
   }
   const rest = tracks
     .filter((t) => !ordered.includes(t))
-    .sort((a, b) => (Number(b.durationSeconds) || 0) - (Number(a.durationSeconds) || 0));
+    .sort((a, b) => calmScore(b) - calmScore(a) || (Number(b.durationSeconds) || 0) - (Number(a.durationSeconds) || 0));
   return [...ordered, ...rest];
 }
 
-function pickAmbience(registry) {
+/** Ambience topics that really match the picture. No water sound over dry land. */
+function ambienceTopicsFor(shots) {
+  const text = shots.map((s) => String(s.title ?? "")).join(" ");
+  const topics = [];
+  const add = (re, topic) => {
+    if (re.test(text) && !topics.includes(topic)) topics.push(topic);
+  };
+  add(/rain|drizzle|storm|thunder|shower|downpour/i, "rain");
+  add(/waterfall|falls\b|cascade/i, "waterfall");
+  add(/river|stream|creek|rapids|brook/i, "river");
+  add(/ocean|sea\b|waves?|surf|beach|coast|shore/i, "ocean");
+  add(/forest|woods?|trees?|leaves|jungle/i, "forest");
+  return topics.slice(0, 2);
+}
+
+function pickAmbience(registry, topics = SFX_TOPICS) {
   const used = new Set(registry.usedSfx.map((s) => s.id));
-  return { used, topics: SFX_TOPICS };
+  return { used, topics };
 }
 
 async function downloadMusic(track) {
@@ -296,7 +346,8 @@ async function downloadMusic(track) {
   }
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     try {
-      await downloadFile(track.downloadUrl, dest, 120_000);
+      // Slow free music hosts can need a few minutes for one track.
+      await downloadFile(track.downloadUrl, dest, 300_000);
       const hash = createHash("sha256").update(await readFile(dest)).digest("hex");
       if (track.sha256 && hash !== track.sha256) throw new Error("SHA-256 mismatch");
       return { file: dest, cached: false };
@@ -309,13 +360,13 @@ async function downloadMusic(track) {
   throw new Error("Music download failed");
 }
 
-/** Fetch fresh Mixkit ambience previews (Sound Effects Free License). */
-async function fetchAmbience(registry, wanted, log = console.log) {
-  const used = pickAmbience(registry).used;
+/** Fetch fresh Mixkit ambience previews (Sound Effects Free License) for the given topics only. */
+async function fetchAmbience(registry, wanted, log = console.log, topics = SFX_TOPICS) {
+  const used = pickAmbience(registry, topics).used;
   const picked = [];
   const sfxSources = await readJson(SFX_SOURCES, { schemaVersion: 1, clips: [] });
   sfxSources.clips ??= [];
-  for (const topic of SFX_TOPICS) {
+  for (const topic of topics) {
     if (picked.length >= wanted) break;
     let html = "";
     try {
@@ -323,12 +374,14 @@ async function fetchAmbience(registry, wanted, log = console.log) {
     } catch {
       continue;
     }
-    const blocks = html.split(/data-audio-player-item-id-value="/).slice(1);
+    // Mixkit prints the preview URL first, then the item id in the same tag.
+    // Split on the preview URL so the saved file and the used id always match.
+    const blocks = html.split(/data-audio-player-preview-url-value="/).slice(1);
     for (const block of blocks) {
       if (picked.length >= wanted) break;
-      const id = block.match(/^(\d+)/)?.[1];
-      const preview = block.match(/data-audio-player-preview-url-value="([^"]+)"/)?.[1];
-      if (!id || !preview) continue;
+      const preview = block.match(/^([^"]+)/)?.[1];
+      const id = block.match(/data-audio-player-item-id-value="(\d+)"/)?.[1];
+      if (!id || !preview || !/^https:\/\/assets\.mixkit\.co\//.test(preview)) continue;
       const sfxId = `mixkit-sfx-${id}`;
       if (used.has(sfxId)) continue;
       used.add(sfxId);
@@ -467,8 +520,10 @@ async function discoverCountryClips({ theme, skipIds, targetSeconds, log = conso
         const duration = Number(a.duration) || 0;
         if (duration < MIN_SHOT * SPEED + 1) continue;
         if (duration > 180) continue;
-        const title = String(a.title || a.description || `Pexels clip ${id}`).replace(/\s+/g, " ").trim().slice(0, 110);
-        if (OFF_TOPIC.test(title)) continue;
+        // Keep the search phrase in the title when Pexels gives none, so scene
+        // labels (and the rain-only fence) use the real subject of the clip.
+        const title = String(a.title || a.description || `${query} clip ${id}`).replace(/\s+/g, " ").trim().slice(0, 110);
+        if ((theme.block ?? OFF_TOPIC).test(title)) continue;
         if (!shotSecondsFor(duration)) continue;
         const user = a.user ?? {};
         list.push({
@@ -584,13 +639,16 @@ function buildCountryPackaging({ slug, shots, theme, filmNumber, plan = null, to
     "Every scene is licensed stock footage edited, colour graded and scored for Drift Into Nature. Footage is stock, not filmed on location. Credits and licences are below.",
     "If you enjoy this film, subscribe for new 4K nature films.",
   ].join("\n\n");
-  // Thumbnail picks: the most scenic shots (water, peaks, light), in different spots.
-  const strong = /waterfall|fjord|fiord|mountain|peak|alps|cliff|lake|sunset|sunrise|aurora|glacier|volcano|coast|valley|river|snow|mist|cloud/i;
+  // Thumbnail picks: the most scenic shots (wildlife, water, peaks, light), in different spots.
+  const strong = /waterfall|fjord|fiord|mountain|peak|alps|cliff|lake|sunset|sunrise|aurora|glacier|volcano|coast|valley|river|snow|mist|cloud|eagle|bird|bear|deer|fox|wolf|moose|elk|ibex|puffin|whale|seal|otter|lynx|reindeer|animal|wildlife/i;
+  const wildlife = [];
   const scenic = [];
   shots.forEach((s, i) => {
+    if (WILDLIFE_RE.test(s.title)) wildlife.push(i + 1);
     if (strong.test(s.title)) scenic.push(i + 1);
   });
-  const rawPicks = [scenic[0], scenic[Math.floor(scenic.length / 2)], scenic[scenic.length - 1], 1, 3, 6];
+  // An animal or bird frame first (clean, sharp subject), then the best scenery.
+  const rawPicks = [wildlife[0], scenic[0], wildlife[1], scenic[Math.floor(scenic.length / 2)], scenic[scenic.length - 1], 1, 3, 6];
   const picks = [...new Set(rawPicks.filter((v) => Number.isInteger(v) && v >= 1 && v <= shots.length))].slice(0, 3);
   if (!picks.length) picks.push(1);
   const style = ["center", "left", "minimal"][filmNumber % 3];
@@ -756,6 +814,226 @@ function buildPackaging({ slug, shots, filmNumber, plan = null }) {
   };
 }
 
+/** Night rain packaging: truthful title, rain-only scene list, dark thumbnail. */
+function buildRainPackaging({ slug, shots, filmNumber, totalSeconds = 0, existingTitles = [] }) {
+  const titles = [...new Set(shots.map((s) => s.title))];
+  const sceneList = titles.slice(0, 40).map((t) => t.charAt(0).toLowerCase() + t.slice(1)).join(", ");
+  const minutes = Math.max(1, Math.round(totalSeconds / 60));
+  const candidates = [
+    "Night Rain 4K | Rain on Windows, Forest & Lake — Sleep & Relax Sounds (No Talking)",
+    "Rain Sounds at Night 4K • Rain on Window & Leaves for Deep Sleep (No Talking)",
+    "Night Rain 4K — Rain Sounds for Sleep, Study & Relaxation | Drift Into Nature",
+    "Rain at Night 4K | Cozy Window Rain & Forest Rain Sounds for Sleep (No Talking)",
+  ];
+  const taken = new Set(existingTitles.map((t) => String(t ?? "").slice(0, 100)));
+  let uploadTitle = candidates[filmNumber % candidates.length];
+  if (taken.has(uploadTitle)) uploadTitle = candidates.find((c) => !taken.has(c)) ?? uploadTitle;
+  const description = [
+    "Rain sounds at night: rain on a window, rain in a dark forest, rain on a lake and raindrops on leaves. Real rain ambience with a soft ambient score, colour graded for a calm night look. No talking, no distractions.",
+    `A ${minutes}-minute night rain film for sleep, study, reading and quiet evenings. This volume shows ${sceneList}.`,
+    "Presented in real 4K UHD (3840x2160), 30 fps, SDR. Every rain scene is real licensed stock footage, matched with real rain sound, edited for Drift Into Nature. Footage is stock, not filmed on location. Credits and licences are below.",
+    "Subscribe for more calm 4K nature and rain films.",
+  ].join("\n\n");
+  const picks = [1, Math.min(2, shots.length), Math.min(3, shots.length)].filter((v, i, a) => a.indexOf(v) === i);
+  const tags = [
+    "rain sounds", "rain 4k", "night rain", "rain on window", "rain sounds for sleep", "sleep sounds",
+    "rain ambience", "rain asmr", "4k rain", "relaxing rain", "rain noise for sleep", "nature sounds",
+    "calm rain", "drift into nature", "4k uhd",
+  ];
+  const hashtags = ["#rain", "#rainsounds", "#sleepsounds", "#4k", "#relaxing", "#nightrain"];
+  return {
+    slug,
+    chapter: filmNumber,
+    channel: { slug: "into-nature", handle: "@Into_Nature12", name: "Drift Into Nature" },
+    channelName: "DRIFT INTO NATURE",
+    headline: "DRIFT INTO NATURE",
+    tagline: "NIGHT RAIN 4K — SLEEP & RELAX SOUNDS",
+    uploadTitle,
+    headline2: "4K ULTRA HD",
+    description,
+    tags: tags.filter((v, i, a) => a.indexOf(v) === i).slice(0, 15),
+    hashtags: hashtags.filter((v, i, a) => a.indexOf(v) === i).slice(0, 6),
+    categoryId: "15",
+    transition: { type: "fade", seconds: 1.2 },
+    openingTitle: { line1: "DRIFT INTO NATURE", line2: "NIGHT RAIN IN 4K ULTRA HD", seconds: 5 },
+    slowmo: { mode: "blend" },
+    // Seamless loop: the rain live loops this film for hours, so no fade gaps.
+    loop: true,
+    thumbnail: { headline: "NIGHT RAIN", subline: "4K UHD • SLEEP SOUNDS", tag: "4K", style: "minimal", mood: "dark", picks },
+    output: { width: 3840, height: 2160, fps: 30, videoBitrate: "18M", groupSize: 8 },
+    preferClips: [],
+  };
+}
+
+/**
+ * Night rain film for the rain live. It is not uploaded as its own video: the
+ * rain live plays it on loop and the public live replay (VOD) is the video.
+ * The used rain clips, rain ambience and music are written to the registry so
+ * no later film repeats them.
+ */
+async function runRainFilm({ options, registry, musicCandidates, skipIds }) {
+  const minutes = options.minutesGiven ? options.minutes : 14;
+  const targetSeconds = minutes * 60;
+  const theme = RAIN_THEME;
+  const RAIN_SPEED = 0.5;
+  const RAIN_MAX_SHOT = 40;
+  const RAIN_MIN_SHOT = 10;
+  const rainFilms = registry.rainFilms ?? [];
+  console.log(`Rain film: looking for ${minutes} minutes of fresh real 4K rain clips ...`);
+  // Ask for a little extra: the rain shots run slower (0.5x) than the planner estimate.
+  const found = await discoverCountryClips({ theme, skipIds, targetSeconds: Math.round(targetSeconds * 1.15) });
+  console.log(`Rain: ${found.clips.length} new 4K clips cover ${(found.potentialSeconds / 60).toFixed(1)} min before any download.`);
+  if (options.plan) {
+    console.log(JSON.stringify({
+      mode: "plan",
+      theme: "rain",
+      newClips: found.clips.map((c) => ({ id: c.id, title: c.title, seconds: c.duration })),
+      potentialMinutes: Math.round((found.potentialSeconds / 60) * 10) / 10,
+      music: { trackId: musicCandidates[0].trackId, title: musicCandidates[0].title, artist: musicCandidates[0].artist },
+      unusedMusicLeft: musicCandidates.length,
+      download: "Plan only. Nothing was downloaded, rendered or uploaded.",
+    }, null, 2));
+    return;
+  }
+  if (found.clips.length < 6) throw new Error("No fresh 4K rain clips found on Pexels. Try again later.");
+
+  const dir = path.join(ROOT, "assets", "footage", "nature-rain");
+  await mkdir(dir, { recursive: true });
+  const sourcesFile = path.join(dir, "sources.json");
+  const downloaded = [];
+  let downloadCount = 0;
+  await pool(found.clips, 4, async (clip) => {
+    const file = path.join(dir, `Pexels-${clip.id}.mp4`);
+    try {
+      if (!(await exists(file))) await downloadClip(clip, file);
+      const info = await probe(file);
+      if (!info || info.width < 3840 || info.height < 2160) throw new Error(`not 4K (${info?.width}x${info?.height})`);
+      const record = {
+        file: path.relative(ROOT, file).replaceAll("\\", "/"),
+        pexelsId: String(clip.id),
+        title: clip.title,
+        topic: clip.query,
+        sourcePage: clip.sourcePage,
+        author: clip.author,
+        license: "Pexels License",
+        licenseUrl: "https://www.pexels.com/license/",
+        width: info.width,
+        height: info.height,
+        durationSeconds: Math.round(info.duration * 10) / 10,
+        bytes: (await stat(file)).size,
+        downloadedAt: new Date().toISOString(),
+      };
+      downloaded.push({ ...record, absPath: file });
+      downloadCount += 1;
+      console.log(`  [${downloadCount}] kept Pexels-${clip.id} ${info.width}x${info.height} ${info.duration.toFixed(1)}s ${(record.bytes / 1048576).toFixed(0)}MB - ${clip.title.slice(0, 55)}`);
+    } catch (error) {
+      await unlink(file).catch(() => {});
+      console.log(`  skip Pexels-${clip.id}: ${String(error.message).slice(0, 90)}`);
+    }
+  });
+  const order = new Map(found.clips.map((c, i) => [String(c.id), i]));
+  downloaded.sort((a, b) => (order.get(String(a.pexelsId)) ?? 0) - (order.get(String(b.pexelsId)) ?? 0));
+  if (downloaded.length < 6) throw new Error(`Only ${downloaded.length} new 4K rain clips downloaded. Stop for this run.`);
+  await writeFile(sourcesFile, `${JSON.stringify({ schemaVersion: 1, clips: downloaded.map(({ absPath, ...r }) => r) }, null, 2)}\n`, "utf8");
+
+  const shots = [];
+  const motions = ["drift_down", "pan_right", "pan_left", "drift_up"];
+  for (const clip of downloaded) {
+    const at = 0.4;
+    const out = Math.min(RAIN_MAX_SHOT, (clip.durationSeconds - at - 0.35) / RAIN_SPEED);
+    if (out < RAIN_MIN_SHOT) continue;
+    shots.push({
+      clip: path.basename(clip.file),
+      pexelsId: String(clip.pexelsId),
+      title: clip.title,
+      at,
+      duration: Math.round(out * 10) / 10,
+      speed: RAIN_SPEED,
+      motion: motions[shots.length % motions.length],
+    });
+    const covered = shots.reduce((sum, s) => sum + s.duration, 0) - 1 * (shots.length - 1);
+    if (covered >= targetSeconds) break;
+  }
+  if (shots.length < 4) throw new Error("Not enough usable rain shots for a rain film.");
+  const transition = 1.2;
+  const totalSeconds = Math.round((shots.reduce((sum, s) => sum + s.duration, 0) - transition * (shots.length - 1)) * 10) / 10;
+  const slug = (() => {
+    if (options.slug) return options.slug;
+    let max = 0;
+    for (const film of rainFilms) {
+      const match = String(film.slug ?? "").match(/nature-rain-vol-(\d+)/);
+      if (match) max = Math.max(max, Number(match[1]));
+    }
+    return `nature-rain-vol-${max + 1}`;
+  })();
+  const filmNumber = rainFilms.length + 1;
+  const packaging = buildRainPackaging({ slug, shots, filmNumber, totalSeconds, existingTitles: rainFilms.map((f) => f.title) });
+
+  let music = null;
+  for (const candidate of musicCandidates) {
+    try {
+      await downloadMusic(candidate);
+      music = candidate;
+      break;
+    } catch (error) {
+      console.log(`  music ${candidate.trackId} failed: ${String(error.message).slice(0, 90)}`);
+    }
+  }
+  if (!music) throw new Error("Could not download any unused music track.");
+  // Rain sound only: the rain ambience matches every rain scene, never a wrong water sound.
+  const ambience = await fetchAmbience(registry, 2, console.log, ["rain"]);
+  if (!ambience.length) throw new Error("No new rain ambience found on Mixkit. Try again later.");
+
+  const brief = {
+    schemaVersion: 1,
+    ...packaging,
+    music: { trackIds: [music.trackId], volume: 0.4 },
+    ambience: { clips: ambience.map((a) => path.basename(a.file)), volume: 0.55 },
+    sfx: { swell: "assets/sfx/finance/whoosh.wav", volume: 0 },
+    grade: { useLut: false, lut: "assets/lut/nature-punch.cube", contrast: 1.07, saturation: 1.14, gamma: 0.97, brightness: -0.02, tint: "night" },
+    sourceDir: "assets/footage/nature-rain",
+    cleanupSources: true,
+    shots,
+  };
+  await mkdir(CONFIG_DIR, { recursive: true });
+  const briefFile = path.join(CONFIG_DIR, `${slug}.json`);
+  await writeFile(briefFile, `${JSON.stringify(brief, null, 2)}\n`, "utf8");
+  console.log(JSON.stringify({ slug, title: brief.uploadTitle, shots: shots.length, totalSeconds, minutes: Math.round((totalSeconds / 60) * 10) / 10, music: `${music.title} (${music.trackId})`, ambience: ambience.map((a) => a.id), brief: path.relative(ROOT, briefFile).replaceAll("\\", "/") }, null, 2));
+
+  console.log("Rendering 4K rain film ...");
+  const rendered = await run(process.execPath, ["deploy/premium-film.mjs", "--brief", briefFile, "--work", options.work]);
+  if (rendered.code !== 0) throw new Error("Render failed.");
+  const outDir = path.join(ROOT, "exports", "nature-4k", slug);
+  const provenance = await readJson(path.join(outDir, "provenance.json"), null);
+  if (!provenance?.output?.exists) throw new Error("Render finished without a final MP4.");
+  for (const clip of downloaded) await unlink(clip.absPath).catch(() => {});
+
+  const used = {
+    clips: shots.map((s) => ({ kind: "pexels", id: String(s.pexelsId), usedIn: slug })),
+    music: { trackId: music.trackId, title: music.title, usedIn: slug },
+    sfx: ambience.map((a) => ({ id: a.id, usedIn: slug })),
+  };
+  // A finished rain render claims its clips, rain ambience and music right away.
+  for (const clip of used.clips) {
+    if (!registry.usedClips.some((c) => String(c.id) === String(clip.id))) registry.usedClips.push(clip);
+  }
+  registry.usedMusic.push(used.music);
+  for (const sfx of used.sfx) registry.usedSfx.push(sfx);
+  registry.rainFilms ??= [];
+  registry.rainFilms.push({
+    slug,
+    title: brief.uploadTitle,
+    createdAt: new Date().toISOString(),
+    durationSeconds: provenance.durationSeconds,
+    music: music.trackId,
+  });
+  registry.updatedAt = new Date().toISOString();
+  await writeFile(REGISTRY_FILE, `${JSON.stringify(registry, null, 2)}\n`, "utf8");
+  await mkdir(path.join(ROOT, "exports", "cloud-film"), { recursive: true });
+  await writeFile(path.join(ROOT, "exports", "cloud-film", `${slug}.report.json`), `${JSON.stringify({ slug, theme: "rain", published: false, used, music: music.trackId, shots: shots.length, totalSeconds, provenance: provenance.output }, null, 2)}\n`, "utf8");
+  console.log(JSON.stringify({ done: true, slug, theme: "rain", registryUpdated: true, output: provenance.output }, null, 2));
+}
+
 async function main(argv) {
   const options = parseArgs(argv);
   const env = process.env;
@@ -764,6 +1042,11 @@ async function main(argv) {
   const skipIds = new Set([...usedClipIds(registry), ...(await localKnownIds())]);
   const musicCandidates = pickMusic(registry, catalogue);
   if (!musicCandidates.length) throw new Error("No unused music track left in the catalogue. Add new Mixkit tracks to music-catalog.json.");
+
+  if (options.theme === "rain") {
+    await runRainFilm({ options, registry, musicCandidates, skipIds });
+    return;
+  }
 
   const filmNumber = registry.films.length + 1;
   const targetSeconds = options.minutes * 60;
@@ -893,8 +1176,10 @@ async function main(argv) {
     }
   }
   if (!music) throw new Error("Could not download any unused music track.");
-  const ambience = await fetchAmbience(registry, 2);
-  if (!ambience.length) console.log("  warning: no new ambience fetched; the film uses music only.");
+  // Ambience only for what is really on screen: no water sound over dry mountains.
+  const ambienceTopics = ambienceTopicsFor(shots);
+  const ambience = ambienceTopics.length ? await fetchAmbience(registry, 2, console.log, ambienceTopics) : [];
+  if (!ambience.length) console.log(ambienceTopics.length ? "  warning: no new ambience fetched; the film uses music only." : "  no matching water/forest/rain scene; the film uses music only.");
 
   const brief = {
     schemaVersion: 1,

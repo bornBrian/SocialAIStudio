@@ -1,0 +1,279 @@
+name: Drift Into Nature - night rain live (rain sounds for US/CA/UK night)
+
+# NIGHT RAIN LIVE (22:00 - 08:45 UTC = 10h45m, under 12 hours).
+#
+# 22:00 UTC is night in the UK (22:00 GMT in winter) and evening in the US and
+# Canada (17:00 New York, 14:00 Los Angeles). 08:45 UTC is 03:45 New York and
+# 00:45 Los Angeles. So this live covers the evening and night watch hours of
+# the US, Canada and the UK, and it is all rain: rain on a window, rain in a
+# dark forest, rain on a lake, with real rain sound. No dry mountain scenes
+# under a rain soundtrack.
+#
+# Why under 12 hours: YouTube keeps the full public replay (VOD) of a live
+# stream only when the broadcast is shorter than 12 hours. A public replay
+# keeps counting watch hours after the live ends. The broadcast is kept live
+# by two cloud blocks (22:00 and 03:30 UTC); the second block reconnects to the
+# same stream key and broadcast, and completes it at 08:45 UTC. It stops 15
+# minutes before the day live starts at 09:00 UTC, so two streams never run
+# at the same time.
+#
+# The rain film is made at 20:00 UTC by the first run of this workflow into the
+# Actions cache (rain clips, rain ambience, unused calm music, night grade,
+# seamless loop). The 22:00 and 03:30 blocks stream it on loop. If the 20:00
+# build fails, the 22:00 block tries to build it again before streaming.
+#
+# The day live (09:00-16:00 and 16:00-22:00 UTC) stays in nature-live.yml.
+# The rain live uses its own stream key and its own state slot ("rain"), so it
+# never fights with the day live over one RTMP stream.
+#
+# Needs BOTH: the NATURE_RAIN_LIVE repository variable = true (schedule) or the
+# manual "go_live" input = true, AND the channel enabled for live streaming,
+# AND the NATURE_YOUTUBE_* repository secrets.
+
+on:
+  schedule:
+    - cron: "0 20 * * *"   # build the rain film for tonight (no stream)
+    - cron: "0 22 * * *"   # rain live block 1: 22:00 - 03:30 UTC
+    - cron: "30 3 * * *"   # rain live block 2: 03:30 - 08:45 UTC
+  workflow_dispatch:
+    inputs:
+      go_live:
+        description: "Start a real rain live (needs the NATURE_RAIN_LIVE variable or this input)"
+        required: true
+        default: false
+        type: boolean
+      minutes:
+        description: "Rain film length in minutes (5-40, default 14)"
+        required: true
+        default: "14"
+        type: string
+      title:
+        description: "Optional live title (blank = default rain title)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: nature-rain-live-stream
+  cancel-in-progress: false
+
+jobs:
+  rain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+
+    env:
+      NATURE_LIVE: ${{ ((github.event_name == 'workflow_dispatch' && inputs.go_live == true) || (github.event_name == 'schedule' && vars.NATURE_RAIN_LIVE == 'true')) && 'true' || 'false' }}
+      NATURE_YOUTUBE_CLIENT_ID: ${{ secrets.NATURE_YOUTUBE_CLIENT_ID }}
+      NATURE_YOUTUBE_CLIENT_SECRET: ${{ secrets.NATURE_YOUTUBE_CLIENT_SECRET }}
+      NATURE_YOUTUBE_REFRESH_TOKEN: ${{ secrets.NATURE_YOUTUBE_REFRESH_TOKEN }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      PREMIUM_ENCODER: libx264
+      PREMIUM_X264_PRESET: veryfast
+      PREMIUM_X264_CRF: "26"
+      PREMIUM_SHOT_CONCURRENCY: "3"
+      PREMIUM_GROUP_CONCURRENCY: "2"
+      PREMIUM_CORES: "4"
+      PREMIUM_TITLE_FONT: /usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf
+      PREMIUM_SUB_FONT: /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+      MINUTES: ${{ github.event_name == 'workflow_dispatch' && inputs.minutes || '14' }}
+      # The 20:00 UTC run only builds the rain film; it does not go live.
+      STREAM_NOW: ${{ (github.event_name == 'workflow_dispatch' || github.event.schedule != '0 20 * * *') && 'true' || 'false' }}
+      TITLE_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.title || '' }}
+      TITLE_FALLBACK: "Rain Sounds at Night 4K | 10 Hours of Rain for Sleep & Relaxation — No Talking"
+      DESCRIPTION: |
+        Rain sounds all night for sleep, study and quiet evenings. Rain on a window, rain in a dark forest, rain on a lake and soft rain ambience in real 4K UHD (3840x2160). No talking, no distractions.
+
+        This 10 hour night rain live runs every night for viewers in the US, Canada, the UK and Europe. The full stream stays as a public video after it ends, so you can replay it any time.
+
+        Footage is licensed stock (Pexels), edited, colour graded and scored for Drift Into Nature. Music by the credited artist; credits are in the film. Real rain sound, matched to every rain scene.
+
+        If rain helps you sleep or focus, subscribe for more calm 4K nature and rain films.
+
+        #rain #rainsounds #sleepsounds #4k #relaxing #nightrain
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install system dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+
+      - name: Install Pillow
+        run: python -m pip install --disable-pip-version-check --no-cache-dir "Pillow==11.0.0"
+
+      - name: Restore the rain film cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/rain-films
+          key: nature-rain-films-${{ github.run_id }}
+          restore-keys: |
+            nature-rain-films-
+
+      - name: Build the rain film if there is none for tonight
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          films=(cache/rain-films/*.mp4)
+          if [ ${#films[@]} -gt 0 ]; then
+            echo "Rain film already cached: ${films[*]}"
+            exit 0
+          fi
+          node deploy/nature-cloud-film.mjs --theme rain --auto --minutes "$MINUTES" 2>&1 | tee rain-film.log
+          mkdir -p cache/rain-films
+          for f in exports/nature-4k/nature-rain-vol-*/*-2160p.mp4; do
+            [ -s "$f" ] || continue
+            mv "$f" "cache/rain-films/$(basename "$f")"
+          done
+          # Free disk space before the cache save.
+          rm -rf tmp/premium
+          rm -f assets/footage/nature-rain/*.mp4 || true
+          ls -lh cache/rain-films
+          if [ ${#films[@]} -eq 0 ] && [ -n "$(ls -A cache/rain-films 2>/dev/null)" ]; then
+            echo "BUILT=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: Save the scene, music and rain clip registry
+        if: env.BUILT == '1'
+        run: |
+          set -euo pipefail
+          git config user.name "Drift Into Nature Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/nature/registry.json config/premium
+          if git diff --cached --quiet; then
+            echo "Registry unchanged."
+            exit 0
+          fi
+          git commit -m "chore(nature): record night rain film [skip ci]"
+          for attempt in 1 2 3; do
+            if git pull --rebase --autostash origin main && git push origin HEAD:main; then
+              echo "Registry saved."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Could not push the registry update."
+          exit 1
+
+      - name: Save the rain film cache
+        if: env.BUILT == '1'
+        uses: actions/cache/save@v4
+        with:
+          path: cache/rain-films
+          key: nature-rain-films-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Delete older rain film caches (keep the newest rain film)
+        if: env.BUILT == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEEP_KEY: nature-rain-films-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/actions/caches?per_page=100" --paginate \
+            --jq '.actions_caches[] | select(.key | startswith("nature-rain-films-")) | .key' \
+            | sort -u | while read -r key; do
+                if [ -z "$key" ] || [ "$key" = "$KEEP_KEY" ]; then continue; fi
+                echo "Deleting old rain film cache: $key"
+                gh cache delete "$key" --confirm || true
+              done
+
+      - name: Build the rain live playlist
+        if: env.STREAM_NOW == 'true'
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          films=(cache/rain-films/*.mp4)
+          if [ ${#films[@]} -eq 0 ]; then
+            echo "::error::No rain film in the cache. Run the rain workflow (20:00 UTC build) first."
+            exit 1
+          fi
+          : > live-films.txt
+          for f in "${films[@]}"; do
+            echo "$f" >> live-films.txt
+          done
+          cat live-films.txt
+          echo "Live gate: $NATURE_LIVE"
+
+      - name: Check YouTube Live readiness
+        if: env.STREAM_NOW == 'true'
+        run: |
+          set -euo pipefail
+          if [ "$NATURE_LIVE" != "true" ]; then
+            echo "Live gate is off: printing the stream plan only."
+            exit 0
+          fi
+          node deploy/nature-live-stream.mjs --check
+
+      - name: Choose tonight's rain live title
+        if: env.STREAM_NOW == 'true'
+        run: |
+          set -euo pipefail
+          if [ -n "$TITLE_INPUT" ]; then
+            echo "TITLE=$TITLE_INPUT" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          TITLE="$TITLE_FALLBACK"
+          echo "Rain live title: $TITLE"
+          echo "TITLE=$TITLE" >> "$GITHUB_ENV"
+
+      - name: Stream the night rain live to YouTube
+        if: env.STREAM_NOW == 'true'
+        run: |
+          set -euo pipefail
+          echo "Rain live block: window 22:00 UTC for 10.75h (ends 08:45 UTC); live gate $NATURE_LIVE"
+          node deploy/nature-live-stream.mjs --live --slot rain --chain --window-start-hour 22 --window-hours 10.75 \
+            --hours 5.5 --playlist live-films.txt --title "$TITLE" --description "$DESCRIPTION" 2>&1 | tee live-run.log
+
+      - name: Save the rain live state (stream id and active broadcast)
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "Drift Into Nature Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/nature/live-state.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "chore(nature): save rain live state [skip ci]"
+          for attempt in 1 2 3; do
+            git pull --rebase --autostash origin main || true
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::warning::Could not push live-state.json. The next block will check YouTube before it continues."
+
+      - name: Upload rain live report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: nature-rain-live-${{ github.run_number }}-${{ github.run_attempt }}
+          path: |
+            rain-film.log
+            live-run.log
+            exports/live/*.json
+            exports/cloud-film/*.report.json
+            exports/nature-4k/nature-rain-vol-*/*-thumb-*.jpg
+          if-no-files-found: ignore
+          retention-days: 7
