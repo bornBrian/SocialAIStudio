@@ -185,7 +185,12 @@ async function renderShot({ shot, index, clipInfo, brief, width, height, fps, se
   if (brief.grade?.brightness !== undefined) eqParts.push(`brightness=${brief.grade.brightness}`);
   const headroom = brief.grade?.saturation || brief.grade?.brightness !== undefined ? `eq=${eqParts.join(":")}` : "null";
   // Night tint: cooler, darker shadows for rain and dusk films.
-  const tint = brief.grade?.tint === "night" ? "colorbalance=rs=-0.06:gs=-0.02:bs=0.08:rm=-0.04:bm=0.06:rh=-0.02:bh=0.03" : null;
+  // Vivid tint: clean teal shadows and warm highlights for day films (reference look).
+  const tint = brief.grade?.tint === "night"
+    ? "colorbalance=rs=-0.06:gs=-0.02:bs=0.08:rm=-0.04:bm=0.06:rh=-0.02:bh=0.03"
+    : brief.grade?.tint === "vivid"
+      ? "colorbalance=rs=-0.03:gs=-0.01:bs=0.05:rm=0.01:bm=-0.01:rh=0.02:bh=-0.03,unsharp=5:5:0.30"
+      : null;
   const vf = [
     motionFilter(shot.motion ?? "slow_zoom_in", width, height, fps, sourceDuration),
     speed < 0.999 ? slowMoFilter(speed, fps, brief.slowmo?.mode) : null,
@@ -402,14 +407,22 @@ async function main(argv) {
     const ambienceFiles = (brief.ambience?.clips ?? []).map((name) => path.join(ROOT, "assets", "sfx", "nature", name)).filter(Boolean);
     const existingAmbience = [];
     for (const file of ambienceFiles) if (await exists(file)) existingAmbience.push(file);
+    // Scene-matched ambience cues: each file is audible only under the scenes it matches,
+    // so rain or water sound never plays over a dry, sunny scene.
+    const cues = [];
+    for (const cue of brief.ambience?.cues ?? []) {
+      const file = path.join(ROOT, "assets", "sfx", "nature", String(cue.file ?? ""));
+      if ((await exists(file)) && Array.isArray(cue.shots) && cue.shots.length) cues.push({ file, shots: cue.shots.map(Number).filter((n) => n >= 1) });
+    }
     const ambienceVol = Number(brief.ambience?.volume ?? 0.14);
     const swellPath = path.join(ROOT, brief.sfx?.swell ?? "assets/sfx/finance/whoosh.wav");
     const swellVol = Number(brief.sfx?.volume ?? 0.02);
-    const useSwell = (await exists(swellPath)) && rendered.length > 1 && swellVol > 0 && brief.loop !== true;
+    const useSwell = (await exists(swellPath)) && rendered.length > 1 && swellVol > 0 && brief.loop !== true && cues.length === 0;
     const inputs = ["-stream_loop", "-1", "-i", musicFile];
     for (const file of existingAmbience) inputs.push("-stream_loop", "-1", "-i", file);
+    for (const cue of cues) inputs.push("-stream_loop", "-1", "-i", cue.file);
     const filterParts = [];
-    let labelIndex = existingAmbience.length + 1;
+    let labelIndex = existingAmbience.length + cues.length + 1;
     const mixLabels = [];
     const loopAudio = brief.loop === true;
     const musicFades = loopAudio ? "" : `,afade=t=in:st=0:d=2.5,afade=t=out:st=${Math.max(0, total - 3.5).toFixed(2)}:d=3.5`;
@@ -419,6 +432,23 @@ async function main(argv) {
       const perVol = ambienceVol / Math.sqrt(existingAmbience.length);
       const ambFades = loopAudio ? "" : `,afade=t=in:st=0:d=2,afade=t=out:st=${Math.max(0, total - 3).toFixed(2)}:d=3`;
       filterParts.push(`[${index + 1}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=duration=${total.toFixed(3)},asetpts=PTS-STARTPTS,volume=${perVol.toFixed(4)}${ambFades}[amb${index}]`);
+      mixLabels.push(`[amb${index}]`);
+    });
+    cues.forEach((cue, index) => {
+      // Window for each matched shot (start time and end time in the final film).
+      const starts = [];
+      let cursor = 0;
+      for (const item of rendered) {
+        starts.push(cursor);
+        cursor += item.duration - transition;
+      }
+      const windows = cue.shots
+        .map((n) => ({ a: starts[n - 1], b: starts[n - 1] + rendered[n - 1].duration }))
+        .filter((w) => Number.isFinite(w.a) && Number.isFinite(w.b) && w.b > w.a);
+      if (!windows.length) return;
+      const env = windows.map((w) => `max(0,min(1,min(t-${w.a.toFixed(2)},${w.b.toFixed(2)}-t)))`).join("+");
+      const gain = `(${env})`;
+      filterParts.push(`[${existingAmbience.length + 1 + index}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=duration=${total.toFixed(3)},asetpts=PTS-STARTPTS,volume='${ambienceVol.toFixed(4)}*${gain}':eval=frame[amb${index}]`);
       mixLabels.push(`[amb${index}]`);
     });
     if (useSwell) {
@@ -436,7 +466,7 @@ async function main(argv) {
     finalAudio = path.join(workDir, "audio-mix.wav");
     const mix = await run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", ...inputs, "-filter_complex", filterParts.join(";"), "-map", "[aout]", "-t", total.toFixed(3), "-ar", "48000", "-c:a", "pcm_s16le", finalAudio]);
     if (mix.code !== 0) throw new Error(`Audio mix failed: ${mix.stderr.slice(-400)}`);
-    console.log(`  audio mixed: music ${track.title}, ${existingAmbience.length} ambience layer(s), ${useSwell ? rendered.length - 1 : 0} swells`);
+    console.log(`  audio mixed: music ${track.title}, ${existingAmbience.length} ambience layer(s), ${cues.length} scene cue(s), ${useSwell ? rendered.length - 1 : 0} swells`);
     brief._music = {
       trackId: track.trackId, title: track.title, artist: track.artist,
       source: track.source ?? null,
@@ -445,7 +475,8 @@ async function main(argv) {
       attributionText: track.attributionText ?? null,
       volume: musicVol,
     };
-    brief._ambience = existingAmbience.map((f) => path.basename(f));
+    brief._ambience = [...(brief.ambience?.clips ?? [])];
+    if (cues.length) brief._ambienceCues = cues.map((c) => ({ file: path.basename(c.file), shots: c.shots }));
   }
 
   // Mux final file.
@@ -472,7 +503,7 @@ async function main(argv) {
     transitionSeconds: transition,
     lut: lutPath ? path.relative(ROOT, lutPath).replaceAll("\\", "/") : null,
     music: brief._music ?? null,
-    ambience: { files: brief._ambience ?? [], volume: brief.ambience?.volume ?? null },
+    ambience: { files: brief._ambience ?? [], cues: brief._ambienceCues ?? [], volume: brief.ambience?.volume ?? null },
     sfx: { swell: brief.sfx?.swell ?? "assets/sfx/finance/whoosh.wav", note: "original generated swell" },
     shots: rendered.map((shot, index) => ({
       index: index + 1,
@@ -516,7 +547,7 @@ async function main(argv) {
         "--title", String(thumb.headline ?? brief.headline ?? ""),
         "--subtitle", String(thumb.subline ?? ""),
         "--tag", String(thumb.tag ?? "4K ULTRA HD"),
-        "--channel", String(brief.channelName ?? "DRIFT INTO NATURE"),
+        "--channel", String(thumb.channel ?? (thumb.style === "bold" ? "" : brief.channelName ?? "DRIFT INTO NATURE")),
         "--style", String(thumb.style ?? "center"),
         "--mood", String(thumb.mood ?? "vivid"),
         "--out", base,

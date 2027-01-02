@@ -57,19 +57,70 @@ const CYCLE_DAYS = 3;
 const OFF_TOPIC = /people|person|woman|man\b|girl|boy|family|child|kid|tourist|city|street|traffic|car\b|truck|bus\b|train|indoor|room|office|computer|laptop|phone|food|coffee|kitchen|bedroom|mall|shop|building|skyscraper|hand|selfie|market/i;
 
 // One place per Short. The next place is the one used the fewest times.
+// Each place lists real, named locations. A shot gets a text label ONLY when
+// its clip matches a real place name (like the reference Shorts). No generic
+// "LAKE · SWITZERLAND" labels.
 const PLACES = [
-  { key: "switzerland", name: "Switzerland", queries: ["switzerland alps", "swiss mountain lake", "lauterbrunnen", "lake lucerne"] },
-  { key: "italy", name: "Italy", queries: ["lake como italy", "dolomites italy", "amalfi coast italy", "sardinia beach"] },
-  { key: "norway", name: "Norway", queries: ["norway fjord", "lofoten norway", "geiranger", "norway waterfall"] },
-  { key: "iceland", name: "Iceland", queries: ["iceland waterfall", "iceland coast", "iceland glacier", "iceland lake"] },
-  { key: "new-zealand", name: "New Zealand", queries: ["new zealand lake", "milford sound", "new zealand mountains", "new zealand coast"] },
-  { key: "canada", name: "Canada", queries: ["banff canada", "lake louise", "canadian rockies", "moraine lake"] },
-  { key: "austria", name: "Austria", queries: ["austria alps", "hallstatt", "austrian lake", "tyrol austria"] },
-  { key: "patagonia", name: "Patagonia", queries: ["patagonia mountains", "torres del paine", "bariloche lake", "patagonia lake"] },
-  { key: "japan", name: "Japan", queries: ["mount fuji", "japan lake", "japan waterfall", "japan alps"] },
-  { key: "scotland", name: "Scotland", queries: ["scottish highlands", "isle of skye", "scotland lake", "scotland waterfall"] },
-  { key: "greece", name: "Greece", queries: ["greece beach", "zakynthos", "santorini coast", "greece island"] },
-  { key: "costa-rica", name: "Costa Rica", queries: ["costa rica waterfall", "costa rica beach", "costa rica rainforest", "costa rica volcano"] },
+  {
+    key: "switzerland", name: "Switzerland",
+    queries: ["lauterbrunnen waterfall", "oeschinensee", "matterhorn zermatt", "lake brienz turquoise", "grindelwald switzerland"],
+    places: [[/lauterbrunnen|staubbach/i, "Lauterbrunnen"], [/oeschinensee/i, "Oeschinensee"], [/matterhorn|zermatt/i, "Matterhorn"], [/brienz/i, "Lake Brienz"], [/lucern|vierwaldst/i, "Lake Lucerne"], [/grindelwald/i, "Grindelwald"], [/interlaken/i, "Interlaken"], [/blausee/i, "Blausee"], [/thun/i, "Lake Thun"], [/eiger|jungfrau/i, "Jungfrau"], [/m[uü]rren/i, "Mürren"], [/appenzell/i, "Appenzell"], [/engadin|st\.? moritz/i, "Engadin"], [/verzasca|ticino/i, "Verzasca"], [/gen(?:e|f|\u00e8)ve|montreux/i, "Lake Geneva"]],
+  },
+  {
+    key: "italy", name: "Italy",
+    queries: ["lake como bellagio", "lago di braies dolomites", "amalfi coast positano", "cinque terre manarola", "sardinia beach"],
+    places: [[/braies/i, "Lago di Braies"], [/como|bellagio/i, "Lake Como"], [/dolomit|tre cime/i, "Dolomites"], [/amalfi|positano/i, "Amalfi Coast"], [/capri/i, "Capri"], [/cinque terre|manarola/i, "Cinque Terre"], [/garda/i, "Lake Garda"], [/sardinia|goloritz/i, "Sardinia"], [/val d.orcia|tuscany/i, "Val d'Orcia"], [/venice|venezia/i, "Venice"]],
+  },
+  {
+    key: "norway", name: "Norway",
+    queries: ["lofoten reine", "geirangerfjord", "naeroyfjord", "flam norway", "senja norway"],
+    places: [[/lofoten|reine|henningsv/i, "Lofoten"], [/geiranger/i, "Geirangerfjord"], [/n[a\u00e6]r[a\u00f8o]y|aurland|fl[a\u00e5]m/i, "Aurlandsfjord"], [/preikestolen|pulpit/i, "Preikestolen"], [/trolltunga/i, "Trolltunga"], [/senja/i, "Senja"], [/atlantic road/i, "Atlantic Road"], [/troms/i, "Troms\u00f8"], [/jotunheim/i, "Jotunheimen"]],
+  },
+  {
+    key: "iceland", name: "Iceland",
+    queries: ["seljalandsfoss", "skogafoss", "jokulsarlon glacier lagoon", "vik iceland", "kirkjufell"],
+    places: [[/seljalandsfoss/i, "Seljalandsfoss"], [/sk[o\u00f3]gafoss/i, "Sk\u00f3gafoss"], [/j[u\u00f6o]kuls[a\u00e1]rl[o\u00f3]n|diamond beach/i, "J\u00f6kuls\u00e1rl\u00f3n"], [/v[i\u00ed]k|reynisfjara/i, "V\u00edk"], [/m[y\u00fd]vatn/i, "M\u00fdvatn"], [/landmannalaugar/i, "Landmannalaugar"], [/kirkjufell/i, "Kirkjufell"], [/gullfoss/i, "Gullfoss"], [/\u00feingvellir|thingvellir/i, "\u00deingvellir"], [/reykjanes/i, "Reykjanes"]],
+  },
+  {
+    key: "new-zealand", name: "New Zealand",
+    queries: ["milford sound", "lake wakatipu queenstown", "mount cook new zealand", "lake tekapo", "wanaka"],
+    places: [[/milford|fiordland/i, "Milford Sound"], [/queenstown|wakatipu/i, "Lake Wakatipu"], [/mount cook|aoraki/i, "Aoraki"], [/w[a\u0101]naka/i, "Wanaka"], [/tekapo/i, "Lake Tekapo"], [/tongariro/i, "Tongariro"], [/abel tasman/i, "Abel Tasman"], [/franz josef/i, "Franz Josef"], [/rotorua/i, "Rotorua"]],
+  },
+  {
+    key: "canada", name: "Canada",
+    queries: ["moraine lake", "lake louise", "banff national park", "emerald lake yoho", "niagara falls"],
+    places: [[/moraine/i, "Moraine Lake"], [/louise/i, "Lake Louise"], [/banff/i, "Banff"], [/jasper/i, "Jasper"], [/rockies/i, "Canadian Rockies"], [/niagara/i, "Niagara Falls"], [/emerald lake|yoho/i, "Emerald Lake"], [/peyto/i, "Peyto Lake"], [/vancouver island|tofino/i, "Vancouver Island"], [/whistler/i, "Whistler"]],
+  },
+  {
+    key: "austria", name: "Austria",
+    queries: ["hallstatt", "gosausee", "zell am see", "krimml waterfalls", "tyrol austria"],
+    places: [[/hallstatt/i, "Hallstatt"], [/gosau/i, "Gosausee"], [/zell am see/i, "Zell am See"], [/krimml/i, "Krimml Falls"], [/dachstein/i, "Dachstein"], [/grossglockner/i, "Grossglockner"], [/altaussee/i, "Altaussee"], [/innsbruck|tyrol/i, "Tyrol"], [/salzburg/i, "Salzburg"]],
+  },
+  {
+    key: "patagonia", name: "Patagonia",
+    queries: ["torres del paine", "fitz roy patagonia", "bariloche lake", "perito moreno glacier", "el chalten"],
+    places: [[/torres del paine/i, "Torres del Paine"], [/fitz roy|chalten/i, "Fitz Roy"], [/bariloche|nahuel huapi/i, "Bariloche"], [/perito moreno|glaciares/i, "Perito Moreno"], [/ushuaia/i, "Ushuaia"]],
+  },
+  {
+    key: "japan", name: "Japan",
+    queries: ["mount fuji kawaguchiko", "hakone lake ashi", "shirakawa japan", "kamikochi", "nachi falls"],
+    places: [[/fuji|kawaguchiko/i, "Mount Fuji"], [/hakone|ashi/i, "Lake Ashi"], [/shirakawa/i, "Shirakawa"], [/kamikochi/i, "Kamikochi"], [/nachi/i, "Nachi Falls"], [/kyoto/i, "Kyoto"], [/yakushima/i, "Yakushima"], [/nikko/i, "Nikk\u00f3"], [/okinawa/i, "Okinawa"]],
+  },
+  {
+    key: "scotland", name: "Scotland",
+    queries: ["isle of skye quiraing", "fairy pools skye", "glencoe scotland", "loch ness", "eilean donan"],
+    places: [[/quiraing|fairy pools/i, "Isle of Skye"], [/skye/i, "Isle of Skye"], [/glencoe/i, "Glencoe"], [/loch ness/i, "Loch Ness"], [/loch lomond/i, "Loch Lomond"], [/eilean donan/i, "Eilean Donan"], [/ben nevis/i, "Ben Nevis"], [/highlands/i, "Highlands"]],
+  },
+  {
+    key: "greece", name: "Greece",
+    queries: ["santorini oia", "navagio zakynthos", "elafonissi beach", "milos greece", "mykonos"],
+    places: [[/santorini|oia/i, "Santorini"], [/navagio|zakynthos/i, "Navagio Beach"], [/elafonissi/i, "Elafonissi"], [/balos/i, "Balos"], [/milos/i, "Milos"], [/mykonos/i, "Mykonos"], [/corfu/i, "Corfu"], [/naxos/i, "Naxos"]],
+  },
+  {
+    key: "costa-rica", name: "Costa Rica",
+    queries: ["la fortuna arenal", "manuel antonio beach", "rio celeste", "monteverde", "tortuguero"],
+    places: [[/arenal|fortuna/i, "Arenal"], [/manuel antonio/i, "Manuel Antonio"], [/r[i\u00edo]o celeste/i, "R\u00edo Celeste"], [/monteverde/i, "Monteverde"], [/tortuguero/i, "Tortuguero"], [/tamarindo/i, "Tamarindo"], [/corcovado/i, "Corcovado"]],
+  },
 ];
 
 const FEATURES = [
@@ -262,14 +313,26 @@ function labelFor(shot, placeName, usedFeatures = null) {
   return `${feature.toUpperCase()} · ${placeName.toUpperCase()}`;
 }
 
-function clipScore(clip) {
+/** Real named place for a clip, from its title and page address. Null when unknown. */
+function realPlaceFor(clip, spec = null) {
+  if (!spec) return null;
+  const text = `${clip.title ?? ""} ${clip.query ?? ""} ${clip.sourcePage ?? ""}`;
+  for (const [re, name] of spec.places ?? []) if (re.test(text)) return name;
+  return null;
+}
+
+function clipScore(clip, spec = null) {
   const text = `${clip.title} ${clip.query}`;
   let score = 0;
   if (WATER_RE.test(text)) score += 4;
   if (MOUNTAIN_RE.test(text)) score += 3;
   if (GREEN_RE.test(text)) score += 2;
-  if (/aerial|drone/i.test(text)) score += 1;
-  if (/sunset|sunrise|golden|turquoise|emerald|clear|reflect|reflection|colorful|colourful|vibrant|blue sky/i.test(text)) score += 3;
+  if (realPlaceFor(clip, spec)) score += 4;
+  // Close, immersive views with foreground interest (like the reference Shorts).
+  if (/close[- ]?up|closeup|low angle|detail|foreground|path|trail|bench|village|turquoise|emerald|crystal|clear water|reflect|reflection|stream|waterfall|meadow|flowers|leaves|canopy|underwater|shore|pebble|pool/i.test(text)) score += 3;
+  // Far, high and wide shots look empty on a phone screen: push them down.
+  if (/aerial|drone|from (?:a )?distance|distant|far away|high angle|bird'?s[- ]?eye|overhead|top view|above|wide shot|panoram/i.test(text)) score -= 4;
+  if (/sunset|sunrise|golden|colorful|colourful|vibrant|blue sky/i.test(text)) score += 2;
   if (/overcast|cloudy|grey|gray|rain|fog|mist|storm/i.test(text)) score -= 1;
   if (clip.duration >= 5 && clip.duration <= 30) score += 1;
   return score;
@@ -345,8 +408,8 @@ async function researchStage(state, registry, options) {
     if (found.length >= 32) break;
   }
   if (found.length < 2) throw new Error(`No fresh vertical 4K clips found for ${place.name}. Try again later.`);
-  // Keep the most scenic clips (water first, then mountains, then green, vivid first).
-  found.sort((a, b) => clipScore(b) - clipScore(a));
+  // Keep the most scenic clips: named places, close views, vivid water and peaks first.
+  found.sort((a, b) => clipScore(b, place) - clipScore(a, place));
   const clips = found.slice(0, 12);
   state.research = {
     placeKey: place.key,
@@ -362,10 +425,18 @@ async function researchStage(state, registry, options) {
 }
 
 function shortMusicScore(track) {
-  const text = `${track.genre ?? ""} ${(track.moods ?? []).join(" ")} ${track.title ?? ""}`;
+  const genre = String(track.genre ?? "");
+  const moods = (track.moods ?? []).join(" ");
+  const title = String(track.title ?? "");
   let score = 0;
-  if (/cinematic|film score|uplifting|inspiring|hopeful|adventure|travel|happy|feel good|chillout|ambient|atmospheric|relaxed/i.test(text)) score += 2;
-  if (/sad|melanchol|dark|tense|horror|battle|christmas|waltz|jazz|hip hop|hip-hop|rock|country|r&b|children|funk|disco|deep house/i.test(text)) score -= 3;
+  // Soft, calm score like the reference Shorts: ambient, chillout, film score, atmospheres.
+  if (/ambient|chillout|film score|atmospheres|new age|classical|lounge|orchestral|acoustic|piano|electronica/i.test(genre)) score += 3;
+  if (/atmospheric|calm|relaxed|ambient|peaceful|serene|dreamy|gentle|soft/i.test(moods)) score += 2;
+  if (/uplifting|inspiring|hopeful|adventure|travel|cinematic/i.test(`${moods} ${genre}`)) score += 1;
+  // No pop, dance, rock or upbeat stock tracks under quiet scenery.
+  if (/\bpop\b|edm|dance|hip hop|hip-hop|\brock\b|country|funk|disco|r&b|children|corporate|deep house/i.test(genre)) score -= 4;
+  if (/happy|motivat|confident|uplifting|energetic|sport|positive/i.test(moods)) score -= 2;
+  if (/sad|melanchol|dark|tense|horror|battle|christmas|waltz/i.test(`${moods} ${title}`)) score -= 2;
   if ((Number(track.durationSeconds) || 0) >= 40) score += 1;
   return score;
 }
@@ -389,26 +460,32 @@ function nextSlug(registry, requested, prefix = "nature-shorts-vol") {
 
 /** Build a complete Short plan from fresh clips (shared by super and daily). */
 function buildPlanFromClips({ registry, catalogue, place, placeKey, clips, kind, slug, maxShots = 3, maxShot = MAX_SHOT }) {
-  // Water shot first (hero), then mountains, then green / other.
+  const spec = PLACES.find((p) => p.key === placeKey) ?? null;
+  // Named real places and close, vivid shots first; far drone views go to the back.
+  const ordered = [...clips].sort((a, b) => (realPlaceFor(b, spec) ? 1 : 0) - (realPlaceFor(a, spec) ? 1 : 0) || clipScore(b, spec) - clipScore(a, spec));
   const used = new Set();
-  const pick = (test) => clips.find((c) => !used.has(c.id) && test(`${c.title} ${c.query}`));
   const picks = [];
+  const takenPlaces = new Set();
   for (const test of [(t) => WATER_RE.test(t), (t) => MOUNTAIN_RE.test(t), (t) => GREEN_RE.test(t), () => true]) {
-    const c = pick(test);
+    const matches = ordered.filter((x) => !used.has(x.id) && test(`${x.title} ${x.query}`));
+    // Prefer a new real place name for each shot, so labels are not repeated.
+    const c = matches.find((x) => { const n = realPlaceFor(x, spec); return n && !takenPlaces.has(n); }) ?? matches[0];
     if (c) {
       picks.push(c);
       used.add(c.id);
+      const n = realPlaceFor(c, spec);
+      if (n) takenPlaces.add(n);
     }
     if (picks.length >= maxShots) break;
   }
   const shots = [];
   const motions = ["pan_right", "drift_up", "pan_left", "drift_down"];
-  const usedFeatures = new Set();
   for (const clip of picks) {
     const at = 0.2;
     const out = Math.min(maxShot, (clip.duration - at - 0.4) / SPEED);
     if (out < MIN_SHOT) continue;
-    const label = labelFor(clip, place, usedFeatures);
+    const realPlace = realPlaceFor(clip, spec);
+    const feature = featureFor(clip.title).toLowerCase();
     shots.push({
       id: clip.id,
       title: clip.title,
@@ -417,8 +494,9 @@ function buildPlanFromClips({ registry, catalogue, place, placeKey, clips, kind,
       duration: Math.round(out * 10) / 10,
       speed: SPEED,
       motion: motions[shots.length % motions.length],
-      label,
-      feature: label.split(" · ")[0].toLowerCase(),
+      placeName: realPlace,
+      label: realPlace ? realPlace.toUpperCase() : null,
+      feature,
       downloadUrl: clip.downloadUrl,
       sourcePage: clip.sourcePage,
       author: clip.author,
@@ -427,6 +505,9 @@ function buildPlanFromClips({ registry, catalogue, place, placeKey, clips, kind,
     });
   }
   if (shots.length < 2) throw new Error(`Only ${shots.length} usable shot(s) for ${place}.`);
+  // Text rule: real place names on every shot, or no text at all (reference style).
+  const useText = shots.every((s) => Boolean(s.label));
+  if (!useText) for (const s of shots) { s.label = null; s.placeName = null; }
   const totalSeconds = Math.round((shots.reduce((sum, s) => sum + s.duration, 0) - TRANSITION * (shots.length - 1)) * 10) / 10;
   const musicCandidates = pickMusic(registry, catalogue);
   if (!musicCandidates.length) throw new Error("No unused music track left in the catalogue.");
@@ -437,10 +518,15 @@ function buildPlanFromClips({ registry, catalogue, place, placeKey, clips, kind,
     if (!featureWords.includes(word)) featureWords.push(word);
   }
   const featureLine = featureWords.length > 1 ? `${featureWords.slice(0, -1).join(", ")} and ${featureWords[featureWords.length - 1]}` : featureWords[0];
-  const hook = `Places in ${place} that look unreal`;
-  const uploadTitle = `${hook.charAt(0).toUpperCase()}${hook.slice(1)} | 4K #shorts`.slice(0, 100);
+  const titleHook = `Places in ${place} that look unreal`;
+  const hook = useText ? titleHook : null;
+  const uploadTitle = (useText
+    ? `${titleHook} | 4K #shorts`
+    : `${place} in 4K | ${featureLine.replace(/\b\w/g, (c) => c.toUpperCase())} — Scenic Shorts`).slice(0, 100);
   const description = [
-    `${hook}. A ${Math.max(8, Math.round(totalSeconds))}-second look at ${featureLine} in ${place}.`,
+    useText
+      ? `${titleHook}: ${shots.map((s) => s.placeName).join(", ")}. A ${Math.max(8, Math.round(totalSeconds))}-second look at real places in ${place}.`
+      : `A ${Math.max(8, Math.round(totalSeconds))}-second look at ${featureLine} in ${place}.`,
     `Real 4K UHD vertical film, clean colour grade and soft music. #shorts #${placeKey.replace(/-/g, "")}`,
   ].join("\n");
   const tags = [
@@ -476,13 +562,14 @@ function buildPlanFromClips({ registry, catalogue, place, placeKey, clips, kind,
     hashtags,
     categoryId: "15",
     shots,
+    useText,
     totalSeconds,
     music,
     width: WIDTH,
     height: HEIGHT,
     fps: FPS,
     transition: TRANSITION,
-    grade: { contrast: 1.08, saturation: 1.26, brightness: 0.015, gamma: 0.985, tint: "teal" },
+    grade: { contrast: 1.10, saturation: 1.28, brightness: 0.005, gamma: 0.99, tint: "teal" },
     plannedAt: new Date().toISOString(),
     date: new Date().toISOString().slice(0, 10),
   };
@@ -530,9 +617,10 @@ async function planStage(state, registry, catalogue, options) {
 /** Quick research for the daily Short: one place, first query, page 1 only. */
 async function quickResearchClips(place, used) {
   const found = [];
-  for (const query of place.queries.slice(0, 2)) {
+  for (const query of place.queries.slice(0, 3)) {
     const items = await pexelsPortraitSearch(query, 1);
     if (!items.length) continue;
+    const beforeQuery = found.length;
     for (const item of items) {
       const a = item.attributes ?? item;
       const id = String(a.id ?? item.id ?? "");
@@ -556,12 +644,11 @@ async function quickResearchClips(place, used) {
         author: [user.first_name, user.last_name].filter(Boolean).join(" ") || user.username || "Pexels creator",
       });
       used.add(id);
-      if (found.length >= 8) break;
+      if (found.length - beforeQuery >= 5) break;
     }
-    if (found.length >= 4) break;
     await sleep(250);
   }
-  found.sort((a, b) => clipScore(b) - clipScore(a));
+  found.sort((a, b) => clipScore(b, place) - clipScore(a, place));
   return found.slice(0, 6);
 }
 
@@ -684,9 +771,9 @@ function gradeFilter(grade) {
     `gamma=${grade?.gamma ?? 0.985}`,
     `brightness=${grade?.brightness ?? 0.015}`,
   ];
-  // Balanced teal / warm cinema look: clean blues and greens, warm highlights.
-  const tint = "colorbalance=rs=-0.035:bs=0.06:rm=0.0:bm=0.02:rh=0.03:bh=-0.035";
-  return [`eq=${eqParts.join(":")}`, tint, "unsharp=5:5:0.35"];
+  // Clean blue-green reference look: rich turquoise and green, warm highlights.
+  const tint = "colorbalance=rs=-0.04:bs=0.07:rm=0.01:bm=0.0:rh=0.025:bh=-0.04";
+  return [`eq=${eqParts.join(":")}`, tint, "unsharp=5:5:0.45"];
 }
 
 async function renderShotSegment({ shot, index, file, segFile, width, height, fps, grade }) {
@@ -756,10 +843,11 @@ async function renderStage(state, registry, options, stateFile = STATE_FILE) {
       const out = Math.min(wantOut, sourceDuration / SPEED);
       if (out < MIN_SHOT) throw new Error(`too short (${info.duration.toFixed(1)}s)`);
       const count = plannedMax;
+      const spec = PLACES.find((p) => p.key === plan.placeKey) ?? null;
       renderedShots.push({
         ...candidate,
         title: candidate.title ?? `Pexels clip ${candidate.id}`,
-        label: candidate.label ?? labelFor(candidate, plan.place, usedFeatures),
+        label: "label" in candidate ? candidate.label : (plan.useText === false ? null : (realPlaceFor(candidate, spec) ? realPlaceFor(candidate, spec).toUpperCase() : null)),
         at,
         speed: SPEED,
         duration: Math.round(out * 10) / 10,
@@ -786,12 +874,15 @@ async function renderStage(state, registry, options, stateFile = STATE_FILE) {
   const musicFile = await ensureMusicFile(plan.music);
   const total = Math.round((renderedShots.reduce((sum, s) => sum + s.duration, 0) - TRANSITION * (renderedShots.length - 1)) * 100) / 100;
 
-  // Overlay cards (hook + one place label per shot).
+  // Overlay cards: only real place labels + hook. When any shot has no real
+  // place name, the Short has no text at all (clean reference style).
+  const useText = Boolean(plan.hook) && renderedShots.every((s) => s.label);
+  if (!useText) for (const s of renderedShots) s.label = null;
   const artRun = await run("python", [
     path.join(ROOT, "deploy", "make-shorts-art.py"),
     "--mode", "overlay",
-    "--hook", plan.hook,
-    "--labels", renderedShots.map((s) => s.label).join("|"),
+    "--hook", useText ? plan.hook : "",
+    "--labels", useText ? renderedShots.map((s) => s.label).join("|") : "",
     "--out-dir", ART_DIR,
   ]);
   if (artRun.code !== 0) throw new Error(`Overlay art failed: ${artRun.stderr.slice(-300)}`);
@@ -819,11 +910,16 @@ async function renderStage(state, registry, options, stateFile = STATE_FILE) {
   }
   const ends = segments.map((s, i) => starts[i] + s.duration);
   const hookEnd = Math.min(2.7, Math.max(1.8, finalTotal * 0.22));
-  const overlays = [{ file: path.join(ART_DIR, "hook.png"), start: 0.15, end: hookEnd }];
-  for (let i = 0; i < segments.length; i += 1) {
-    const start = i === 0 ? Math.max(hookEnd + 0.15, starts[0] + 0.45) : starts[i] + 0.35;
-    const end = ends[i] - 0.3;
-    if (end - start >= 0.8) overlays.push({ file: path.join(ART_DIR, `label-${i + 1}.png`), start, end });
+  const overlays = [];
+  if (useText) {
+    const hookFile = path.join(ART_DIR, "hook.png");
+    if (await exists(hookFile)) overlays.push({ file: hookFile, start: 0.15, end: hookEnd });
+    for (let i = 0; i < segments.length; i += 1) {
+      const labelFile = path.join(ART_DIR, `label-${i + 1}.png`);
+      const start = i === 0 ? Math.max(hookEnd + 0.15, starts[0] + 0.45) : starts[i] + 0.35;
+      const end = ends[i] - 0.3;
+      if (end - start >= 0.8 && segments[i].label && (await exists(labelFile))) overlays.push({ file: labelFile, start, end });
+    }
   }
 
   const inputs = [];
@@ -875,15 +971,16 @@ async function renderStage(state, registry, options, stateFile = STATE_FILE) {
   const heroIndex = 0;
   const coverAt = Math.max(0.6, Math.min(2.4, segments[heroIndex].duration * 0.4));
   const coverBase = path.join(outDir, `${slug}-thumb-a`);
+  // Clean, text-free cover frame, like the reference Shorts.
   const coverRun = await run("python", [
     path.join(ROOT, "deploy", "make-shorts-art.py"),
     "--mode", "cover",
     "--video", segments[heroIndex].segment,
     "--at", coverAt.toFixed(2),
-    "--title", plan.hook,
-    "--subtitle", `${plan.place.toUpperCase()} • 4K UHD`,
-    "--tag", "4K",
-    "--channel", "DRIFT INTO NATURE",
+    "--title", "",
+    "--subtitle", "",
+    "--tag", "",
+    "--channel", "",
     "--out", coverBase,
   ]);
   if (coverRun.code !== 0) console.log(`Cover failed: ${coverRun.stderr.slice(-200)}`);

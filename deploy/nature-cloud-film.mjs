@@ -318,19 +318,30 @@ function pickMusic(registry, catalogue) {
   return [...ordered, ...rest];
 }
 
-/** Ambience topics that really match the picture. No water sound over dry land. */
-function ambienceTopicsFor(shots) {
-  const text = shots.map((s) => String(s.title ?? "")).join(" ");
-  const topics = [];
-  const add = (re, topic) => {
-    if (re.test(text) && !topics.includes(topic)) topics.push(topic);
-  };
-  add(/rain|drizzle|storm|thunder|shower|downpour/i, "rain");
-  add(/waterfall|falls\b|cascade/i, "waterfall");
-  add(/river|stream|creek|rapids|brook/i, "river");
-  add(/ocean|sea\b|waves?|surf|beach|coast|shore/i, "ocean");
-  add(/forest|woods?|trees?|leaves|jungle/i, "forest");
-  return topics.slice(0, 2);
+/**
+ * Gentle ambience topic for ONE scene, from its own title only.
+ * Word boundaries matter: "Moraine" must never match "rain".
+ * Only smooth water sounds are used: light rain, slow river/lake water, soft sea.
+ * Loud waterfall torrents and dry land scenes get no extra layer (music only).
+ */
+function ambienceTopicFor(title) {
+  const t = String(title ?? "");
+  if (/\brain(?:fall|y|ing|s)?\b|\bdrizzle\b|\bdownpour\b|\brainstorm\b/i.test(t)) return "rain";
+  if (/waterfall|\bfalls\b|cascade|\briver\b|\bstream\b|\bcreek\b|\bbrook\b|\blake\b|\bpond\b|\blagoon\b/i.test(t)) return "river";
+  if (/\bocean\b|\bsea\b|\bwaves?\b|\bsurf\b|\bbeach\b|\bcoast\b|\bshore\b/i.test(t)) return "ocean";
+  return null;
+}
+
+/** Ambience plan for the whole film: one file per topic, used only under its own scenes. */
+function ambiencePlanFor(shots) {
+  const byTopic = new Map();
+  shots.forEach((shot, index) => {
+    const topic = ambienceTopicFor(shot.title);
+    if (!topic) return;
+    if (!byTopic.has(topic)) byTopic.set(topic, []);
+    byTopic.get(topic).push(index + 1);
+  });
+  return byTopic;
 }
 
 function pickAmbience(registry, topics = SFX_TOPICS) {
@@ -366,8 +377,9 @@ async function fetchAmbience(registry, wanted, log = console.log, topics = SFX_T
   const picked = [];
   const sfxSources = await readJson(SFX_SOURCES, { schemaVersion: 1, clips: [] });
   sfxSources.clips ??= [];
+  const perTopic = wanted;
   for (const topic of topics) {
-    if (picked.length >= wanted) break;
+    let topicCount = 0;
     let html = "";
     try {
       html = (await fetchText(`https://mixkit.co/free-sound-effects/${encodeURIComponent(topic)}/`)).text;
@@ -378,7 +390,7 @@ async function fetchAmbience(registry, wanted, log = console.log, topics = SFX_T
     // Split on the preview URL so the saved file and the used id always match.
     const blocks = html.split(/data-audio-player-preview-url-value="/).slice(1);
     for (const block of blocks) {
-      if (picked.length >= wanted) break;
+      if (topicCount >= perTopic) break;
       const preview = block.match(/^([^"]+)/)?.[1];
       const id = block.match(/data-audio-player-item-id-value="(\d+)"/)?.[1];
       if (!id || !preview || !/^https:\/\/assets\.mixkit\.co\//.test(preview)) continue;
@@ -403,6 +415,7 @@ async function fetchAmbience(registry, wanted, log = console.log, topics = SFX_T
         };
         sfxSources.clips.push(record);
         picked.push(record);
+        topicCount += 1;
         log(`  ambience ${sfxId} (${topic}) ${(bytes.length / 1024).toFixed(0)} KB`);
       } catch {
         await unlink(file).catch(() => {});
@@ -668,22 +681,22 @@ function buildCountryPackaging({ slug, shots, theme, filmNumber, plan = null, to
     "Presented in real 4K UHD (3840x2160), 24 fps, SDR. Every scene is licensed stock footage edited, colour graded and scored for Drift Into Nature. Footage is stock, not filmed on location. Credits and licences are below.",
     "If you enjoy this film, subscribe for more 4K nature films: https://www.youtube.com/@Into_Nature12",
   ].join("\n");
-  // Thumbnail picks: the most scenic shots (wildlife, water, peaks, light), in different spots.
-  const strong = /waterfall|fjord|fiord|mountain|peak|alps|cliff|lake|sunset|sunrise|aurora|glacier|volcano|coast|valley|river|snow|mist|cloud|eagle|bird|bear|deer|fox|wolf|moose|elk|ibex|puffin|whale|seal|otter|lynx|reindeer|animal|wildlife/i;
-  const wildlife = [];
+  // Thumbnail picks: epic wide scenery first (lake, peak, waterfall, sunset, coast).
+  // Close-up animals make weak thumbnails next to the reference channels, so they come last.
+  const epic = /lake|loch|fjord|fiord|mountain|peak|alps|cliff|rockies|waterfall|falls\b|sunset|sunrise|aurora|glacier|volcano|coast|shore|valley|river|snow ?capped|panoram/i;
   const scenic = [];
+  const wildlife = [];
   shots.forEach((s, i) => {
-    if (WILDLIFE_RE.test(s.title)) wildlife.push(i + 1);
-    if (strong.test(s.title)) scenic.push(i + 1);
+    const t = s.title ?? "";
+    if (epic.test(t) && !/close[- ]?up|lying|resting|perched/i.test(t)) scenic.push(i + 1);
+    else if (WILDLIFE_RE.test(t)) wildlife.push(i + 1);
   });
-  // An animal or bird frame first (clean, sharp subject), then the best scenery.
-  const rawPicks = [wildlife[0], scenic[0], wildlife[1], scenic[Math.floor(scenic.length / 2)], scenic[scenic.length - 1], 1, 3, 6];
+  const rawPicks = [scenic[0], scenic[Math.floor(scenic.length / 2)], scenic[scenic.length - 1], wildlife[0], 1, 3];
   const picks = [...new Set(rawPicks.filter((v) => Number.isInteger(v) && v >= 1 && v <= shots.length))].slice(0, 3);
   if (!picks.length) picks.push(1);
-  const style = ["center", "left", "minimal"][filmNumber % 3];
-  const headline = filmNumber % 2 === 0 ? theme.name.toUpperCase() : p1.toUpperCase();
-  const sublineParts = headline === p1.toUpperCase() ? [p2, p3].filter(Boolean) : [p1, p2];
-  const subline = `${sublineParts.join(" • ")} • ${hook}`;
+  const style = "bold";
+  const headline = theme.name.toUpperCase();
+  const subline = "";
   const country = theme.name.toLowerCase();
   const tags = [
     `${country} 4k`, `${country} 4k video`, `${country} 4k ultra hd`, `${country} nature`, `${country} nature film`,
@@ -718,7 +731,7 @@ function buildCountryPackaging({ slug, shots, theme, filmNumber, plan = null, to
     transition: { type: "fade", seconds: 1 },
     openingTitle: { line1: "DRIFT INTO NATURE", line2: `${theme.name.toUpperCase()} IN 4K ULTRA HD`, seconds: 5 },
     slowmo: { mode: "blend" },
-    thumbnail: { headline, subline, tag: "4K", style, mood: "dark", picks },
+    thumbnail: { headline, subline: "", tag: "4K", style: "bold", mood: "vivid", picks },
     output: { width: 3840, height: 2160, fps: 24, videoBitrate: "18M", groupSize: 8 },
     preferClips: [],
   };
@@ -1279,18 +1292,29 @@ async function main(argv) {
     }
   }
   if (!music) throw new Error("Could not download any unused music track.");
-  // Ambience only for what is really on screen: no water sound over dry mountains.
-  const ambienceTopics = ambienceTopicsFor(shots);
-  const ambience = ambienceTopics.length ? await fetchAmbience(registry, 2, console.log, ambienceTopics) : [];
-  if (!ambience.length) console.log(ambienceTopics.length ? "  warning: no new ambience fetched; the film uses music only." : "  no matching water/forest/rain scene; the film uses music only.");
+  // Ambience only for what is really on screen, scene by scene: gentle rain, slow
+  // water and soft sea under matching scenes only. Dry scenes get music only.
+  const ambiencePlan = ambiencePlanFor(shots);
+  const ambienceTopics = [...ambiencePlan.keys()];
+  const ambience = ambienceTopics.length ? await fetchAmbience(registry, 1, console.log, ambienceTopics) : [];
+  const topicFile = new Map();
+  for (const rec of ambience) {
+    if (!topicFile.has(rec.topic)) topicFile.set(rec.topic, rec);
+  }
+  const cues = [];
+  for (const [topic, shotIndexes] of ambiencePlan) {
+    const rec = topicFile.get(topic);
+    if (rec) cues.push({ file: path.basename(rec.file), topic, shots: shotIndexes });
+  }
+  if (!cues.length) console.log(ambienceTopics.length ? "  warning: no new ambience fetched; the film uses music only." : "  no rain/water scene; the film uses music only.");
 
   const brief = {
     schemaVersion: 1,
     ...packaging,
     music: { trackIds: [music.trackId], volume: 0.6 },
-    ambience: { clips: ambience.map((a) => path.basename(a.file)), volume: 0.1 },
+    ambience: { clips: cues.map((c) => c.file), cues, volume: 0.12 },
     sfx: { swell: "assets/sfx/finance/whoosh.wav", volume: 0.015 },
-    grade: { useLut: false, lut: "assets/lut/nature-punch.cube", contrast: 1.09, saturation: 1.26, gamma: 0.98 },
+    grade: { useLut: false, lut: "assets/lut/nature-punch.cube", contrast: 1.12, saturation: 1.32, gamma: 0.985, brightness: 0.005, tint: "vivid" },
     sourceDir: "assets/footage/nature-country",
     cleanupSources: true,
     shots,

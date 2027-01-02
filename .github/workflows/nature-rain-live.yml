@@ -265,8 +265,16 @@ jobs:
           set -euo pipefail
           film=$(head -n 1 live-films.txt)
           mkdir -p exports/live
-          python deploy/make-thumbnail.py --video "$film" --at 18 --window 8 --title "NIGHT RAIN" --subtitle "LIVE • 4K RAIN SOUNDS • NO TALKING" --tag 4K --channel "DRIFT INTO NATURE" --style minimal --mood dark --out exports/live/rain-live-thumb
+          # Clean dark rain frame, no text, like the calm rain reference channel.
+          python deploy/make-thumbnail.py --video "$film" --at 18 --window 8 --title "" --subtitle "" --tag "" --channel "" --style minimal --mood dark --out exports/live/rain-live-thumb
           ls -lh exports/live/rain-live-thumb.jpg
+
+      - name: Build the soothing rain and slow-water audio loop
+        if: env.STREAM_NOW == 'true'
+        run: |
+          set -euo pipefail
+          node deploy/nature-live-audio.mjs --out tmp/live/soothe.wav
+          ls -lh tmp/live/soothe.wav
 
       - name: Stream the night rain live to YouTube
         if: env.STREAM_NOW == 'true'
@@ -274,7 +282,7 @@ jobs:
           set -euo pipefail
           echo "Rain live block: window 22:00 UTC for 10.75h (ends 08:45 UTC); live gate $NATURE_LIVE"
           node deploy/nature-live-stream.mjs --live --slot rain --chain --window-start-hour 22 --window-hours 10.75 \
-            --hours 5.5 --playlist live-films.txt --title "$TITLE" --description "$DESCRIPTION" --thumb exports/live/rain-live-thumb.jpg 2>&1 | tee live-run.log
+            --hours 5.5 --playlist live-films.txt --title "$TITLE" --description "$DESCRIPTION" --thumb exports/live/rain-live-thumb.jpg --audio tmp/live/soothe.wav 2>&1 | tee live-run.log
 
       - name: Save the rain live state (stream id and active broadcast)
         if: always()

@@ -100,13 +100,13 @@ def grade(image, mood="vivid"):
         image = split_tone(image, 0.5)
         image = image.filter(ImageFilter.UnsharpMask(radius=2.0, percent=70, threshold=2))
         return image
-    # Strong, clean colour like the leading channels use, with a gentle film
-    # curve and teal/warm split tone so the picture looks graded, not just boosted.
-    image = ImageEnhance.Contrast(image).enhance(1.10)
-    image = ImageEnhance.Brightness(image).enhance(1.02)
+    # Strong, clean colour like the leading channels use: rich greens and blues,
+    # clear contrast and a gentle teal/warm split tone so the picture pops.
+    image = ImageEnhance.Contrast(image).enhance(1.13)
+    image = ImageEnhance.Brightness(image).enhance(1.03)
     image = split_tone(image, 1.0)
-    image = ImageEnhance.Color(image).enhance(1.24)
-    image = image.filter(ImageFilter.UnsharpMask(radius=2.0, percent=85, threshold=2))
+    image = ImageEnhance.Color(image).enhance(1.34)
+    image = image.filter(ImageFilter.UnsharpMask(radius=2.0, percent=95, threshold=2))
     return image
 
 
@@ -259,16 +259,92 @@ def badge(base, x, y, main, small="", anchor="left", bottom=None):
     return box_w, box_h
 
 
+def badge_pair(base, x, bottom, main="4K", second="UHD"):
+    """Two boxes like the leading 4K channels: white box (dark text) + white outline box.
+
+    Only call with the true resolution of the uploaded file (4K UHD, not 8K/HDR).
+    """
+    draw = ImageDraw.Draw(base)
+    main_font = font("bold", 62)
+    pad_x, pad_y = 24, 16
+    main_w = draw.textlength(main, font=main_font)
+    box_w = int(main_w + pad_x * 2)
+    box_h = 100
+    y = bottom - box_h
+    draw.rectangle((x, y, x + box_w, y + box_h), fill=(250, 249, 246, 250))
+    draw.text((x + pad_x, y + pad_y - 8), main, font=main_font, fill=(8, 12, 16, 255))
+    x2 = x + box_w + 14
+    if second:
+        sec_font = font("bold", 56)
+        sec_w = draw.textlength(second, font=sec_font)
+        box2_w = int(sec_w + pad_x * 2)
+        draw.rectangle((x2, y, x2 + box2_w, y + box_h), outline=(250, 249, 246, 235), width=6)
+        draw.text((x2 + pad_x, y + pad_y - 4), second, font=sec_font, fill=(250, 249, 246, 255))
+    return box_w
+
+
+def bold_style(base, args):
+    """Reference style: one huge bold sans title and a clean 4K UHD box pair."""
+    draw = ImageDraw.Draw(base)
+    ivory = (255, 255, 255, 255)
+    margin = 56
+    if args.title.strip():
+        title = args.title.upper()
+        max_width = int(W * 0.90)
+        size = 200
+        while size >= 84:
+            tf = font("bold", size)
+            lines = wrap(draw, title, tf, max_width)
+            line_height = round(size * 1.02)
+            widest = max((draw.textlength(ln, font=tf) for ln in lines), default=0)
+            if len(lines) <= 2 and widest <= max_width and line_height * len(lines) <= 330:
+                break
+            size -= 6
+        tf = font("bold", size)
+        lines = wrap(draw, title, tf, max_width)[:2]
+        line_height = round(size * 1.02)
+        total = line_height * len(lines)
+        y = int(H * 0.52 - total / 2)
+        for line in lines:
+            width = draw.textlength(line, font=tf)
+            # Bold shadow plus a thin dark edge so the word stays clear on bright sky.
+            layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            ld = ImageDraw.Draw(layer)
+            for dx, dy in [(-3, 0), (3, 0), (0, -3), (0, 3)]:
+                ld.text(((W - width) / 2 + dx, y + dy), line, font=tf, fill=(0, 0, 0, 150))
+            ld.text(((W - width) / 2 + 4, y + 7), line, font=tf, fill=(0, 0, 0, 200))
+            layer = layer.filter(ImageFilter.GaussianBlur(5))
+            base.alpha_composite(layer)
+            ImageDraw.Draw(base).text(((W - width) / 2, y), line, font=tf, fill=ivory)
+            y += line_height
+    if args.subtitle.strip():
+        sub_font = font("bold", 34)
+        sub = args.subtitle.upper()
+        width = draw.textlength(sub, font=sub_font)
+        shadow_text(base, ((W - width) / 2, int(H * 0.78)), sub, sub_font, (255, 255, 255, 240), offset=4, blur=6)
+    if args.tag.strip():
+        main = args.tag.upper()
+        second = "UHD" if main == "4K" else ""
+        badge_pair(base, margin, H - 52, main, second)
+    if args.channel.strip():
+        jf = font("bold", 22)
+        brand = args.channel.upper()
+        tw = sum(draw.textlength(c, font=jf) + 3 for c in brand) - 3
+        draw = ImageDraw.Draw(base)
+        x = W - margin - tw
+        tracked_text(draw, (x, 56), brand, jf, (255, 255, 255, 235), tracking=3)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--video", required=True)
     parser.add_argument("--at", type=float, default=3.0)
     parser.add_argument("--window", type=float, default=0.0, help="Pick the best frame in this many seconds from --at")
-    parser.add_argument("--title", required=True)
+    parser.add_argument("--title", required=False, default="")
     parser.add_argument("--subtitle", default="")
     parser.add_argument("--tag", default="")
     parser.add_argument("--channel", default="")
-    parser.add_argument("--style", choices=["center", "left", "minimal"], default="center")
+    parser.add_argument("--style", choices=["center", "left", "minimal", "bold"], default="center")
     parser.add_argument("--mood", choices=["vivid", "dark"], default="vivid")
     parser.add_argument("--out", required=True, help="Output path without extension")
     args = parser.parse_args()
@@ -278,7 +354,10 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         frame = best_frame(args.video, args.at, args.window, tmp)
     image = grade(cover_crop(frame, W, H), args.mood)
-    if args.style == "minimal":
+    if args.style == "bold":
+        image = ImageEnhance.Color(image).enhance(1.04)
+        image = vignette(image, 0.10)
+    elif args.style == "minimal":
         image = ImageEnhance.Color(image).enhance(1.04)
         image = vignette(image, 0.12)
     else:
@@ -294,7 +373,9 @@ def main():
     soft = (238, 240, 242, 255)
     margin = 62
 
-    if args.style == "minimal":
+    if args.style == "bold":
+        bold_style(base, args)
+    elif args.style == "minimal":
         def tracked_width(d, text, fnt, tr):
             return sum(d.textlength(c, font=fnt) + tr for c in text) - tr if text else 0
 

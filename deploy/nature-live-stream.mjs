@@ -32,17 +32,17 @@ const LIVE_STATE_FILE = path.join(ROOT, "data", "nature", "live-state.json");
 const REPORT_DIR = path.join(ROOT, "exports", "live");
 const LIVE_API = "https://www.googleapis.com/youtube/v3";
 const RUNTIME_API = "https://www.googleapis.com/youtube/v3/liveBroadcasts";
-const DEFAULT_TITLE = "4K Nature Live | Calm Waterfalls, Forests & Ocean — Relaxing Scenery";
+const DEFAULT_TITLE = "Gentle Rain & Slow Water Sounds 4K Live | Sleep, Study & Relax — No Talking";
 const LIVE_HELP_URL = "https://www.youtube.com/features";
 // Default day-live description: structured sections and honest keywords, like
 // the leading channels in this niche use. The rain slot passes DESCRIPTION.
 const DEFAULT_DAY_DESCRIPTION = [
-  "4K nature live: waterfalls, forests, mountains and ocean in real 4K UHD (3840x2160). Calm nature scenes with a soft ambient score. No talking, no distractions.",
+  "Gentle rain and slow water sounds in real 4K UHD (3840x2160). Soft, steady rain and a calm stream for sleep, study and focus. No loud music, no thunder, no talking, no distractions.",
   "A new film plays every day. The stream stays under 12 hours, so the full replay stays public on this page after the live ends.",
-  "What you will see:",
-  "• Waterfalls, forests, mountains, coastline and wildlife",
+  "What you will hear and see:",
+  "• Steady light rain and slow flowing water, matched to the scenes on screen",
   "• Slow, smooth camera motion with vivid colour",
-  "• A calm ambient score with no talking and no ads",
+  "• No sudden sounds, no loud effects, no talking and no ads",
   "",
   "Best for:",
   "• Relaxation and stress relief",
@@ -74,6 +74,7 @@ function parseArgs(argv) {
     description: "",
     tags: "",
     thumb: null,
+    audio: null,
     privacy: "public",
     film: [],
     playlist: null,
@@ -102,6 +103,7 @@ function parseArgs(argv) {
     else if (key === "--description") options.description = String(argv[++i] ?? "");
     else if (key === "--tags") options.tags = String(argv[++i] ?? "");
     else if (key === "--thumb") options.thumb = path.resolve(String(argv[++i] ?? ""));
+    else if (key === "--audio") options.audio = path.resolve(String(argv[++i] ?? ""));
     else if (key === "--privacy") options.privacy = String(argv[++i] ?? "public");
     else if (key === "--film") options.film.push(path.resolve(argv[++i]));
     else if (key === "--playlist") options.playlist = path.resolve(argv[++i]);
@@ -402,12 +404,15 @@ function concatList(films, listFile) {
   return writeFile(listFile, `${lines.join("\n")}\n`, "utf8");
 }
 
-function startFfmpeg({ listFile, rtmpUrl, streamKey }) {
+function startFfmpeg({ listFile, rtmpUrl, streamKey, audioFile = null }) {
   const target = `${rtmpUrl.replace(/\/+$/, "")}/${streamKey}`;
   // Concat + infinite loop: the playlist plays round and round for the whole window.
+  // With audioFile, the film picture stays and only the calm rain/slow-water
+  // loop is heard (no loud film effects, no swells, no sudden sounds).
   const args = [
     "-hide_banner", "-loglevel", "warning",
     "-re", "-f", "concat", "-safe", "0", "-stream_loop", "-1", "-i", listFile,
+    ...(audioFile ? ["-stream_loop", "-1", "-i", audioFile, "-map", "0:v:0", "-map", "1:a:0"] : []),
     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
     "-flvflags", "no_duration_filesize", "-f", "flv", target,
   ];
@@ -479,6 +484,7 @@ async function main(argv) {
   }
 
   const films = await resolveFilms(options);
+  if (options.audio && !(await exists(options.audio))) throw new Error(`Soothing audio file not found: ${options.audio}`);
   const liveGate = env.NATURE_LIVE === "true";
   const live = options.live && liveGate;
   const hours = Math.max(0.1, Number(options.hours) || 6);
@@ -500,6 +506,7 @@ async function main(argv) {
     endsAt: new Date(Math.min(Date.now() + hours * 3600_000, window ? window.end.getTime() : Infinity)).toISOString(),
     title: options.title,
     privacy: options.privacy,
+    audio: options.audio ? path.relative(ROOT, options.audio).replaceAll("\\", "/") : "film soundtrack",
     films: films.map((f) => ({ file: path.relative(ROOT, f.file).replaceAll("\\", "/"), bytes: f.bytes })),
     loop: "The playlist repeats until the time window ends, then stops cleanly.",
   };
@@ -617,7 +624,7 @@ async function main(argv) {
   await concatList(films, listFile);
   const startedAt = Date.now();
   const endAt = window ? Math.min(startedAt + effectiveHours * 3600_000, window.end.getTime()) : startedAt + effectiveHours * 3600_000;
-  const ffmpeg = startFfmpeg({ listFile, rtmpUrl: ingestion.ingestionAddress, streamKey: ingestion.streamName });
+  const ffmpeg = startFfmpeg({ listFile, rtmpUrl: ingestion.ingestionAddress, streamKey: ingestion.streamName, audioFile: options.audio });
 
   let liveSeen = false;
   let endReason = "time window reached";
@@ -715,6 +722,7 @@ async function main(argv) {
     failure,
     chain: Boolean(options.chain),
     slot: options.slot,
+    audio: options.audio ? path.relative(ROOT, options.audio).replaceAll("\\", "/") : null,
     resumed,
     handover,
     windowStart: window ? window.start.toISOString() : null,

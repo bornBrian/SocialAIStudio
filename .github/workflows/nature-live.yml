@@ -72,7 +72,7 @@ jobs:
       HOURS: ${{ github.event_name == 'workflow_dispatch' && inputs.hours || '5.5' }}
       CHAIN: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.chain == true)) && 'true' || 'false' }}
       TITLE_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.title || '' }}
-      TITLE_FALLBACK: "4K Nature Live | Calm Waterfalls, Forests & Ocean — Relaxing Scenery"
+      TITLE_FALLBACK: "Gentle Rain & Slow Water Sounds 4K Live | Sleep, Study & Relax — No Talking"
       LIVE_TAGS: "4k nature live,nature live,4k live,4k video,4k video ultra hd,4k uhd,4k nature,nature 4k,relaxing nature 4k,nature sounds,calm nature,sleep sounds,nature relaxation,waterfalls 4k,forest 4k,mountain 4k,ocean 4k,wildlife 4k,ambient music,relaxing music,study background,work background,stress relief,no talking,4k oled test,4k tv screen test,oled screen test,drift into nature"
 
     steps:
@@ -105,11 +105,25 @@ jobs:
           restore-keys: |
             nature-live-films-
 
+      - name: Restore the night rain film cache (rain and water pictures)
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/rain-films
+          key: nature-rain-films-${{ github.run_id }}
+          restore-keys: |
+            nature-rain-films-
+
       - name: Build the live playlist
         run: |
           set -euo pipefail
           shopt -s nullglob
-          films=(cache/live-films/*.mp4)
+          # Live sound is gentle rain and slow water, so the picture must show
+          # rain and water too. Prefer the rain/water films; fall back to the
+          # daily film cache only when no rain film exists yet.
+          films=(cache/rain-films/*.mp4)
+          if [ ${#films[@]} -eq 0 ]; then
+            films=(cache/live-films/*.mp4)
+          fi
           if [ ${#films[@]} -eq 0 ]; then
             echo "::error::No rendered film in the cache yet. Run the 'cloud 4K film' workflow first."
             exit 1
@@ -137,8 +151,16 @@ jobs:
             echo "TITLE=$TITLE_INPUT" >> "$GITHUB_ENV"
             exit 0
           fi
-          title=$(node -e 'const fs=require("fs");try{const r=JSON.parse(fs.readFileSync("data/nature/registry.json","utf8"));const f=[...(r.films||[])].reverse().find(x=>x.title);if(f){const s=" | LIVE 4K "+new Date().toISOString().slice(0,10);const base=String(f.title).split(" — ")[0].replace(/\s*\(No Talking\)\s*$/i,"").trim();console.log(base.slice(0,100-s.length)+s);}}catch{}')
-          if [ -z "$title" ]; then title="$TITLE_FALLBACK"; fi
+          # Well-crafted evergreen titles, no dates. Rotate by UTC day so the
+          # channel shows a fresh title each day.
+          titles=(
+            "Gentle Rain & Slow Water Sounds 4K Live | Sleep, Study & Relax — No Talking"
+            "Relaxing Rain and Calm Stream Sounds 4K Live | Deep Sleep & Focus — No Talking"
+            "Soft Rain & Slow River Sounds 4K Live | Peaceful Sleep, Study, Relax — No Talking"
+            "4K Live: Gentle Rain and Slow Water Sounds for Sleep, Study & Stress Relief"
+          )
+          idx=$(( 10#$(date -u +%j) % 4 ))
+          title="${titles[$idx]}"
           echo "Live title: $title"
           echo "TITLE=$title" >> "$GITHUB_ENV"
 
@@ -146,11 +168,15 @@ jobs:
         run: |
           set -euo pipefail
           film=$(head -n 1 live-films.txt)
-          headline=$(node -e 'const fs=require("fs");try{const r=JSON.parse(fs.readFileSync("data/nature/registry.json","utf8"));const f=[...(r.films||[])].reverse().find(x=>x.title);if(f){let base=f.countryName||String(f.title).split(/[|\u2014]/)[0].replace(/\b4k\b/gi,"").replace(/\(No Talking\)/i,"").trim();console.log(base.slice(0,36)||"NATURE LIVE");}}catch{}')
-          if [ -z "$headline" ]; then headline="NATURE LIVE"; fi
           mkdir -p exports/live
-          python deploy/make-thumbnail.py --video "$film" --at 16 --window 8 --title "$headline" --subtitle "LIVE NOW • 4K UHD • NO TALKING" --tag 4K --channel "DRIFT INTO NATURE" --style center --mood vivid --out exports/live/day-live-thumb
+          python deploy/make-thumbnail.py --video "$film" --at 16 --window 8 --title "RAIN" --subtitle "" --tag 4K --channel "" --style bold --mood dark --out exports/live/day-live-thumb
           ls -lh exports/live/day-live-thumb.jpg
+
+      - name: Build the soothing rain and slow-water audio loop
+        run: |
+          set -euo pipefail
+          node deploy/nature-live-audio.mjs --out tmp/live/soothe.wav
+          ls -lh tmp/live/soothe.wav
 
       - name: Stream to YouTube Live
         run: |
@@ -166,7 +192,7 @@ jobs:
           CHAIN_FLAG=""
           if [ "$CHAIN" = "true" ]; then CHAIN_FLAG="--chain --window-start-hour $WINDOW_START --window-hours $WINDOW_HOURS"; fi
           echo "Chain mode: $CHAIN (window ${WINDOW_START}:00 UTC for ${WINDOW_HOURS}h)"
-          node deploy/nature-live-stream.mjs --live --slot day --playlist live-films.txt --hours "$HOURS" --title "$TITLE" --thumb exports/live/day-live-thumb.jpg $CHAIN_FLAG 2>&1 | tee live-run.log
+          node deploy/nature-live-stream.mjs --live --slot day --playlist live-films.txt --hours "$HOURS" --title "$TITLE" --thumb exports/live/day-live-thumb.jpg --audio tmp/live/soothe.wav $CHAIN_FLAG 2>&1 | tee live-run.log
 
       - name: Save the live state (reusable stream id and active 24h broadcast)
         if: always()
