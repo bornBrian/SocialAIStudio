@@ -33,6 +33,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REGISTRY_FILE = path.join(ROOT, "data", "nature", "registry.json");
 const STATE_FILE = path.join(ROOT, "data", "nature", "shorts-state.json");
+const DAILY_STATE_FILE = path.join(ROOT, "data", "nature", "daily-shorts-state.json");
 const CATALOG_FILE = path.join(ROOT, "services", "orchestrator", "data", "music-catalog.json");
 const CONFIG_DIR = path.join(ROOT, "config", "premium");
 const OUT_ROOT = path.join(ROOT, "exports", "nature-4k");
@@ -174,15 +175,15 @@ async function loadRegistry() {
   return registry;
 }
 
-async function loadState() {
-  const state = await readJson(STATE_FILE, null);
+async function loadState(file = STATE_FILE) {
+  const state = await readJson(file, null);
   return state ?? { schemaVersion: 1, cycleStart: null, stage: "idle", history: [], updatedAt: null };
 }
 
-async function saveState(state) {
+async function saveState(state, file = STATE_FILE) {
   state.updatedAt = new Date().toISOString();
-  await mkdir(path.dirname(STATE_FILE), { recursive: true });
-  await writeFile(STATE_FILE, `${JSON.stringify(state, null, 2)}\n`, "utf8");
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, `${JSON.stringify(state, null, 2)}\n`, "utf8");
 }
 
 async function fetchJson(url, headers) {
@@ -375,27 +376,20 @@ function pickMusic(registry, catalogue) {
   return tracks.sort((a, b) => shortMusicScore(b) - shortMusicScore(a) || (Number(a.durationSeconds) || 9999) - (Number(b.durationSeconds) || 9999));
 }
 
-function nextSlug(registry, requested) {
+function nextSlug(registry, requested, prefix = "nature-shorts-vol") {
   if (requested) return requested;
   let max = 0;
+  const pattern = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}-(\\d+)$`);
   for (const s of registry.shorts ?? []) {
-    const m = String(s.slug ?? "").match(/nature-shorts-vol-(\d+)/);
+    const m = String(s.slug ?? "").match(pattern);
     if (m) max = Math.max(max, Number(m[1]));
   }
-  return `nature-shorts-vol-${max + 1}`;
+  return `${prefix}-${max + 1}`;
 }
 
-/** PLAN: choose 3 shots, hook, labels, grade, music and write the plan. */
-async function planStage(state, registry, catalogue, options) {
-  if (!state.research?.clips?.length) {
-    state.stage = "idle";
-    await saveState(state);
-    throw new Error("No research clips in state. Run the research stage first.");
-  }
-  const place = state.research.place;
-  const placeKey = state.research.placeKey;
+/** Build a complete Short plan from fresh clips (shared by super and daily). */
+function buildPlanFromClips({ registry, catalogue, place, placeKey, clips, kind, slug, maxShots = 3, maxShot = MAX_SHOT }) {
   // Water shot first (hero), then mountains, then green / other.
-  const clips = state.research.clips;
   const used = new Set();
   const pick = (test) => clips.find((c) => !used.has(c.id) && test(`${c.title} ${c.query}`));
   const picks = [];
@@ -405,14 +399,14 @@ async function planStage(state, registry, catalogue, options) {
       picks.push(c);
       used.add(c.id);
     }
-    if (picks.length >= 3) break;
+    if (picks.length >= maxShots) break;
   }
   const shots = [];
   const motions = ["pan_right", "drift_up", "pan_left", "drift_down"];
   const usedFeatures = new Set();
   for (const clip of picks) {
     const at = 0.2;
-    const out = Math.min(MAX_SHOT, (clip.duration - at - 0.4) / SPEED);
+    const out = Math.min(maxShot, (clip.duration - at - 0.4) / SPEED);
     if (out < MIN_SHOT) continue;
     const label = labelFor(clip, place, usedFeatures);
     shots.push({
@@ -432,12 +426,7 @@ async function planStage(state, registry, catalogue, options) {
       height: clip.height,
     });
   }
-  if (shots.length < 2) {
-    state.stage = "idle";
-    state.research = null;
-    await saveState(state);
-    throw new Error(`Only ${shots.length} usable shot(s) for ${place}. Research again.`);
-  }
+  if (shots.length < 2) throw new Error(`Only ${shots.length} usable shot(s) for ${place}.`);
   const totalSeconds = Math.round((shots.reduce((sum, s) => sum + s.duration, 0) - TRANSITION * (shots.length - 1)) * 10) / 10;
   const musicCandidates = pickMusic(registry, catalogue);
   if (!musicCandidates.length) throw new Error("No unused music track left in the catalogue.");
@@ -475,8 +464,9 @@ async function planStage(state, registry, catalogue, options) {
     license: track.license?.name ?? track.license ?? "Mixkit Stock Music Free License",
     attributionText: track.attributionText ?? null,
   };
-  const plan = {
-    slug: nextSlug(registry, options.slug),
+  return {
+    slug,
+    kind,
     place,
     placeKey,
     hook,
@@ -494,13 +484,155 @@ async function planStage(state, registry, catalogue, options) {
     transition: TRANSITION,
     grade: { contrast: 1.08, saturation: 1.26, brightness: 0.015, gamma: 0.985, tint: "teal" },
     plannedAt: new Date().toISOString(),
+    date: new Date().toISOString().slice(0, 10),
   };
+}
+
+/** PLAN: choose 3 shots, hook, labels, grade, music and write the plan. */
+async function planStage(state, registry, catalogue, options) {
+  if (!state.research?.clips?.length) {
+    state.stage = "idle";
+    await saveState(state);
+    throw new Error("No research clips in state. Run the research stage first.");
+  }
+  const place = state.research.place;
+  const placeKey = state.research.placeKey;
+  // A daily Short published after research may already have used some clips.
+  const usedIds = new Set(registry.usedClips.map((c) => String(c.id)));
+  const freshClips = state.research.clips.filter((c) => !usedIds.has(String(c.id)));
+  let plan;
+  try {
+    plan = buildPlanFromClips({
+      registry,
+      catalogue,
+      place,
+      placeKey,
+      clips: freshClips,
+      kind: "super",
+      slug: nextSlug(registry, options.slug, "nature-shorts-vol"),
+      maxShots: 3,
+      maxShot: MAX_SHOT,
+    });
+  } catch (error) {
+    state.stage = "idle";
+    state.research = null;
+    await saveState(state);
+    throw error;
+  }
   state.plan = plan;
   state.stage = "planned";
   await saveState(state);
-  console.log(`Plan: ${plan.slug} | ${place} | ${shots.length} shots | ${totalSeconds}s | music "${music.title}" by ${music.artist}`);
-  console.log(`  hook: ${hook}`);
-  console.log(`  labels: ${shots.map((s) => s.label).join(" | ")}`);
+  console.log(`Plan: ${plan.slug} | ${place} | ${plan.shots.length} shots | ${plan.totalSeconds}s | music "${plan.music.title}" by ${plan.music.artist}`);
+  console.log(`  hook: ${plan.hook}`);
+  console.log(`  labels: ${plan.shots.map((s) => s.label).join(" | ")}`);
+}
+
+/** Quick research for the daily Short: one place, first query, page 1 only. */
+async function quickResearchClips(place, used) {
+  const found = [];
+  for (const query of place.queries.slice(0, 2)) {
+    const items = await pexelsPortraitSearch(query, 1);
+    if (!items.length) continue;
+    for (const item of items) {
+      const a = item.attributes ?? item;
+      const id = String(a.id ?? item.id ?? "");
+      if (!id || used.has(id) || found.some((c) => c.id === id)) continue;
+      const file = verticalFile(a);
+      if (!file) continue;
+      const duration = Number(a.duration) || 0;
+      if (duration < 4.5 || duration > 90) continue;
+      const title = String(a.title || a.description || `${query} clip ${id}`).replace(/\s+/g, " ").trim().slice(0, 110);
+      if (OFF_TOPIC.test(title)) continue;
+      const user = a.user ?? {};
+      found.push({
+        id,
+        query,
+        title,
+        duration: Math.round(duration * 10) / 10,
+        downloadUrl: file.link,
+        width: Number(file.width),
+        height: Number(file.height),
+        sourcePage: `https://www.pexels.com/video/${a.slug ?? "video"}-${id}/`,
+        author: [user.first_name, user.last_name].filter(Boolean).join(" ") || user.username || "Pexels creator",
+      });
+      used.add(id);
+      if (found.length >= 8) break;
+    }
+    if (found.length >= 4) break;
+    await sleep(250);
+  }
+  found.sort((a, b) => clipScore(b) - clipScore(a));
+  return found.slice(0, 6);
+}
+
+/**
+ * DAILY: one quick clean Short each day (around 9 seconds, 2 shots).
+ * This is skipped on a day when the bigger super Short publishes, so the
+ * channel still posts one Short per day, and every 3rd day it is the super one.
+ */
+async function dailyShort(superState, registry, catalogue, options) {
+  const today = new Date().toISOString().slice(0, 10);
+  const state = await loadState(DAILY_STATE_FILE);
+  if (state.plan && state.plan.date && state.plan.date !== today) {
+    state.plan = null;
+    state.research = null;
+    state.stage = "idle";
+    await saveState(state, DAILY_STATE_FILE);
+  }
+  if (state.stage === "rendered" && state.plan) {
+    const result = await publishStage(state, registry, options, DAILY_STATE_FILE);
+    if (result?.published) {
+      state.lastDate = today;
+      await saveState(state, DAILY_STATE_FILE);
+    }
+    return result?.published ?? false;
+  }
+  if (state.stage === "planned" && state.plan) {
+    await renderStage(state, registry, options, DAILY_STATE_FILE);
+    const result = await publishStage(state, registry, options, DAILY_STATE_FILE);
+    if (result?.published) {
+      state.lastDate = today;
+      await saveState(state, DAILY_STATE_FILE);
+    }
+    return result?.published ?? false;
+  }
+  if (state.lastDate === today && !options.force) {
+    console.log(`Daily Short already posted today (${today}).`);
+    return false;
+  }
+  const place = choosePlace(registry, state, options.place);
+  if (!place) throw new Error(`Unknown place: ${options.place}`);
+  console.log(`Daily Short: ${place.name}`);
+  const used = new Set([
+    ...registry.usedClips.map((c) => String(c.id)),
+    ...(superState.research?.clips?.map((c) => String(c.id)) ?? []),
+    ...(await localKnownIds()),
+  ]);
+  const clips = await quickResearchClips(place, used);
+  if (clips.length < 2) throw new Error(`No fresh vertical 4K clips found for the daily Short in ${place.name}.`);
+  const plan = buildPlanFromClips({
+    registry,
+    catalogue,
+    place: place.name,
+    placeKey: place.key,
+    clips,
+    kind: "daily",
+    slug: nextSlug(registry, null, "nature-shorts-daily"),
+    maxShots: 2,
+    maxShot: 4.8,
+  });
+  state.plan = plan;
+  state.research = { placeKey: place.key, place: place.name, clips };
+  state.stage = "planned";
+  await saveState(state, DAILY_STATE_FILE);
+  console.log(`Daily plan: ${plan.slug} | ${place.name} | ${plan.shots.length} shots | ${plan.totalSeconds}s | music "${plan.music.title}" by ${plan.music.artist}`);
+  await renderStage(state, registry, options, DAILY_STATE_FILE);
+  const result = await publishStage(state, registry, options, DAILY_STATE_FILE);
+  if (result?.published) {
+    state.lastDate = today;
+    await saveState(state, DAILY_STATE_FILE);
+  }
+  return result?.published ?? false;
 }
 
 async function downloadFile(url, file) {
@@ -586,7 +718,7 @@ async function renderShotSegment({ shot, index, file, segFile, width, height, fp
 }
 
 /** RENDER: clips + music -> 1080x2160 Short, overlays, cover, provenance, brief. */
-async function renderStage(state, registry, options) {
+async function renderStage(state, registry, options, stateFile = STATE_FILE) {
   const plan = state.plan;
   if (!plan) throw new Error("No plan in state. Run the plan stage first.");
   const slug = plan.slug;
@@ -609,26 +741,29 @@ async function renderStage(state, registry, options) {
   const renderedShots = [];
   const usedIds = new Set();
   const usedFeatures = new Set();
+  const plannedMax = Math.max(2, Math.min(3, plan.shots?.length ?? 3));
   for (const candidate of candidates) {
-    if (renderedShots.length >= 3) break;
+    if (renderedShots.length >= plannedMax) break;
     if (usedIds.has(candidate.id)) continue;
     const file = path.join(CLIP_DIR, `Pexels-${candidate.id}.mp4`);
     try {
       if (!(await exists(file))) await downloadFile(candidate.downloadUrl, file);
       const info = await probe(file);
       if (!info || info.width < WIDTH || info.height < HEIGHT || info.height < info.width) throw new Error(`not vertical Full HD+ (${info?.width}x${info?.height})`);
-      const sourceDuration = Math.min(MAX_SHOT * SPEED, info.duration - (candidate.at ?? 0.2) - 0.35);
-      const out = sourceDuration / SPEED;
+      const at = candidate.at ?? 0.2;
+      const wantOut = Math.min(MAX_SHOT, Number(candidate.duration) || MAX_SHOT);
+      const sourceDuration = Math.min(wantOut * SPEED, info.duration - at - 0.35);
+      const out = Math.min(wantOut, sourceDuration / SPEED);
       if (out < MIN_SHOT) throw new Error(`too short (${info.duration.toFixed(1)}s)`);
-      const count = Math.min(3, candidates.length);
+      const count = plannedMax;
       renderedShots.push({
         ...candidate,
         title: candidate.title ?? `Pexels clip ${candidate.id}`,
         label: candidate.label ?? labelFor(candidate, plan.place, usedFeatures),
-        at: candidate.at ?? 0.2,
+        at,
         speed: SPEED,
-        duration: Math.round(Math.min(MAX_SHOT, out) * 10) / 10,
-        sourceDuration: Math.min(sourceDuration, Math.min(MAX_SHOT, out) * SPEED),
+        duration: Math.round(out * 10) / 10,
+        sourceDuration: Math.round(out * SPEED * 100) / 100,
         motion: candidate.motion ?? "pan_right",
         clipFile: file,
         absPath: file,
@@ -812,12 +947,14 @@ async function renderStage(state, registry, options) {
 
   state.plan = { ...plan, rendered: { totalSeconds: provenance.durationSeconds, cover: (await exists(coverFile)) ? path.relative(ROOT, coverFile).replaceAll("\\", "/") : null, outFile: provenance.output.file } };
   state.stage = "rendered";
-  await saveState(state);
+  await saveState(state, stateFile);
   console.log(`Rendered ${slug}: ${provenance.durationSeconds.toFixed(1)}s ${WIDTH}x${HEIGHT}@${FPS}, ${segments.length} shots, cover ${(await exists(coverFile)) ? "yes" : "no"}`);
+  console.log(`  video file: ${provenance.output.file}`);
+  console.log(`  cover file: ${(await exists(coverFile)) ? path.relative(ROOT, coverFile).replaceAll("\\", "/") : "none"}`);
   return { plan: state.plan, provenance, renderedShots: segments };
 }
 
-async function publishStage(state, registry, options) {
+async function publishStage(state, registry, options, stateFile = STATE_FILE) {
   const plan = state.plan;
   if (!plan) throw new Error("No plan to publish.");
   const slug = plan.slug;
@@ -846,6 +983,7 @@ async function publishStage(state, registry, options) {
   registry.usedMusic.push({ trackId: plan.music.trackId, title: plan.music.title, usedIn: slug });
   const shortRecord = {
     slug,
+    kind: plan.kind ?? "super",
     title: plan.uploadTitle,
     videoId: report.videoId,
     url: report.url,
@@ -866,7 +1004,8 @@ async function publishStage(state, registry, options) {
   state.lastPublishedAt = shortRecord.publishedAt;
   state.plan = null;
   state.research = null;
-  await saveState(state);
+  if (plan.kind === "daily") state.lastDate = new Date().toISOString().slice(0, 10);
+  await saveState(state, stateFile);
 
   await mkdir(path.join(ROOT, "exports", "shorts"), { recursive: true });
   await writeFile(path.join(ROOT, "exports", "shorts", `${slug}.report.json`), `${JSON.stringify({ scheme: 1, slug, ...shortRecord, report }, null, 2)}\n`, "utf8");
@@ -881,11 +1020,12 @@ function cycleDay(state, now = Date.now()) {
   return Math.floor((now - Date.parse(state.cycleStart)) / DAY_MS);
 }
 
-/** Auto: one stage per day, one Short every 3 days. */
+/** Auto: super cycle stages each day, plus one quick daily Short unless the super Short posts today. */
 async function autoStage(state, registry, catalogue, options) {
   let day = cycleDay(state);
+  let superPublished = false;
   if (state.stage === "published" && day >= CYCLE_DAYS) {
-    console.log(`Cycle finished (${CYCLE_DAYS} days). Start a new Short cycle.`);
+    console.log(`Super cycle finished (${CYCLE_DAYS} days). Start a new super Short cycle.`);
     state.cycleStart = new Date().toISOString();
     state.stage = "idle";
     state.research = null;
@@ -893,41 +1033,45 @@ async function autoStage(state, registry, catalogue, options) {
     day = 0;
     await saveState(state);
   }
-  if (state.stage === "published") {
-    console.log(`Short done for this cycle. Next cycle starts in ${Math.max(0, CYCLE_DAYS - day)} day(s).`);
-    return;
-  }
   if (state.stage === "rendered") {
-    await publishStage(state, registry, options);
-    return;
-  }
-  if (state.stage === "planned") {
+    const result = await publishStage(state, registry, options);
+    superPublished = result?.published === true;
+  } else if (state.stage === "planned") {
     if (day < 2 && !options.force) {
-      console.log(`Planned. Render day is day 2 (now day ${day}).`);
-      return;
-    }
-    await renderStage(state, registry, options);
-    await publishStage(state, registry, options);
-    return;
-  }
-  if (state.stage === "research-done") {
-    if (day < 1 && !options.force) {
-      console.log(`Research done. Plan day is day 1 (now day ${day}).`);
-      return;
-    }
-    await planStage(state, registry, catalogue, options);
-    if (day >= 2 || options.stage === "all") {
+      console.log(`Super Short planned. Render day is day 2 (now day ${day}).`);
+    } else {
       await renderStage(state, registry, options);
-      await publishStage(state, registry, options);
+      const result = await publishStage(state, registry, options);
+      superPublished = result?.published === true;
     }
-    return;
+  } else if (state.stage === "research-done") {
+    if (day < 1 && !options.force) {
+      console.log(`Super Short research done. Plan day is day 1 (now day ${day}).`);
+    } else {
+      await planStage(state, registry, catalogue, options);
+      if (day >= 2) {
+        await renderStage(state, registry, options);
+        const result = await publishStage(state, registry, options);
+        superPublished = result?.published === true;
+      }
+    }
+  } else if (state.stage !== "published") {
+    await researchStage(state, registry, options);
+    if (options.stage === "all") {
+      await planStage(state, registry, catalogue, options);
+      await renderStage(state, registry, options);
+      const result = await publishStage(state, registry, options);
+      superPublished = result?.published === true;
+    }
+  } else {
+    console.log(`Super Short already posted for this cycle. Next cycle starts in ${Math.max(0, CYCLE_DAYS - day)} day(s).`);
   }
-  // Idle: day 0 research.
-  await researchStage(state, registry, options);
-  if (options.stage === "all") {
-    await planStage(state, registry, catalogue, options);
-    await renderStage(state, registry, options);
-    await publishStage(state, registry, options);
+
+  // One Short every day: the quick daily Short fills the research and plan days.
+  if (!superPublished) {
+    await dailyShort(state, registry, catalogue, options);
+  } else {
+    console.log("Super Short posted today. No daily Short needed today.");
   }
 }
 
@@ -956,11 +1100,15 @@ async function main(argv) {
     await publishStage(state, registry, options);
     return;
   }
+  if (options.stage === "daily") {
+    await dailyShort(state, registry, catalogue, options);
+    return;
+  }
   if (options.stage === "all" || options.auto) {
     await autoStage(state, registry, catalogue, options);
     return;
   }
-  console.log("Usage: node deploy/nature-shorts.mjs --auto --publish | --stage research|plan|render|publish|all");
+  console.log("Usage: node deploy/nature-shorts.mjs --auto --publish | --stage research|plan|render|publish|daily|all");
 }
 
 main(process.argv).catch((error) => {
